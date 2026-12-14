@@ -17,7 +17,8 @@ export const App: React.FC = () => {
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/verify-2fa" element={<TwoFactorAuth />} />
           <Route element={<ProtectedRoute />}>
-            <Route path="/admin" element={<AdminHome />} />
+            <Route path="/admin" element={<Navigate to="/dashboard" replace />} />
+            <Route path="/welcome" element={<AdminHome />} />
           </Route>
           <Route path="/" element={<Navigate to="/login" replace />} />
           <Route path="*" element={<Navigate to="/login" replace />} />

@@ -42,7 +42,7 @@ export function OverviewSkeleton() {
 
       <section className="yk-cards" aria-hidden="true">
         {SIX.map((i) => (
-          <div key={i} className="yk-card yk-card-sk">
+          <div key={i} className="yk-kpi yk-card-sk">
             <Sk w="55%" h={12} />
             <Sk w="62%" h={30} />
             <Sk w="92%" h={12} />

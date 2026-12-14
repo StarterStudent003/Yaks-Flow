@@ -32,7 +32,7 @@ export default function OverviewPage() {
 
       <section className="yk-cards" aria-label="Summary">
         {CARDS.map((c) => (
-          <Link key={c.label} to={c.to} className={'yk-card yk-tone-' + c.tone}>
+          <Link key={c.label} to={c.to} className={'yk-kpi yk-tone-' + c.tone}>
             <span className="yk-card-label">{c.label}</span>
             <span className="yk-card-value">{c.value}</span>
             <span className="yk-card-note">{c.note}</span>

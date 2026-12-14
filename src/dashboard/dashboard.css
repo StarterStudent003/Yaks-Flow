@@ -44,8 +44,8 @@
 .yk-hero h1{margin:0 0 6px;font-family:"Times New Roman",Times,serif;font-size:34px;line-height:1.15}
 .yk-hero p{margin:0;color:var(--muted);max-width:640px}
 .yk-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:20px}
-.yk-card{display:flex;flex-direction:column;gap:10px;padding:20px;min-height:150px;background:var(--white);border:1px solid var(--line);border-top:3px solid var(--silver);border-radius:14px;text-decoration:none;color:var(--ink)!important}
-a.yk-card:hover{box-shadow:0 6px 20px rgba(23,23,29,.08);text-decoration:none}
+.yk-kpi{display:flex;flex-direction:column;gap:10px;padding:20px;min-height:150px;background:var(--white);border:1px solid var(--line);border-top:3px solid var(--silver);border-radius:14px;text-decoration:none;color:var(--ink)!important}
+a.yk-kpi:hover{box-shadow:0 6px 20px rgba(23,23,29,.08);text-decoration:none}
 .yk-tone-red{border-top-color:var(--red)}
 .yk-tone-purple,.yk-tone-grey{border-top-color:var(--silver)}
 .yk-card-label{font-size:13px;font-weight:600;color:var(--muted)}
