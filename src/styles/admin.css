@@ -1,0 +1,236 @@
+/* ==========================================================================
+   YAKS TRADING FLOW — V1 ADMIN CONSOLE STYLESHEET
+   3D Curved Card, Translucent Silver, Electric Blue & Crimson Accents
+   ========================================================================== */
+
+.admin-layout {
+  position: relative;
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding: var(--space-8) var(--space-4) var(--space-12);
+  z-index: 1;
+}
+
+.admin-container {
+  width: 100%;
+  max-width: 920px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  animation: fadeIn 0.45s ease-out;
+}
+
+/* Header bar */
+.admin-navbar {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-4) var(--space-6);
+  background: linear-gradient(135deg, rgba(26, 28, 38, 0.95) 0%, rgba(20, 22, 30, 0.95) 100%);
+  border: 1px solid var(--color-border-bright);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-2xl), 0 0 24px rgba(0, 229, 255, 0.12);
+  backdrop-filter: blur(20px);
+}
+
+.admin-nav-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.admin-nav-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.admin-logout-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0.625rem 1.125rem;
+  background: linear-gradient(135deg, #1f2230 0%, #151722 100%);
+  border: 1px solid rgba(200, 25, 46, 0.4);
+  border-radius: var(--radius-md);
+  color: #ffccd3;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.admin-logout-btn:hover:not(:disabled) {
+  background: linear-gradient(135deg, #2a141a 0%, #1c0c10 100%);
+  border-color: var(--color-crimson);
+  color: var(--color-white);
+  box-shadow: 0 4px 14px rgba(200, 25, 46, 0.35);
+  transform: translateY(-1px);
+}
+
+/* Main 3D Card */
+.admin-card {
+  width: 100%;
+  background: linear-gradient(168deg, rgba(28, 30, 42, 0.97) 0%, rgba(22, 24, 34, 0.98) 55%, rgba(16, 18, 26, 0.99) 100%);
+  border: 1.5px solid var(--color-border-bright);
+  border-radius: 32px;
+  box-shadow:
+    var(--shadow-3d),
+    0 0 32px rgba(0, 229, 255, 0.14),
+    0 0 60px rgba(191, 195, 204, 0.12);
+  padding: var(--space-8);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  position: relative;
+  overflow: hidden;
+}
+
+@media (max-width: 640px) {
+  .admin-card {
+    border-radius: 26px;
+    padding: var(--space-6);
+  }
+}
+
+.admin-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--color-crimson) 0%, var(--color-electric-blue) 50%, var(--color-silver-bright) 100%);
+  box-shadow: 0 0 12px var(--color-electric-blue);
+}
+
+.admin-card-header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.admin-welcome-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  align-self: flex-start;
+  padding: 0.35rem 0.85rem;
+  background: rgba(0, 229, 255, 0.12);
+  border: 1px solid rgba(0, 229, 255, 0.4);
+  border-radius: 9999px;
+  color: var(--color-electric-blue);
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.admin-card-title {
+  font-family: var(--font-serif);
+  font-size: 1.875rem;
+  font-weight: 700;
+  color: var(--color-white);
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+}
+
+.admin-card-subtitle {
+  font-size: 0.9375rem;
+  color: var(--color-silver);
+  line-height: 1.5;
+}
+
+/* User Identity Grid */
+.admin-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: var(--space-4);
+}
+
+.admin-stat-box {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-5);
+  background: rgba(18, 20, 28, 0.85);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  transition: all 0.2s ease;
+}
+
+.admin-stat-box:hover {
+  border-color: rgba(0, 229, 255, 0.4);
+  box-shadow: 0 4px 18px rgba(0, 229, 255, 0.08);
+}
+
+.admin-stat-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-silver);
+}
+
+.admin-stat-value {
+  font-size: 1.0625rem;
+  font-weight: 700;
+  color: var(--color-white);
+  word-break: break-all;
+}
+
+.admin-stat-role {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.65rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.8125rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.admin-stat-role.role-admin {
+  background: rgba(200, 25, 46, 0.2);
+  border: 1px solid rgba(200, 25, 46, 0.5);
+  color: #ff8595;
+}
+
+.admin-stat-role.role-user {
+  background: rgba(0, 229, 255, 0.15);
+  border: 1px solid rgba(0, 229, 255, 0.4);
+  color: var(--color-electric-blue);
+}
+
+/* Security notice block */
+.admin-security-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  background: linear-gradient(135deg, rgba(117, 68, 168, 0.12) 0%, rgba(0, 229, 255, 0.08) 100%);
+  border: 1px solid rgba(117, 68, 168, 0.35);
+  border-radius: var(--radius-lg);
+  color: var(--color-silver-bright);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.admin-footer {
+  margin-top: auto;
+  padding-top: var(--space-8);
+  font-size: 0.75rem;
+  color: var(--color-silver);
+  text-align: center;
+}

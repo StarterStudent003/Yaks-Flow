@@ -1,0 +1,95 @@
+/* ==========================================================================
+   YAKS TRADING FLOW — 3D PULSING THREE-DOT LOADER
+   ========================================================================== */
+
+.yaks-loader-wrapper {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.85rem;
+  user-select: none;
+}
+
+.yaks-dots-container {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  perspective: 600px;
+}
+
+/* 3D Spherical Dots with Specular Glint & Depth Shadows */
+.yaks-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, #FFFFFF 0%, #E01D35 45%, #8B0C1B 100%);
+  box-shadow:
+    0 4px 10px rgba(200, 25, 46, 0.65),
+    0 0 8px rgba(255, 255, 255, 0.4),
+    inset -1px -1px 2px rgba(0, 0, 0, 0.5);
+  animation: yaksBouncePulse 1.35s infinite cubic-bezier(0.45, 0.05, 0.55, 0.95);
+  display: inline-block;
+}
+
+/* Sequential Staggered Delay */
+.yaks-dot.dot-1 {
+  animation-delay: 0s;
+}
+
+.yaks-dot.dot-2 {
+  animation-delay: 0.18s;
+}
+
+.yaks-dot.dot-3 {
+  animation-delay: 0.36s;
+}
+
+/* Micro Status Label */
+.yaks-loader-label {
+  font-family: var(--font-sans);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: var(--color-silver-light);
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+  animation: yaksLabelPulse 1.8s infinite ease-in-out;
+}
+
+/* Realistic 3D Arc Bounce & Glow Keyframes */
+@keyframes yaksBouncePulse {
+  0%, 100% {
+    transform: translateY(0) scale(0.85);
+    opacity: 0.55;
+    box-shadow: 0 2px 5px rgba(200, 25, 46, 0.3);
+  }
+  50% {
+    transform: translateY(-8px) scale(1.22);
+    opacity: 1;
+    box-shadow:
+      0 8px 18px rgba(200, 25, 46, 0.95),
+      0 0 14px rgba(255, 255, 255, 0.8),
+      inset -1px -1px 2px rgba(0, 0, 0, 0.3);
+  }
+}
+
+@keyframes yaksLabelPulse {
+  0%, 100% {
+    opacity: 0.75;
+  }
+  50% {
+    opacity: 1;
+    color: var(--color-white);
+  }
+}
+
+/* Reduced Motion Mode */
+@media (prefers-reduced-motion: reduce) {
+  .yaks-dot {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+  .yaks-loader-label {
+    animation: none;
+  }
+}

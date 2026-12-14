@@ -1,0 +1,120 @@
+/* ==========================================================================
+   YAKS TRADING FLOW — HIGH-LUMINANCE SILVER & ELECTRIC BLUE BACKGROUND
+   Bright, outdoor-visible ambient system completely separate from login card.
+   ========================================================================== */
+
+.yaks-bg-root {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+  background: #0E1017;
+}
+
+/* Base Light: Luminous Silver & Electric Blue Upper Sunburst */
+.yaks-bg-root::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 110% 70% at 50% -12%, rgba(255, 255, 255, 0.24) 0%, rgba(0, 229, 255, 0.18) 35%, rgba(191, 195, 204, 0.12) 65%, transparent 80%),
+    radial-gradient(circle at 15% 85%, rgba(200, 25, 46, 0.18) 0%, transparent 55%),
+    radial-gradient(circle at 85% 85%, rgba(117, 68, 168, 0.20) 0%, transparent 55%);
+}
+
+/* Layer 1: Real Silver & Electric Blue Geometric Waves */
+.yaks-bg-silver-waves {
+  position: absolute;
+  inset: -10%;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='800' viewBox='0 0 640 800'%3E%3Cg fill='none'%3E%3Cpath d='M-40 80 Q 160 10 320 80 T 680 80' stroke='%2300E5FF' stroke-width='1.8' stroke-opacity='0.28'/%3E%3Cpath d='M-40 160 Q 160 90 320 160 T 680 160' stroke='%23FFFFFF' stroke-width='1.4' stroke-opacity='0.22'/%3E%3Cpath d='M-40 250 Q 160 180 320 250 T 680 250' stroke='%23BFC3CC' stroke-width='1.6' stroke-opacity='0.24'/%3E%3Cpath d='M-40 370 Q 160 300 320 370 T 680 370' stroke='%2300E5FF' stroke-width='1.2' stroke-opacity='0.20'/%3E%3Cpath d='M-40 510 Q 160 440 320 510 T 680 510' stroke='%23FFFFFF' stroke-width='1.5' stroke-opacity='0.18'/%3E%3Cpath d='M-40 640 Q 160 570 320 640 T 680 640' stroke='%23BFC3CC' stroke-width='1.6' stroke-opacity='0.22'/%3E%3C/g%3E%3Cg fill='%2300E5FF'%3E%3Ccircle cx='95' cy='130' r='2.4' fill-opacity='0.65'/%3E%3Ccircle cx='540' cy='220' r='2.8' fill-opacity='0.55'/%3E%3Ccircle cx='280' cy='460' r='2.2' fill-opacity='0.60'/%3E%3Ccircle cx='490' cy='670' r='2.6' fill-opacity='0.50'/%3E%3C/g%3E%3Cg fill='%23FFFFFF'%3E%3Ccircle cx='210' cy='80' r='1.8' fill-opacity='0.75'/%3E%3Ccircle cx='390' cy='290' r='2.2' fill-opacity='0.70'/%3E%3Ccircle cx='120' cy='590' r='1.9' fill-opacity='0.65'/%3E%3C/g%3E%3Cg fill='%23C8192E'%3E%3Ccircle cx='170' cy='360' r='2.0' fill-opacity='0.55'/%3E%3Ccircle cx='450' cy='520' r='2.0' fill-opacity='0.50'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 640px 800px;
+  opacity: 0.95;
+  animation: yaksBgDrift 40s ease-in-out infinite;
+}
+
+/* Layer 2: Luminous Bright Silver Halo behind Card Zone */
+.yaks-bg-silver-mist {
+  position: absolute;
+  top: 48%;
+  left: 50%;
+  width: 140vmin;
+  height: 90vmin;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.16) 0%, rgba(0, 229, 255, 0.12) 32%, rgba(191, 195, 204, 0.08) 60%, transparent 75%);
+  filter: blur(14px);
+}
+
+/* Layer 3: High-Luminance White & Electric Blue Sheen Sweep */
+.yaks-bg-sheen {
+  position: absolute;
+  top: -50%;
+  left: -40%;
+  width: 60%;
+  height: 200%;
+  background: linear-gradient(110deg, transparent 0%, rgba(0, 229, 255, 0.12) 35%, rgba(255, 255, 255, 0.28) 50%, rgba(0, 229, 255, 0.12) 65%, transparent 100%);
+  transform: rotate(15deg);
+  filter: blur(20px);
+  animation: yaksSheenSweep 14s ease-in-out infinite alternate;
+}
+
+/* Layer 4: Vivid Crimson Ambient Crown */
+.yaks-bg-crimson-aura {
+  position: absolute;
+  top: -12%;
+  left: -8%;
+  width: 55vmin;
+  height: 55vmin;
+  background: radial-gradient(circle, rgba(200, 25, 46, 0.28) 0%, transparent 68%);
+  filter: blur(45px);
+}
+
+/* Layer 5: Vivid Purple Ambient Depth */
+.yaks-bg-purple-aura {
+  position: absolute;
+  bottom: -15%;
+  right: -10%;
+  width: 60vmin;
+  height: 60vmin;
+  background: radial-gradient(circle, rgba(117, 68, 168, 0.28) 0%, transparent 68%);
+  filter: blur(50px);
+}
+
+/* Layer 6: Bright Electric Blue & Silver Horizon Separators */
+.yaks-bg-horizon {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1.5px;
+  background: linear-gradient(90deg, transparent 4%, rgba(0, 229, 255, 0.6) 30%, rgba(255, 255, 255, 0.85) 50%, rgba(0, 229, 255, 0.6) 70%, transparent 96%);
+  box-shadow: 0 0 10px rgba(0, 229, 255, 0.65);
+}
+
+.yaks-bg-horizon-top { top: 15%; }
+.yaks-bg-horizon-bottom { bottom: 12%; }
+
+/* Layer 7: Subtle Vignette to Frame the Scene (Preserving High Daylight Legibility) */
+.yaks-bg-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 130% 100% at 50% 50%, transparent 55%, rgba(14, 16, 23, 0.5) 100%);
+}
+
+@keyframes yaksBgDrift {
+  0%   { transform: translate3d(0, 0, 0); }
+  50%  { transform: translate3d(-20px, -15px, 0); }
+  100% { transform: translate3d(0, 0, 0); }
+}
+
+@keyframes yaksSheenSweep {
+  0%   { left: -40%; opacity: 0.4; }
+  50%  { opacity: 0.95; }
+  100% { left: 90%; opacity: 0.4; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .yaks-bg-silver-waves,
+  .yaks-bg-sheen {
+    animation: none;
+  }
+}
