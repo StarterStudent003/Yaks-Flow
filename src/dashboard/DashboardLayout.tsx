@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
-import { NavLink, Outlet, useLocation } from 'react-router-dom';
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
 import { NAV, pathFor } from './nav';
+import { OverviewSkeleton, SectionSkeleton } from './Skeleton';
+import { SKELETON_MS } from './loading';
 import './dashboard.css';
 
 const KEY = 'yk.sidebar.collapsed';
@@ -17,7 +19,14 @@ function navClass({ isActive }: { isActive: boolean }): string {
 export default function DashboardLayout() {
   const [collapsed, setCollapsed] = useState<boolean>(readCollapsed);
   const [drawer, setDrawer] = useState<boolean>(false);
+  const [loading, setLoading] = useState<boolean>(SKELETON_MS > 0);
   const { pathname } = useLocation();
+
+  useEffect(() => {
+    if (SKELETON_MS <= 0) return;
+    const t = window.setTimeout(() => setLoading(false), SKELETON_MS);
+    return () => window.clearTimeout(t);
+  }, []);
 
   useEffect(() => { setDrawer(false); }, [pathname]);
 
@@ -36,13 +45,14 @@ export default function DashboardLayout() {
 
   const current =
     NAV.slice(1).find((n) => pathname === pathFor(n.slug) || pathname.startsWith(pathFor(n.slug) + '/')) ?? NAV[0];
+  const isOverview = current.slug === 'overview';
 
-  const links = (onlyLabels: boolean) =>
+  const links = (inDrawer: boolean) =>
     NAV.map((n) => {
       const Icon = n.icon;
       return (
         <NavLink key={n.slug} to={pathFor(n.slug)} end={n.slug === 'overview'} className={navClass}
-          title={onlyLabels ? undefined : n.label}>
+          title={inDrawer ? undefined : n.label}>
           <Icon size={20} aria-hidden="true" />
           <span className="yk-link-text">{n.label}</span>
         </NavLink>
@@ -65,6 +75,12 @@ export default function DashboardLayout() {
       </aside>
 
       <div className="yk-col">
+        {loading && (
+          <div className="yk-progress" aria-hidden="true">
+            <span style={{ animationDuration: SKELETON_MS + 'ms' }} />
+          </div>
+        )}
+
         <header className="yk-top">
           <button type="button" className="yk-iconbtn yk-desktop-only" onClick={toggle}
             aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}>
@@ -78,9 +94,12 @@ export default function DashboardLayout() {
             <strong>{current.label}</strong>
             <span>{new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</span>
           </div>
+          <Link to="/dashboard/daily-setup" className="yk-btn">Start today's setup</Link>
         </header>
 
-        <main className="yk-main"><Outlet /></main>
+        <main className="yk-main" aria-busy={loading}>
+          {loading ? (isOverview ? <OverviewSkeleton /> : <SectionSkeleton />) : <Outlet />}
+        </main>
 
         <footer className="yk-foot">
           Powered by{' '}
@@ -110,7 +129,13 @@ export default function DashboardLayout() {
           <button type="button" className="yk-scrim" aria-label="Close menu" onClick={() => setDrawer(false)} />
           <div className="yk-drawer">
             <div className="yk-drawer-head">
-              <strong>Menu</strong>
+              <div className="yk-brand">
+                <div className="yk-mark" aria-hidden="true">Y</div>
+                <div className="yk-word">
+                  <span className="yk-word-main">YAKS</span>
+                  <span className="yk-word-sub">TRADING FLOW</span>
+                </div>
+              </div>
               <button type="button" className="yk-iconbtn" onClick={() => setDrawer(false)} aria-label="Close menu">
                 <X size={20} aria-hidden="true" />
               </button>
