@@ -60,7 +60,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
       >
         {!imageError ? (
           <img
-            src="/yaks.png"
+            src="/yaks-web.webp"
             alt="Yaks Trading Flow"
             onError={() => setImageError(true)}
             style={{

@@ -3,9 +3,9 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './contexts/AuthContext';
 import ProtectedRoute from './routes/ProtectedRoute';
 import Login from './pages/Login';
-import ForgotPassword from './pages/ForgotPassword';
-import TwoFactorAuth from './pages/TwoFactorAuth';
-import AdminHome from './pages/AdminHome';
+const ForgotPassword = lazy(() => import('./pages/ForgotPassword'));
+const TwoFactorAuth = lazy(() => import('./pages/TwoFactorAuth'));
+const AdminHome = lazy(() => import('./pages/AdminHome'));
 import { lazy, Suspense } from 'react';
 const DashboardRoutes = lazy(() => import('./dashboard/DashboardRoutes'));
 
@@ -13,7 +13,7 @@ export const App: React.FC = () => {
   return (
     <AuthProvider>
       <BrowserRouter>
-        <Routes>
+        <Suspense fallback={null}><Routes>
           <Route path="/login" element={<Login />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/verify-2fa" element={<TwoFactorAuth />} />
@@ -26,7 +26,7 @@ export const App: React.FC = () => {
           <Route element={<ProtectedRoute />}>
             <Route path="/dashboard/*" element={<Suspense fallback={null}><DashboardRoutes /></Suspense>} />
           </Route>
-        </Routes>
+        </Routes></Suspense>
       </BrowserRouter>
     </AuthProvider>
   );

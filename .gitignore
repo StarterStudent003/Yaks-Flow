@@ -7,3 +7,5 @@ dist
 .env.*.local
 dev.log
 PROJECT_REPORT.txt
+supabase/.temp
+supabase/.branches
