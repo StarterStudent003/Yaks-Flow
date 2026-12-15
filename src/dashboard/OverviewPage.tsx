@@ -3,13 +3,13 @@ import { ArrowUpRight } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { NAV, pathFor } from './nav';
 import type { Tone } from './nav';
+import { dayStatus, useSetupStore } from './setup/store';
+import { STATUS_LABEL } from './setup/config';
+import { todayKey } from './setup/dates';
 
 interface Card { slug: string; label: string; value: string; note: string; tone: Tone; }
 
-const CARDS: Card[] = [
-  { slug: 'daily-setup', label: 'Today', value: 'Not started', note: 'No setup yet', tone: 'purple' },
-  { slug: 'daily-setup', label: 'Setups', value: '0', note: 'None confirmed', tone: 'purple' },
-  { slug: 'analysis-perfecta', label: 'Analysis', value: '0', note: 'No reports', tone: 'aqua' },
+const STATIC_CARDS: Card[] = [
   { slug: 'finance', label: 'Accounts', value: '0', note: 'None active', tone: 'purple' },
   { slug: 'finance', label: 'Capital', value: '—', note: 'Manually recorded', tone: 'aqua' },
   { slug: 'trade-journal', label: 'Profit / loss today', value: '—', note: 'No closed trades', tone: 'red' },
@@ -39,6 +39,17 @@ function Head({ title, to }: { title: string; to: string }) {
 
 export default function OverviewPage() {
   const { user, profile } = useAuth();
+  const store = useSetupStore();
+  const today = store.days[todayKey()];
+  const total = today?.setups.length ?? 0;
+  const confirmed = today?.setups.filter((x) => x.status === 'confirmed').length ?? 0;
+  const waiting = store.confirmed.length;
+  const CARDS: Card[] = [
+    { slug: 'daily-setup', label: 'Today', value: STATUS_LABEL[dayStatus(today)], note: total === 0 ? 'No setup yet' : total + (total === 1 ? ' setup' : ' setups'), tone: 'purple' },
+    { slug: 'daily-setup', label: 'Setups', value: confirmed + ' / ' + total, note: 'Confirmed today', tone: 'purple' },
+    { slug: 'analysis-perfecta', label: 'Analysis', value: String(waiting), note: waiting === 0 ? 'Nothing waiting' : 'Confirmed, awaiting validation', tone: 'aqua' },
+    ...STATIC_CARDS,
+  ];
   const name = profile?.full_name || (user?.email ?? '').split('@')[0];
   const date = new Date().toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' });
 
