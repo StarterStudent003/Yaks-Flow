@@ -1,9 +1,12 @@
-import { Plus } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Maximize2, Plus } from 'lucide-react';
+import { usePrefs, useResolvedTheme } from '../prefs';
 import type { Setup, Settings, Bias } from './types';
 import { PAIRS, TIMEFRAMES } from './config';
 import { validateSetup } from './calc';
 import TradingViewWidget from './TradingViewWidget';
 import { Seg } from './ui';
+import './chartfull.css';
 
 export type ChartStyle = '1' | '2';
 
@@ -24,17 +27,80 @@ const SRC = 'https://s3.tradingview.com/external-embedding/embed-widget-advanced
 
 function fmt(n: number | null, d: number): string { return n === null ? '—' : n.toFixed(d); }
 
+function ChartOnlySwitch({ on, onChange }: { on: boolean; onChange: (v: boolean) => void }) {
+  return (
+    <button type="button" role="switch" aria-checked={on} className="ds-fs" onClick={() => onChange(!on)}>
+      <Maximize2 size={16} aria-hidden="true" />
+      <span>Chart only</span>
+      <i className="ds-sw" aria-hidden="true" />
+    </button>
+  );
+}
+
 export default function ChartWorkspace({ pair, tf, style, onPair, onTf, onStyle, setup, settings, bias, onNewSetup }: Props) {
+  const prefs = usePrefs();
+  const theme = useResolvedTheme(prefs.theme);
+  const [full, setFull] = useState<boolean>(false);
+  const fullRef = useRef<boolean>(false);
+  const panel = useRef<HTMLDivElement>(null);
+  fullRef.current = full;
+
+  const leave = useCallback(() => {
+    if (!fullRef.current) return;
+    fullRef.current = false;
+    setFull(false);
+    if (document.fullscreenElement) void document.exitFullscreen().catch(() => { /* ignore */ });
+    const st = window.history.state as { ykchart?: number } | null;
+    if (st && st.ykchart) { try { window.history.back(); } catch { /* ignore */ } }
+  }, []);
+
+  const enter = () => {
+    setFull(true);
+    try { window.history.pushState({ ...(window.history.state ?? {}), ykchart: 1 }, ''); } catch { /* ignore */ }
+    const el = panel.current;
+    // Real full screen where the device allows it (Android, tablets, desktop). iPhones use the full-window layout instead.
+    if (el && typeof el.requestFullscreen === 'function') void el.requestFullscreen({ navigationUI: 'hide' }).catch(() => { /* layout fallback is already on */ });
+  };
+
+  useEffect(() => {
+    if (!full) return;
+    const root = document.documentElement;
+    root.classList.add('yk-chart-full');
+    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') leave(); };
+    const fsc = () => { if (!document.fullscreenElement) leave(); };
+    const pop = () => { // the phone's back gesture leaves chart-only mode instead of the page
+      if (!fullRef.current) return;
+      fullRef.current = false;
+      setFull(false);
+      if (document.fullscreenElement) void document.exitFullscreen().catch(() => { /* ignore */ });
+    };
+    window.addEventListener('keydown', key);
+    window.addEventListener('popstate', pop);
+    document.addEventListener('fullscreenchange', fsc);
+    return () => {
+      root.classList.remove('yk-chart-full');
+      window.removeEventListener('keydown', key);
+      window.removeEventListener('popstate', pop);
+      document.removeEventListener('fullscreenchange', fsc);
+    };
+  }, [full, leave]);
+
   const tv = TIMEFRAMES.find((t) => t.label === tf)?.tv ?? '60';
   const config = {
     autosize: true,
     symbol: 'FX:' + pair,
     interval: tv,
     timezone: 'Etc/UTC',
-    theme: 'light',
+    theme,
+    backgroundColor: theme === 'dark' ? '#0D0D13' : '#FFFFFF',
+    gridColor: theme === 'dark' ? 'rgba(255,255,255,0.06)' : 'rgba(23,23,29,0.06)',
     style,
     locale: 'en',
     allow_symbol_change: false,
+    hide_side_toolbar: false,
+    hide_top_toolbar: false,
+    hide_legend: false,
+    enable_publishing: false,
     hide_volume: true,
     withdateranges: true,
     save_image: true,
@@ -62,10 +128,19 @@ export default function ChartWorkspace({ pair, tf, style, onPair, onTf, onStyle,
           <span className="ds-label">Chart</span>
           <Seg label="Chart type" value={style} onChange={onStyle} options={[{ value: '1', label: 'Candles' }, { value: '2', label: 'Line' }]} />
         </div>
+        <div className="ds-inline ds-fsbox">
+          <span className="ds-label">View</span>
+          <ChartOnlySwitch on={full} onChange={(v) => { if (v) enter(); else leave(); }} />
+        </div>
         <button type="button" className="yk-btn ds-push" onClick={onNewSetup}><Plus size={16} aria-hidden="true" /> Setup on {pair.slice(0, 3) + '/' + pair.slice(3)}</button>
       </div>
 
-      <div className="yk-panel yk-t-purple ds-chart-panel">
+      <div ref={panel} className={'yk-panel yk-t-purple ds-chart-panel' + (full ? ' is-full' : '')}>
+        <div className="ds-fsbar">
+          <strong>{pair.slice(0, 3) + '/' + pair.slice(3)} · {tf}</strong>
+          <span className="ds-fsgrow" />
+          <ChartOnlySwitch on={full} onChange={(v) => { if (v) enter(); else leave(); }} />
+        </div>
         <div className="ds-chart">
           <TradingViewWidget src={SRC} config={config} title="Chart" linkLabel={pair + ' chart'} linkHref={'https://www.tradingview.com/symbols/' + pair + '/'} />
         </div>
@@ -74,8 +149,9 @@ export default function ChartWorkspace({ pair, tf, style, onPair, onTf, onStyle,
       <div className="yk-panel yk-t-silver ds-levels">
         <div className="yk-panel-head">
           <h2><i className="yk-dot" aria-hidden="true" />{setup ? 'Levels: ' + setup.pair.slice(0, 3) + '/' + setup.pair.slice(3) + ' ' + setup.direction : 'Levels'}</h2>
-          <span className="ds-muted">Draw on the chart with its left toolbar</span>
+          <span className="ds-muted">Drawing tools are on the left of the chart</span>
         </div>
+        <p className="ds-muted ds-hint2">Drawings are not kept when the pair or timeframe buttons reload the chart. Use the chart's own time menu to keep them, and the camera icon to save a picture first.</p>
         {setup && v ? (
           <div className="ds-lv">
             <div><span>Entry</span><strong>{setup.entry || '—'}</strong></div>

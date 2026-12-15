@@ -1,0 +1,30 @@
+/* Chart only mode and chart toolbar polish */
+.ds-fs{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 6px 0 14px;border-radius:999px;border:1px solid var(--glass-brd);background:rgba(255,255,255,.75);color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer;box-shadow:inset 0 1px 0 #fff,0 6px 14px -10px rgba(60,40,120,.4);transition:transform .15s}
+.ds-fs:active{transform:scale(.97)}
+.ds-sw{position:relative;display:block;width:46px;height:28px;border-radius:99px;background:rgba(23,23,29,.18);transition:background .25s}
+.ds-sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(23,23,29,.3);transition:transform .3s cubic-bezier(.34,1.5,.5,1)}
+.ds-fs[aria-checked="true"] .ds-sw{background:linear-gradient(135deg,#7544A8,#3DDCF5)}
+.ds-fs[aria-checked="true"] .ds-sw::after{transform:translateX(18px)}
+.ds-fsbar{display:none}
+.ds-fsgrow{flex:1}
+.ds-hint2{margin:0;font-size:12.5px}
+.ds-chart-panel{padding:6px;border-radius:26px}
+.ds-chart{border-radius:20px}
+.yk-panel.ds-chart-panel.is-full{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;gap:0;width:100vw;height:100vh;height:100dvh;padding:0;border:0;border-radius:0;background:#fff;box-shadow:none;overflow:hidden}
+.ds-chart-panel.is-full::before,.ds-chart-panel.is-full::after{display:none}
+.ds-chart-panel.is-full .ds-fsbar{display:flex;align-items:center;gap:10px;flex:0 0 auto;min-height:50px;padding:4px calc(10px + env(safe-area-inset-right)) 4px calc(10px + env(safe-area-inset-left));padding-top:calc(4px + env(safe-area-inset-top));background:rgba(255,255,255,.97);border-bottom:1px solid rgba(23,23,29,.08)}
+.ds-chart-panel.is-full .ds-fsbar strong{font-size:15px}
+.ds-chart-panel.is-full .ds-fs{min-height:38px}
+.ds-chart-panel.is-full .ds-chart{flex:1 1 auto;height:auto;min-height:0;border-radius:0;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);padding-bottom:env(safe-area-inset-bottom)}
+html.yk-chart-full,html.yk-chart-full body{overflow:hidden!important;overscroll-behavior:none}
+.ds-fsbox .ds-fs{white-space:nowrap}
+@media (max-width:760px){
+  .ds-fsbox{grid-column:1/-1}
+  .ds-fsbox .ds-fs{width:100%;justify-content:space-between}
+  .ds-chart-panel{border-radius:20px}
+}
+.yk-dash[data-theme="dark"] .ds-fs{background:rgba(255,255,255,.07);color:var(--ink);box-shadow:none}
+.yk-dash[data-theme="dark"] .ds-sw{background:rgba(255,255,255,.2)}
+.yk-dash[data-theme="dark"] .yk-panel.ds-chart-panel.is-full{background:#0D0D13}
+.yk-dash[data-theme="dark"] .ds-chart-panel.is-full .ds-fsbar{background:rgba(18,18,26,.98);border-bottom-color:rgba(255,255,255,.08)}
+/* yk-eof */
