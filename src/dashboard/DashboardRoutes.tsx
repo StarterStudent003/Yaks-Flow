@@ -6,6 +6,8 @@ import SectionPage from './SectionPage';
 import { SectionSkeleton } from './Skeleton';
 
 const DailySetupPage = lazy(() => import('./setup/DailySetupPage'));
+const SettingsPage = lazy(() => import('./SettingsPage'));
+const NotificationsPage = lazy(() => import('./NotificationsPage'));
 
 export default function DashboardRoutes() {
   return (
@@ -13,6 +15,8 @@ export default function DashboardRoutes() {
       <Route element={<DashboardLayout />}>
         <Route index element={<OverviewPage />} />
         <Route path="daily-setup" element={<Suspense fallback={<SectionSkeleton />}><DailySetupPage /></Suspense>} />
+        <Route path="settings" element={<Suspense fallback={<SectionSkeleton />}><SettingsPage /></Suspense>} />
+        <Route path="notifications" element={<Suspense fallback={<SectionSkeleton />}><NotificationsPage /></Suspense>} />
         <Route path=":section" element={<SectionPage />} />
       </Route>
     </Routes>

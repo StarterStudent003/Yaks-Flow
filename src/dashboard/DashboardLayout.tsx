@@ -1,17 +1,20 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { LogOut, Menu } from 'lucide-react';
+import { Menu } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { NAV, pathFor } from './nav';
 import { OverviewSkeleton, SectionSkeleton } from './Skeleton';
 import { SKELETON_MS } from './loading';
 import { useIdle } from './useIdle';
+import { usePrefs, useResolvedTheme } from './prefs';
+import { SESSION_MS } from './session';
+import NotifyBell from './NotifyBell';
 import './dashboard.css';
+import './theme.css';
 
 const KEY = 'yk.sidebar.collapsed';
 const LOGO = '/yaks-logo-sm.png';
-const SESSION_MS = 2 * 60 * 60 * 1000; // the session ends 2 hours after sign-in
-const IDLE_MS = 60 * 1000;             // bottom navigation becomes a bubble after 1 minute
+const IDLE_MS = 60 * 1000; // bottom navigation becomes a bubble after 1 minute
 
 function initialCollapsed(): boolean {
   try {
@@ -27,11 +30,13 @@ export default function DashboardLayout() {
   const [loading, setLoading] = useState<boolean>(SKELETON_MS > 0);
   const { pathname } = useLocation();
   const navigate = useNavigate();
-  const { user, signOut } = useAuth();
-  const { idle, wake } = useIdle(IDLE_MS, sheet);
+  const { user, profile, signOut } = useAuth();
+  const prefs = usePrefs();
+  const theme = useResolvedTheme(prefs.theme);
+  const { idle, wake } = useIdle(IDLE_MS, sheet || !prefs.bubble);
   const leaving = useRef<boolean>(false);
 
-  // Sign out (button, or when the 2-hour session ends). Nothing else signs the user out.
+  // Sign out only when the 2-hour session ends. The button lives in Settings.
   const out = useCallback(async () => {
     if (leaving.current) return;
     leaving.current = true;
@@ -51,6 +56,12 @@ export default function DashboardLayout() {
     root.classList.add('yk-dash-on');
     return () => root.classList.remove('yk-dash-on');
   }, []);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    root.setAttribute('data-yk-theme', theme);
+    return () => root.removeAttribute('data-yk-theme');
+  }, [theme]);
 
   useEffect(() => {
     if (SKELETON_MS <= 0) return;
@@ -81,9 +92,10 @@ export default function DashboardLayout() {
   const tabs = NAV.slice(0, 4);
   const tabIndex = tabs.findIndex((n) => n.slug === current.slug);
   const liquidAt = tabIndex === -1 ? 4 : tabIndex;
+  const initial = ((profile?.full_name || user?.email || '?').trim().charAt(0) || '?').toUpperCase();
 
   return (
-    <div className={'yk-dash' + (collapsed ? ' is-collapsed' : '')}>
+    <div className={'yk-dash' + (collapsed ? ' is-collapsed' : '')} data-theme={theme} data-density={prefs.density} data-motion={prefs.motion}>
       <aside className="yk-side" aria-label="Sidebar">
         <div className="yk-brand">
           <img className="yk-logo" src={LOGO} alt="Yaks Trading Flow" width={176} height={165} decoding="async" />
@@ -117,10 +129,8 @@ export default function DashboardLayout() {
           <img className="yk-top-logo yk-mobile-only" src={LOGO} alt="Yaks Trading Flow" width={40} height={38} decoding="async" />
           <strong className="yk-top-title">{current.label}</strong>
           <Link to="/dashboard/daily-setup" className="yk-btn">New setup</Link>
-          <button type="button" className="yk-iconbtn" onClick={() => { void out(); }}
-            aria-label="Sign out" title="Sign out">
-            <LogOut size={19} aria-hidden="true" />
-          </button>
+          <NotifyBell />
+          <Link to="/dashboard/settings" className="yk-avatar" aria-label="Settings and profile" title="Settings">{initial}</Link>
         </header>
 
         <main className="yk-main" aria-busy={loading}>
@@ -174,9 +184,6 @@ export default function DashboardLayout() {
                 );
               })}
             </div>
-            <button type="button" className="yk-signout" onClick={() => { void out(); }}>
-              <LogOut size={18} aria-hidden="true" /> Sign out
-            </button>
           </div>
         </div>
       )}
