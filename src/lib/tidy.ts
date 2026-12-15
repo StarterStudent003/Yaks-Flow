@@ -2,6 +2,7 @@ const BAD = /2FA TOTP SECURITY|256-bit|Algorithmic trading flow/i;
 const EMAIL = 'admin@yaks.com';
 const SEL = 'input[type="email"],input[name="email"],input[autocomplete="email"],input[id*="email" i]';
 function cleanup(): void {
+  if (location.pathname.indexOf("/dashboard") === 0) return;
   document.querySelectorAll<HTMLElement>('body *').forEach((el) => {
     if (el.childElementCount === 0 && BAD.test(el.textContent || '')) {
       const p = el.parentElement;

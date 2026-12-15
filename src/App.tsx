@@ -6,7 +6,8 @@ import Login from './pages/Login';
 import ForgotPassword from './pages/ForgotPassword';
 import TwoFactorAuth from './pages/TwoFactorAuth';
 import AdminHome from './pages/AdminHome';
-import DashboardRoutes from './dashboard/DashboardRoutes';
+import { lazy, Suspense } from 'react';
+const DashboardRoutes = lazy(() => import('./dashboard/DashboardRoutes'));
 
 export const App: React.FC = () => {
   return (
@@ -23,7 +24,7 @@ export const App: React.FC = () => {
           <Route path="/" element={<Navigate to="/login" replace />} />
           <Route path="*" element={<Navigate to="/login" replace />} />
           <Route element={<ProtectedRoute />}>
-            <Route path="/dashboard/*" element={<DashboardRoutes />} />
+            <Route path="/dashboard/*" element={<Suspense fallback={null}><DashboardRoutes /></Suspense>} />
           </Route>
         </Routes>
       </BrowserRouter>

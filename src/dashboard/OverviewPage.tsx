@@ -1,14 +1,18 @@
 import { Link } from 'react-router-dom';
+import { ArrowUpRight } from 'lucide-react';
+import { useAuth } from '../contexts/AuthContext';
+import { NAV, pathFor } from './nav';
+import type { Tone } from './nav';
 
-interface Card { label: string; value: string; note: string; to: string; cta: string; tone: 'red' | 'purple' | 'grey'; }
+interface Card { slug: string; label: string; value: string; note: string; tone: Tone; }
 
 const CARDS: Card[] = [
-  { label: "Today's trading status", value: 'Not started', note: 'No daily setup saved for today.', to: '/dashboard/daily-setup', cta: 'Open Daily Setup Center', tone: 'red' },
-  { label: 'Daily setup progress', value: '0 setups', note: 'Build and confirm a setup to track progress here.', to: '/dashboard/daily-setup', cta: 'Plan your day', tone: 'purple' },
-  { label: 'Analysis Perfecta results', value: 'No reports', note: 'Rule-based validation reports will appear here.', to: '/dashboard/analysis-perfecta', cta: 'Open Analysis Perfecta', tone: 'purple' },
-  { label: 'Active trading accounts', value: '0', note: 'Trading accounts are added under Finance.', to: '/dashboard/finance', cta: 'Open Finance', tone: 'red' },
-  { label: 'Recorded trading capital', value: 'Not recorded', note: 'Manually recorded figures only, not a verified broker balance.', to: '/dashboard/finance', cta: 'Open Finance', tone: 'grey' },
-  { label: "Today's profit or loss", value: 'No records', note: 'Shown only from closed trades you save.', to: '/dashboard/trade-journal', cta: 'Open Trade Journal', tone: 'grey' },
+  { slug: 'daily-setup', label: 'Today', value: 'Not started', note: 'No setup yet', tone: 'purple' },
+  { slug: 'daily-setup', label: 'Setups', value: '0', note: 'None confirmed', tone: 'purple' },
+  { slug: 'analysis-perfecta', label: 'Analysis', value: '0', note: 'No reports', tone: 'aqua' },
+  { slug: 'finance', label: 'Accounts', value: '0', note: 'None active', tone: 'purple' },
+  { slug: 'finance', label: 'Capital', value: '—', note: 'Manually recorded', tone: 'aqua' },
+  { slug: 'trade-journal', label: 'Profit / loss today', value: '—', note: 'No closed trades', tone: 'red' },
 ];
 
 function greeting(): string {
@@ -18,70 +22,90 @@ function greeting(): string {
   return 'Good evening';
 }
 
-function Empty({ children }: { children: string }) {
-  return <p className="yk-empty">{children}</p>;
+function More({ to }: { to: string }) {
+  return (
+    <Link to={to} className="yk-more">View <ArrowUpRight size={14} aria-hidden="true" /></Link>
+  );
+}
+
+function Head({ title, to }: { title: string; to: string }) {
+  return (
+    <div className="yk-panel-head">
+      <h2><i className="yk-dot" aria-hidden="true" />{title}</h2>
+      <More to={to} />
+    </div>
+  );
 }
 
 export default function OverviewPage() {
+  const { user, profile } = useAuth();
+  const name = profile?.full_name || (user?.email ?? '').split('@')[0];
+  const date = new Date().toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' });
+
   return (
     <div className="yk-page">
-      <section className="yk-hero">
-        <h1>{greeting()}, welcome back</h1>
-        <p>Your trading workspace at a glance. Figures appear here only from records you save. Nothing on this page is sample data.</p>
-      </section>
+      <div className="yk-hero">
+        <h1>{greeting()}{name ? ', ' + name : ''}</h1>
+        <span className="yk-chip">{date}</span>
+      </div>
 
       <section className="yk-cards" aria-label="Summary">
-        {CARDS.map((c) => (
-          <Link key={c.label} to={c.to} className={'yk-kpi yk-tone-' + c.tone}>
-            <span className="yk-card-label">{c.label}</span>
-            <span className="yk-card-value">{c.value}</span>
-            <span className="yk-card-note">{c.note}</span>
-            <span className="yk-card-cta">{c.cta}</span>
-          </Link>
-        ))}
+        {CARDS.map((c) => {
+          const Icon = NAV.find((n) => n.slug === c.slug)!.icon;
+          return (
+            <Link key={c.label} to={pathFor(c.slug)} className={'yk-kpi yk-t-' + c.tone}>
+              <div className="yk-kpi-top">
+                <span className="yk-ico"><Icon size={20} aria-hidden="true" /></span>
+                <ArrowUpRight className="yk-go" size={18} aria-hidden="true" />
+              </div>
+              <span className="yk-kpi-label">{c.label}</span>
+              <span className="yk-kpi-value">{c.value}</span>
+              <span className="yk-kpi-note">{c.note}</span>
+            </Link>
+          );
+        })}
       </section>
 
       <section className="yk-row">
-        <div className="yk-panel yk-grow2">
-          <div className="yk-panel-head"><h2>Equity curve</h2><span>Calculated from recorded trades</span></div>
-          <div className="yk-chart-empty">
-            <strong>No closed trades recorded yet</strong>
-            <span>Your equity curve and drawdown will draw here once trades are saved in the Trade Journal.</span>
+        <div className="yk-panel yk-t-aqua yk-grow2">
+          <Head title="Equity curve" to={pathFor('reports')} />
+          <div className="yk-empty yk-empty-chart">
+            <svg viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M0 20H400M0 60H400M0 100H400" />
+            </svg>
+            <span>No trades yet</span>
           </div>
         </div>
-        <div className="yk-panel yk-grow1">
-          <div className="yk-panel-head"><h2>Upcoming economic events</h2></div>
-          <div className="yk-chart-empty">
-            <strong>Calendar data not yet configured</strong>
-            <span>A calendar provider must be chosen and its key added before events can show. No figures are invented.</span>
-          </div>
+        <div className="yk-panel yk-t-purple yk-grow1">
+          <Head title="Economic events" to={pathFor('market-intelligence')} />
+          <div className="yk-empty"><span>Calendar not set up</span></div>
         </div>
       </section>
 
       <section className="yk-row">
-        <div className="yk-panel yk-grow2">
-          <div className="yk-panel-head"><h2>Recent trades</h2><Link to="/dashboard/trade-journal">Trade Journal</Link></div>
+        <div className="yk-panel yk-t-silver yk-grow2">
+          <Head title="Recent trades" to={pathFor('trade-journal')} />
           <div className="yk-tablewrap">
             <table className="yk-table">
-              <thead><tr><th>Date</th><th>Pair</th><th>Side</th><th>Result</th><th className="r">P/L</th></tr></thead>
-              <tbody><tr><td colSpan={5} className="yk-empty-cell">No trades recorded yet. Completed trades will list here.</td></tr></tbody>
+              <thead><tr><th>Date</th><th>Pair</th><th>Side</th><th className="r">P/L</th></tr></thead>
+              <tbody><tr><td colSpan={4} className="yk-empty-cell">No trades yet</td></tr></tbody>
             </table>
           </div>
         </div>
-        <div className="yk-panel yk-grow1">
-          <div className="yk-panel-head"><h2>Recent analysis reports</h2><Link to="/dashboard/analysis-perfecta">Analysis Perfecta</Link></div>
-          <Empty>No validation reports yet. Confirm a setup, then send it to Analysis Perfecta.</Empty>
+        <div className="yk-panel yk-t-purple yk-grow1">
+          <Head title="Analysis reports" to={pathFor('analysis-perfecta')} />
+          <div className="yk-empty"><span>No reports yet</span></div>
         </div>
       </section>
 
       <section className="yk-row">
-        <div className="yk-panel yk-grow1">
-          <div className="yk-panel-head"><h2>Tasks and reminders</h2><Link to="/dashboard/tasks">Discipline</Link></div>
-          <Empty>No tasks for today. Add a pre-market routine to build a discipline score.</Empty>
+        <div className="yk-panel yk-t-aqua yk-grow1">
+          <Head title="Tasks" to={pathFor('tasks')} />
+          <div className="yk-empty"><span>No tasks today</span></div>
         </div>
-        <div className="yk-panel yk-grow1">
-          <div className="yk-panel-head"><h2>Recent forum activity</h2><Link to="/dashboard/forum">Forum</Link></div>
-          <Empty>No announcements or posts yet.</Empty>
+        <div className="yk-panel yk-t-silver yk-grow1">
+          <Head title="Forum" to={pathFor('forum')} />
+          <div className="yk-empty"><span>No posts yet</span></div>
         </div>
       </section>
     </div>

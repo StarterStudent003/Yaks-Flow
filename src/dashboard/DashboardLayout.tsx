@@ -1,26 +1,56 @@
-import { useEffect, useState } from 'react';
-import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
-import { Menu, X } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { LogOut, Menu } from 'lucide-react';
+import { useAuth } from '../contexts/AuthContext';
 import { NAV, pathFor } from './nav';
 import { OverviewSkeleton, SectionSkeleton } from './Skeleton';
 import { SKELETON_MS } from './loading';
+import { useIdle } from './useIdle';
 import './dashboard.css';
 
 const KEY = 'yk.sidebar.collapsed';
+const LOGO = '/yaks-logo-sm.png';
+const SESSION_MS = 2 * 60 * 60 * 1000; // the session ends 2 hours after sign-in
+const IDLE_MS = 60 * 1000;             // bottom navigation becomes a bubble after 1 minute
 
-function readCollapsed(): boolean {
-  try { return localStorage.getItem(KEY) === '1'; } catch { return false; }
-}
-
-function navClass({ isActive }: { isActive: boolean }): string {
-  return 'yk-link' + (isActive ? ' is-active' : '');
+function initialCollapsed(): boolean {
+  try {
+    const v = localStorage.getItem(KEY);
+    if (v !== null) return v === '1';
+  } catch { /* ignore */ }
+  return window.matchMedia('(min-width: 761px) and (max-width: 1100px)').matches;
 }
 
 export default function DashboardLayout() {
-  const [collapsed, setCollapsed] = useState<boolean>(readCollapsed);
-  const [drawer, setDrawer] = useState<boolean>(false);
+  const [collapsed, setCollapsed] = useState<boolean>(initialCollapsed);
+  const [sheet, setSheet] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(SKELETON_MS > 0);
   const { pathname } = useLocation();
+  const navigate = useNavigate();
+  const { user, signOut } = useAuth();
+  const { idle, wake } = useIdle(IDLE_MS, sheet);
+  const leaving = useRef<boolean>(false);
+
+  // Sign out (button, or when the 2-hour session ends). Nothing else signs the user out.
+  const out = useCallback(async () => {
+    if (leaving.current) return;
+    leaving.current = true;
+    try { await signOut(); } finally { navigate('/login', { replace: true }); }
+  }, [signOut, navigate]);
+
+  useEffect(() => {
+    const started = user?.last_sign_in_at ? Date.parse(user.last_sign_in_at) : NaN;
+    if (!Number.isFinite(started)) return;
+    const left = Math.max(started + SESSION_MS - Date.now(), 0);
+    const t = window.setTimeout(() => { void out(); }, left);
+    return () => window.clearTimeout(t);
+  }, [user?.last_sign_in_at, out]);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.add('yk-dash-on');
+    return () => root.classList.remove('yk-dash-on');
+  }, []);
 
   useEffect(() => {
     if (SKELETON_MS <= 0) return;
@@ -28,14 +58,14 @@ export default function DashboardLayout() {
     return () => window.clearTimeout(t);
   }, []);
 
-  useEffect(() => { setDrawer(false); }, [pathname]);
+  useEffect(() => { setSheet(false); }, [pathname]);
 
   useEffect(() => {
-    if (!drawer) return;
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setDrawer(false); };
+    if (!sheet) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setSheet(false); };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [drawer]);
+  }, [sheet]);
 
   const toggle = () => {
     const next = !collapsed;
@@ -46,32 +76,30 @@ export default function DashboardLayout() {
   const current =
     NAV.slice(1).find((n) => pathname === pathFor(n.slug) || pathname.startsWith(pathFor(n.slug) + '/')) ?? NAV[0];
   const isOverview = current.slug === 'overview';
-
-  const links = (inDrawer: boolean) =>
-    NAV.map((n) => {
-      const Icon = n.icon;
-      return (
-        <NavLink key={n.slug} to={pathFor(n.slug)} end={n.slug === 'overview'} className={navClass}
-          title={inDrawer ? undefined : n.label}>
-          <Icon size={20} aria-hidden="true" />
-          <span className="yk-link-text">{n.label}</span>
-        </NavLink>
-      );
-    });
+  const CurrentIcon = current.icon;
 
   const tabs = NAV.slice(0, 4);
+  const tabIndex = tabs.findIndex((n) => n.slug === current.slug);
+  const liquidAt = tabIndex === -1 ? 4 : tabIndex;
 
   return (
     <div className={'yk-dash' + (collapsed ? ' is-collapsed' : '')}>
       <aside className="yk-side" aria-label="Sidebar">
         <div className="yk-brand">
-          <div className="yk-mark" aria-hidden="true">Y</div>
-          <div className="yk-word">
-            <span className="yk-word-main">YAKS</span>
-            <span className="yk-word-sub">TRADING FLOW</span>
-          </div>
+          <img className="yk-logo" src={LOGO} alt="Yaks Trading Flow" width={176} height={165} decoding="async" />
         </div>
-        <nav className="yk-nav" aria-label="Main navigation">{links(false)}</nav>
+        <nav className="yk-nav" aria-label="Main navigation">
+          {NAV.map((n) => {
+            const Icon = n.icon;
+            return (
+              <NavLink key={n.slug} to={pathFor(n.slug)} end={n.slug === 'overview'} title={n.label}
+                className={({ isActive }) => 'yk-link yk-t-' + n.tone + (isActive ? ' is-active' : '')}>
+                <Icon size={20} aria-hidden="true" />
+                <span className="yk-link-text">{n.label}</span>
+              </NavLink>
+            );
+          })}
+        </nav>
       </aside>
 
       <div className="yk-col">
@@ -86,15 +114,13 @@ export default function DashboardLayout() {
             aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}>
             <Menu size={20} aria-hidden="true" />
           </button>
-          <button type="button" className="yk-iconbtn yk-mobile-only" onClick={() => setDrawer(true)}
-            aria-label="Open menu">
-            <Menu size={20} aria-hidden="true" />
+          <img className="yk-top-logo yk-mobile-only" src={LOGO} alt="Yaks Trading Flow" width={40} height={38} decoding="async" />
+          <strong className="yk-top-title">{current.label}</strong>
+          <Link to="/dashboard/daily-setup" className="yk-btn">New setup</Link>
+          <button type="button" className="yk-iconbtn" onClick={() => { void out(); }}
+            aria-label="Sign out" title="Sign out">
+            <LogOut size={19} aria-hidden="true" />
           </button>
-          <div className="yk-top-title">
-            <strong>{current.label}</strong>
-            <span>{new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</span>
-          </div>
-          <Link to="/dashboard/daily-setup" className="yk-btn">Start today's setup</Link>
         </header>
 
         <main className="yk-main" aria-busy={loading}>
@@ -107,40 +133,50 @@ export default function DashboardLayout() {
         </footer>
       </div>
 
-      <nav className="yk-tabbar yk-mobile-only" aria-label="Primary">
-        {tabs.map((n) => {
-          const Icon = n.icon;
-          return (
-            <NavLink key={n.slug} to={pathFor(n.slug)} end={n.slug === 'overview'}
-              className={({ isActive }) => 'yk-tab' + (isActive ? ' is-active' : '')}>
-              <Icon size={22} aria-hidden="true" />
-              <span>{n.short}</span>
-            </NavLink>
-          );
-        })}
-        <button type="button" className="yk-tab" onClick={() => setDrawer(true)}>
-          <Menu size={22} aria-hidden="true" />
-          <span>More</span>
+      <nav className={'yk-dock yk-mobile-only' + (idle ? ' is-bubble' : '')} aria-label="Primary">
+        <div className="yk-dock-tabs" inert={idle}>
+          <span className="yk-liquid" aria-hidden="true" style={{ transform: 'translateX(' + liquidAt * 100 + '%)' }} />
+          {tabs.map((n) => {
+            const Icon = n.icon;
+            return (
+              <NavLink key={n.slug} to={pathFor(n.slug)} end={n.slug === 'overview'}
+                className={({ isActive }) => 'yk-dtab' + (isActive ? ' is-active' : '')}>
+                <Icon size={22} aria-hidden="true" />
+                <span>{n.short}</span>
+              </NavLink>
+            );
+          })}
+          <button type="button" className={'yk-dtab' + (tabIndex === -1 ? ' is-active' : '')} onClick={() => setSheet(true)}>
+            <Menu size={22} aria-hidden="true" />
+            <span>More</span>
+          </button>
+        </div>
+        <button type="button" className="yk-dock-bubble" onClick={wake} inert={!idle}
+          aria-label="Open navigation">
+          <CurrentIcon size={26} aria-hidden="true" />
         </button>
       </nav>
 
-      {drawer && (
-        <div className="yk-drawer-wrap" role="dialog" aria-modal="true" aria-label="All sections">
-          <button type="button" className="yk-scrim" aria-label="Close menu" onClick={() => setDrawer(false)} />
-          <div className="yk-drawer">
-            <div className="yk-drawer-head">
-              <div className="yk-brand">
-                <div className="yk-mark" aria-hidden="true">Y</div>
-                <div className="yk-word">
-                  <span className="yk-word-main">YAKS</span>
-                  <span className="yk-word-sub">TRADING FLOW</span>
-                </div>
-              </div>
-              <button type="button" className="yk-iconbtn" onClick={() => setDrawer(false)} aria-label="Close menu">
-                <X size={20} aria-hidden="true" />
-              </button>
+      {sheet && (
+        <div className="yk-sheet-wrap yk-mobile-only" role="dialog" aria-modal="true" aria-label="All sections">
+          <button type="button" className="yk-scrim" aria-label="Close menu" onClick={() => setSheet(false)} />
+          <div className="yk-sheet">
+            <div className="yk-grab" aria-hidden="true" />
+            <div className="yk-sheet-grid">
+              {NAV.map((n) => {
+                const Icon = n.icon;
+                return (
+                  <NavLink key={n.slug} to={pathFor(n.slug)} end={n.slug === 'overview'}
+                    className={({ isActive }) => 'yk-app yk-t-' + n.tone + (isActive ? ' is-active' : '')}>
+                    <span className="yk-ico"><Icon size={22} aria-hidden="true" /></span>
+                    <span>{n.short}</span>
+                  </NavLink>
+                );
+              })}
             </div>
-            <nav className="yk-nav" aria-label="All sections">{links(true)}</nav>
+            <button type="button" className="yk-signout" onClick={() => { void out(); }}>
+              <LogOut size={18} aria-hidden="true" /> Sign out
+            </button>
           </div>
         </div>
       )}
