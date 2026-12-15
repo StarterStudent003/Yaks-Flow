@@ -1,7 +1,7 @@
 import type { User } from '@supabase/supabase-js';
 
-// The session ends 2 hours after sign-in. Nothing else signs the user out.
-export const SESSION_MS = 2 * 60 * 60 * 1000;
+// Two-factor sign-in is needed once per 24 hours. The session ends 24 hours after sign-in; nothing else signs the user out.
+export const SESSION_MS = 24 * 60 * 60 * 1000;
 
 export function sessionEnd(user: User | null): number | null {
   const started = user?.last_sign_in_at ? Date.parse(user.last_sign_in_at) : NaN;

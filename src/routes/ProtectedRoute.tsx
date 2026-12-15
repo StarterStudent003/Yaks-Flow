@@ -6,7 +6,7 @@ import LoadingDots from '../components/LoadingDots';
 import BackgroundFX from '../components/BackgroundFX';
 
 export const ProtectedRoute: React.FC = () => {
-  const { user, isLoading, isAuthenticated, mfaRequired } = useAuth();
+  const { user, isLoading, isAuthenticated, mfaRequired, hasMfaEnabled, aalCurrent } = useAuth();
 
   if (isLoading) {
     return (
@@ -24,8 +24,13 @@ export const ProtectedRoute: React.FC = () => {
     return <Navigate to="/login" replace />;
   }
 
+  // Two-factor is still required. What changed: a session that the server has already confirmed at the
+  // two-factor level (aal2) is accepted in any tab and after the app is reopened, so the code is asked
+  // once per sign-in instead of once per tab. A password-only session, or an account with no two-factor
+  // set up, is still sent to the verification page.
+  const confirmedByServer = hasMfaEnabled && aalCurrent === 'aal2';
   const verifiedInTab = sessionStorage.getItem('yaks_2fa_verified_session') === user?.id;
-  if (mfaRequired || !verifiedInTab) {
+  if (mfaRequired || !(confirmedByServer || verifiedInTab)) {
     return <Navigate to="/verify-2fa" replace />;
   }
 
@@ -33,3 +38,4 @@ export const ProtectedRoute: React.FC = () => {
 };
 
 export default ProtectedRoute;
+// yk-eof

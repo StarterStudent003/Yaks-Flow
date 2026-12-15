@@ -144,7 +144,7 @@ function Security() {
       <Row k="Session ends">{ends ? new Date(ends).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + ' (in ' + fmtLeft(ends - now) + ')' : 'Unknown'}</Row>
       <Row k="Two-factor">{hasMfaEnabled ? <Pill tone="ok">Enabled</Pill> : <Pill tone="warn">Not set up</Pill>}</Row>
       <Row k="This session">{aalCurrent === 'aal2' ? <Pill tone="ok">Verified with two-factor</Pill> : <Pill tone="warn">Password only</Pill>}</Row>
-      <p className="yk-fhint">The session ends 2 hours after sign-in. It is never ended by inactivity.</p>
+      <p className="yk-fhint">The session ends 24 hours after sign-in. It is never ended by inactivity.</p>
       <div className="yk-actions">
         <button type="button" className="yk-ghost" disabled={busy} onClick={() => { void reset(); }}>Email me a password reset link</button>
         {msg && <span className={msg.ok ? 'yk-okmsg' : 'yk-errmsg'} role="status">{msg.text}</span>}
@@ -184,7 +184,7 @@ function Account() {
   };
   return (
     <>
-      <p className="yk-fhint">You stay signed in until you sign out here, or until 2 hours after you signed in.</p>
+      <p className="yk-fhint">You stay signed in until you sign out here, or until 24 hours after you signed in.</p>
       <div className="yk-actions">
         <button type="button" className="yk-btn" disabled={busy} onClick={() => { void out(); }}><LogOut size={17} aria-hidden="true" /> {busy ? 'Signing out…' : 'Sign out'}</button>
       </div>
