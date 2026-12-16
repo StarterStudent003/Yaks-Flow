@@ -2,7 +2,9 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Maximize2, Plus } from 'lucide-react';
 import { usePrefs, useResolvedTheme } from '../prefs';
 import type { Setup, Settings, Bias } from './types';
-import { PAIRS, TIMEFRAMES } from './config';
+import { TIMEFRAMES } from './config';
+import PairPicker from './PairPicker';
+import { label as pairLabel, tvSymbol } from './instruments';
 import { validateSetup } from './calc';
 import TradingViewWidget from './TradingViewWidget';
 import { Seg } from './ui';
@@ -88,7 +90,7 @@ export default function ChartWorkspace({ pair, tf, style, onPair, onTf, onStyle,
   const tv = TIMEFRAMES.find((t) => t.label === tf)?.tv ?? '60';
   const config = {
     autosize: true,
-    symbol: 'FX:' + pair,
+    symbol: tvSymbol(pair),
     interval: tv,
     timezone: 'Etc/UTC',
     theme,
@@ -114,12 +116,10 @@ export default function ChartWorkspace({ pair, tf, style, onPair, onTf, onStyle,
   return (
     <div className="ds-chart-wrap">
       <div className="yk-panel yk-t-aqua ds-tools">
-        <label className="ds-inline">
+        <div className="ds-inline ds-pairbox-wrap">
           <span className="ds-label">Pair</span>
-          <select className="ds-in" value={pair} onChange={(e) => onPair(e.target.value)}>
-            {PAIRS.map((p) => <option key={p} value={p}>{p.slice(0, 3) + '/' + p.slice(3)}</option>)}
-          </select>
-        </label>
+          <PairPicker value={pair} onChange={onPair} />
+        </div>
         <div className="ds-inline">
           <span className="ds-label">Timeframe</span>
           <Seg label="Timeframe" value={tf} onChange={onTf} options={TIMEFRAMES.map((t) => ({ value: t.label, label: t.label }))} />
@@ -132,12 +132,12 @@ export default function ChartWorkspace({ pair, tf, style, onPair, onTf, onStyle,
           <span className="ds-label">View</span>
           <ChartOnlySwitch on={full} onChange={(v) => { if (v) enter(); else leave(); }} />
         </div>
-        <button type="button" className="yk-btn ds-push" onClick={onNewSetup}><Plus size={16} aria-hidden="true" /> Setup on {pair.slice(0, 3) + '/' + pair.slice(3)}</button>
+        <button type="button" className="yk-btn ds-push" onClick={onNewSetup}><Plus size={16} aria-hidden="true" /> Setup on {pairLabel(pair)}</button>
       </div>
 
       <div ref={panel} className={'yk-panel yk-t-purple ds-chart-panel' + (full ? ' is-full' : '')}>
         <div className="ds-fsbar">
-          <strong>{pair.slice(0, 3) + '/' + pair.slice(3)} · {tf}</strong>
+          <strong>{pairLabel(pair)} · {tf}</strong>
           <span className="ds-fsgrow" />
           <ChartOnlySwitch on={full} onChange={(v) => { if (v) enter(); else leave(); }} />
         </div>
@@ -148,7 +148,7 @@ export default function ChartWorkspace({ pair, tf, style, onPair, onTf, onStyle,
 
       <div className="yk-panel yk-t-silver ds-levels">
         <div className="yk-panel-head">
-          <h2><i className="yk-dot" aria-hidden="true" />{setup ? 'Levels: ' + setup.pair.slice(0, 3) + '/' + setup.pair.slice(3) + ' ' + setup.direction : 'Levels'}</h2>
+          <h2><i className="yk-dot" aria-hidden="true" />{setup ? 'Levels: ' + pairLabel(setup.pair) + ' ' + setup.direction : 'Levels'}</h2>
           <span className="ds-muted">Drawing tools are on the left of the chart</span>
         </div>
         <p className="ds-muted ds-hint2">Drawings are not kept when the pair or timeframe buttons reload the chart. Use the chart's own time menu to keep them, and the camera icon to save a picture first.</p>

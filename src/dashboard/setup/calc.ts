@@ -1,4 +1,5 @@
 import type { Bias, Setup, Settings } from './types';
+import { spec } from './instruments';
 
 export interface Issue { id: string; text: string; }
 
@@ -21,8 +22,6 @@ export interface Validation {
   blockers: Issue[];
 }
 
-const CONTRACT = 100000;
-
 export function num(v: string): number | null {
   const t = v.trim().replace(',', '.');
   if (t === '' || !/^[0-9]*\.?[0-9]+$/.test(t)) return null;
@@ -31,7 +30,7 @@ export function num(v: string): number | null {
 }
 
 export function pipSize(pair: string): number {
-  return pair.slice(3, 6) === 'JPY' ? 0.01 : 0.0001;
+  return spec(pair).pip;
 }
 
 export function decimals(v: string): number {
@@ -48,7 +47,7 @@ export function pipsBetween(a: number, b: number, pair: string): number {
 export function pipValuePerLot(pair: string, account: string, entry: number, conv: number | null): number | null {
   const base = pair.slice(0, 3);
   const quote = pair.slice(3, 6);
-  const inQuote = pipSize(pair) * CONTRACT;
+  const inQuote = spec(pair).pip * spec(pair).contract;
   if (quote === account) return inQuote;
   if (base === account) return inQuote / entry;
   if (conv !== null && conv > 0) return inQuote * conv;
@@ -80,8 +79,7 @@ export function validateSetup(s: Setup, st: Settings, bias: Bias): Validation {
   if (risk === null || risk <= 0) missing.push({ id: 'risk', text: 'Enter a risk percentage above 0' });
   else if (maxRisk !== null && risk > maxRisk) errors.push({ id: 'risk-max', text: 'Risk ' + risk + '% is above your ' + maxRisk + '% maximum. Lower the risk percentage.' });
 
-  const jpy = s.pair.slice(3, 6) === 'JPY';
-  const maxDec = jpy ? 3 : 5;
+  const maxDec = spec(s.pair).maxDec;
   [s.entry, s.stopLoss, s.takeProfit].forEach((v) => {
     if (decimals(v) > maxDec && !warnings.some((w) => w.id === 'dec')) {
       warnings.push({ id: 'dec', text: s.pair + ' prices use at most ' + maxDec + ' decimals. Check the price you typed.' });

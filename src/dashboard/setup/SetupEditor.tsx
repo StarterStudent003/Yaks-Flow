@@ -1,10 +1,11 @@
 import { Copy, Lock, Trash2, TriangleAlert, CircleAlert, RotateCcw, Check } from 'lucide-react';
 import type { Bias, Direction, Setup, Settings } from './types';
-import { CONDITIONS, PAIRS, SETUP_CHECKS, SETUP_TYPES, TIMEFRAMES } from './config';
+import { CONDITIONS, SETUP_CHECKS, SETUP_TYPES, TIMEFRAMES } from './config';
 import { validateSetup } from './calc';
 import { deleteSetup, duplicateSetup, restoreVersion, saveVersion, setSetupStatus, updateSetup, useSetupStore } from './store';
 import { Field, Seg } from './ui';
 import Thumbs from './Thumbs';
+import PairPicker from './PairPicker';
 
 interface Props { date: string; setup: Setup; settings: Settings; bias: Bias; onPick: (id: string | null) => void; }
 
@@ -46,11 +47,10 @@ export default function SetupEditor({ date, setup: s, settings, bias, onPick }: 
 
       <fieldset className="ds-set" disabled={locked}>
         <div className="ds-form">
-          <Field label="Pair">
-            <select className="ds-in" value={s.pair} onChange={(e) => set({ pair: e.target.value, convRate: '' })}>
-              {PAIRS.map((p) => <option key={p} value={p}>{p.slice(0, 3) + '/' + p.slice(3)}</option>)}
-            </select>
-          </Field>
+          <div className="ds-field">
+            <span className="ds-label">Pair</span>
+            <PairPicker value={s.pair} disabled={locked} onChange={(p) => set({ pair: p, convRate: '' })} />
+          </div>
           <Field label="Timeframe">
             <select className="ds-in" value={s.timeframe} onChange={(e) => set({ timeframe: e.target.value })}>
               {TIMEFRAMES.map((t) => <option key={t.label} value={t.label}>{t.label}</option>)}
