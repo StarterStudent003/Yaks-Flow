@@ -1,0 +1,131 @@
+/* ==========================================================================
+   YAKS FIT v1.0.2 - fits the login card and every table to the phone screen.
+   Loaded last on purpose. The "html" in front of each rule lets it win over
+   the dashboard styles that load later. Delete this file and the two import
+   lines in src/main.tsx to undo everything.
+   ========================================================================== */
+
+:root { --yk-scale: 1; --yk-vh: 1vh; --yk-vw: 1vw; }
+
+/* Login and admin pages are written in rem, so this one number scales them to the screen.
+   The dashboard is written in px and is not affected. */
+html { font-size: calc(16px * var(--yk-scale, 1)); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* ---------------------------------------------------------------- LOGIN */
+html .auth-viewport {
+  min-height: calc(var(--yk-vh, 1vh) * 100);
+  min-height: 100dvh;
+  justify-content: flex-start;
+  align-items: center;
+  padding: clamp(12px, 3vh, 36px) clamp(12px, 4vw, 20px);
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+/* Two spacers centre the card, and shrink to nothing when the keyboard leaves no room,
+   so the top of the card is never cut off. */
+html .auth-viewport::before,
+html .auth-viewport::after { content: ""; flex: 1 0 0; min-height: 0; }
+
+html body .auth-viewport .auth-card,
+html body .auth-viewport .yk-card {
+  flex: 0 0 auto;
+  width: min(100%, 420px) !important;
+  max-width: min(100%, 420px) !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  min-width: 0;
+}
+html .auth-card, html .yk-card { overflow-wrap: anywhere; }
+html .auth-card input, html .yk-card input,
+html .auth-card button, html .yk-card button { max-width: 100%; }
+
+/* Same, for the 2-step code pop-up: it can now scroll on a small phone. */
+html div[style*="position: fixed"]:has(> .auth-card) {
+  align-items: flex-start !important;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+html div[style*="position: fixed"]:has(> .auth-card) > .auth-card {
+  margin: auto !important;
+  width: min(100%, 420px);
+  flex: 0 0 auto;
+}
+
+html[data-yk-size="xs"] .auth-viewport .yk-card { padding: 18px 16px 16px !important; border-radius: 22px !important; }
+html[data-yk-size="xs"] .auth-viewport .auth-card { padding: 1.6rem 1.1rem 1.4rem; border-radius: 22px; }
+html[data-yk-size="sm"] .auth-viewport .yk-card { padding: 20px 18px 18px !important; }
+
+/* Phone turned sideways, or any very short screen */
+html[data-yk-short] .auth-viewport { padding-top: 10px; padding-bottom: 10px; }
+html[data-yk-short] .yk-card img { max-width: 48px !important; max-height: 48px !important; }
+html[data-yk-short] .yk-card h1, html[data-yk-short] .yk-card h2 { font-size: 1.1rem !important; margin: .25rem 0 !important; }
+html[data-yk-short] .auth-card { padding-top: 1.2rem; padding-bottom: 1.2rem; }
+html[data-yk-short] .auth-header { margin-bottom: 1rem; }
+html[data-yk-short] .auth-footer { margin-top: 1rem; }
+
+/* Phones: lighter glass and a still background, so it does not flicker or lag */
+@media (pointer: coarse) {
+  html::before { animation: none !important; filter: blur(28px) saturate(1.5) brightness(.6) !important; }
+  html .auth-card { -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+}
+
+/* ---------------------------------------------------------------- TABLES */
+html .yk-dash .yk-tablewrap {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+}
+html .yk-dash .yk-table {
+  width: 100%;
+  min-width: 0;
+  table-layout: auto;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+/* Cells had no padding, which is what made the columns run into each other */
+html .yk-dash .yk-table th,
+html .yk-dash .yk-table td {
+  padding: 10px 8px;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid rgba(23, 23, 29, .08);
+}
+html .yk-dash .yk-table th { white-space: nowrap; }
+html .yk-dash .yk-table td { overflow-wrap: break-word; word-break: normal; }
+/* The text column keeps a readable width. If the phone is too narrow for every column,
+   the table slides sideways inside its card instead of squeezing the words. */
+html .yk-dash .yk-table td:nth-child(2):not(.r) { min-width: 132px; }
+html .yk-dash .yk-table td:first-child { white-space: nowrap; }
+html .yk-dash .yk-table th.r,
+html .yk-dash .yk-table td.r { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+html .yk-dash .yk-table tbody tr:last-child td { border-bottom: 0; }
+html .yk-dash .yk-table td.yk-empty-cell { padding: 30px 8px; text-align: center; white-space: normal; border-bottom: 0; }
+html .yk-dash[data-theme="dark"] .yk-table th,
+html .yk-dash[data-theme="dark"] .yk-table td { border-bottom-color: rgba(255, 255, 255, .09); }
+html .yk-dash[data-theme="dark"] .yk-table tbody tr:last-child td { border-bottom: 0; }
+
+/* Nothing inside the dashboard may push the page wider than the phone */
+html .yk-dash .yk-col, html .yk-dash .yk-main, html .yk-dash .yk-page,
+html .yk-dash .yk-panel, html .yk-dash .yk-row > *, html .yk-dash .yk-cards > * { min-width: 0; max-width: 100%; }
+html .yk-dash img, html .yk-dash canvas, html .yk-dash video, html .yk-dash iframe { max-width: 100%; }
+html .yk-dash .fin-row { min-width: 0; }
+html .yk-dash .fin-row .pf-item-txt { min-width: 0; overflow-wrap: anywhere; }
+
+@media (max-width: 760px) {
+  html .yk-dash .yk-table { font-size: 12.5px; }
+  html .yk-dash .yk-table th, html .yk-dash .yk-table td { padding: 8px 6px; }
+  html .yk-dash .yk-kpi-value { font-size: clamp(20px, 6.2vw, 28px); }
+}
+html[data-yk-size="xs"] .yk-dash .yk-table { font-size: 12px; }
+html[data-yk-size="xs"] .yk-dash .yk-table th, html[data-yk-size="xs"] .yk-dash .yk-table td { padding: 7px 5px; }
+html[data-yk-size="xs"] .yk-dash .yk-cards { grid-template-columns: minmax(0, 1fr); }
+html[data-yk-size="xs"] .yk-dash .yk-main { padding-left: 10px; padding-right: 10px; }
+html[data-yk-size="tablet"] .yk-dash .yk-table, html[data-yk-size="desktop"] .yk-dash .yk-table { font-size: 14px; }
+/* yk-fit-eof */
