@@ -1,0 +1,6 @@
+{
+  "appId": "ng.com.yalerima.yaksflow",
+  "appName": "Yaks Trading Flow",
+  "webDir": "dist",
+  "android": { "allowMixedContent": false }
+}
