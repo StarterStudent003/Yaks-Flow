@@ -4,6 +4,7 @@ import { usePrefs, useResolvedTheme } from '../prefs';
 import type { Setup, Settings, Bias } from './types';
 import { TIMEFRAMES } from './config';
 import PairPicker from './PairPicker';
+import { usePairs } from './pairs';
 import { label as pairLabel, tvSymbol } from './instruments';
 import { validateSetup } from './calc';
 import TradingViewWidget from './TradingViewWidget';
@@ -42,6 +43,7 @@ function ChartOnlySwitch({ on, onChange }: { on: boolean; onChange: (v: boolean)
 export default function ChartWorkspace({ pair, tf, style, onPair, onTf, onStyle, setup, settings, bias, onNewSetup }: Props) {
   const prefs = usePrefs();
   const theme = useResolvedTheme(prefs.theme);
+  const pairs = usePairs();
   const [full, setFull] = useState<boolean>(false);
   const fullRef = useRef<boolean>(false);
   const panel = useRef<HTMLDivElement>(null);
@@ -137,9 +139,11 @@ export default function ChartWorkspace({ pair, tf, style, onPair, onTf, onStyle,
 
       <div ref={panel} className={'yk-panel yk-t-purple ds-chart-panel' + (full ? ' is-full' : '')}>
         <div className="ds-fsbar">
-          <strong>{pairLabel(pair)} · {tf}</strong>
-          <span className="ds-fsgrow" />
           <ChartOnlySwitch on={full} onChange={(v) => { if (v) enter(); else leave(); }} />
+          <strong className="ds-fstitle">{pairLabel(pair)}</strong>
+          <select className="yk-in ds-fspair" aria-label="Pair in chart-only view" value={pair} onChange={(e) => onPair(e.target.value)}>{(pairs.includes(pair) ? pairs : [pair, ...pairs]).map((c: string) => <option key={c} value={c}>{pairLabel(c)}</option>)}</select>
+          <Seg label="Timeframe in chart-only view" value={tf} onChange={onTf} options={TIMEFRAMES.map((t) => ({ value: t.label, label: t.label }))} />
+          <span className="ds-fsgrow" />
         </div>
         <div className="ds-chart">
           <TradingViewWidget src={SRC} config={config} title="Chart" linkLabel={pair + ' chart'} linkHref={'https://www.tradingview.com/symbols/' + pair + '/'} />
@@ -151,7 +155,7 @@ export default function ChartWorkspace({ pair, tf, style, onPair, onTf, onStyle,
           <h2><i className="yk-dot" aria-hidden="true" />{setup ? 'Levels: ' + pairLabel(setup.pair) + ' ' + setup.direction : 'Levels'}</h2>
           <span className="ds-muted">Drawing tools are on the left of the chart</span>
         </div>
-        <p className="ds-muted ds-hint2">Drawings are not kept when the pair or timeframe buttons reload the chart. Use the chart's own time menu to keep them, and the camera icon to save a picture first.</p>
+        <p className="ds-muted ds-hint2">S1 is the 1-second view. Some chart data sources only offer it on their own paid plans. Drawings are not kept when the pair or timeframe buttons reload the chart. Use the chart's own time menu to keep them, and the camera icon to save a picture first.</p>
         {setup && v ? (
           <div className="ds-lv">
             <div><span>Entry</span><strong>{setup.entry || '—'}</strong></div>

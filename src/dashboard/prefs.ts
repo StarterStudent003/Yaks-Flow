@@ -11,11 +11,16 @@ export interface Prefs {
   alertSetup: boolean;
   alertSession: boolean;
   alertRisk: boolean;
+  alertActions: boolean;
+  sound: boolean;
+  volume: number;
+  soundTheme: 'classic' | 'soft' | 'crisp';
 }
 
 export const DEFAULT_PREFS: Prefs = {
   theme: 'light', density: 'comfortable', motion: 'full', bubble: true,
   alertSetup: true, alertSession: true, alertRisk: true,
+  alertActions: true, sound: true, volume: 70, soundTheme: 'classic',
 };
 
 const pick = <T extends string>(v: unknown, ok: readonly T[], d: T): T => (ok.includes(v as T) ? (v as T) : d);
@@ -32,6 +37,10 @@ const store = createPersisted<Prefs>('yk.prefs.v1', () => ({ ...DEFAULT_PREFS })
     alertSetup: bool(r.alertSetup, DEFAULT_PREFS.alertSetup),
     alertSession: bool(r.alertSession, DEFAULT_PREFS.alertSession),
     alertRisk: bool(r.alertRisk, DEFAULT_PREFS.alertRisk),
+    alertActions: bool(r.alertActions, DEFAULT_PREFS.alertActions),
+    sound: bool(r.sound, DEFAULT_PREFS.sound),
+    volume: typeof r.volume === 'number' && Number.isFinite(r.volume) ? Math.max(0, Math.min(100, Math.round(r.volume))) : DEFAULT_PREFS.volume,
+    soundTheme: pick(r.soundTheme, ['classic', 'soft', 'crisp'] as const, DEFAULT_PREFS.soundTheme),
   };
 });
 

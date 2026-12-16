@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import type { Analysis, AnalysisItem, ConfirmedRecord, DayRecord, DayStatus, Setup, SetupStatus, Settings, StoreState } from './types';
 import { DEFAULT_SETTINGS } from './config';
+import { notify as announce } from '../notify';
 
 const KEY = 'yk.setup.store.v1';
 const MAX_VERSIONS_PER_SETUP = 30;
@@ -136,6 +137,7 @@ export function newSetup(pair: string, timeframe: string): Setup {
 export function addSetup(date: string, pair: string, timeframe: string): string {
   const s = newSetup(pair, timeframe);
   mapDay(date, (d) => ({ ...d, setups: [...d.setups, s] }));
+  announce({ kind: 'created', title: 'Setup added: ' + pair, body: timeframe + ' · draft', to: '/dashboard/daily-setup' });
   return s.id;
 }
 
@@ -150,12 +152,15 @@ export function duplicateSetup(date: string, id: string): string | null {
   if (!cur) return null;
   const copy: Setup = { ...clone(cur), id: uid(), status: 'draft', attachments: [], review: [], confirmedAt: null, createdAt: nowIso(), updatedAt: nowIso() };
   mapDay(date, (d) => ({ ...d, setups: [...d.setups, copy] }));
+  announce({ kind: 'created', title: 'Setup copied: ' + copy.pair, body: 'A new draft was made.', to: '/dashboard/daily-setup' });
   return copy.id;
 }
 
 export function deleteSetup(date: string, id: string): void {
+  const gone = state.days[date]?.setups.find((x) => x.id === id);
   mapDay(date, (d) => ({ ...d, setups: d.setups.filter((x) => x.id !== id) }));
   commit({ ...state, confirmed: state.confirmed.filter((c) => c.setupId !== id) });
+  if (gone) announce({ kind: 'deleted', title: 'Setup deleted: ' + gone.pair, body: gone.timeframe });
 }
 
 export function setSetupStatus(date: string, id: string, status: SetupStatus, reason: string): void {
@@ -175,12 +180,15 @@ export function setSetupStatus(date: string, id: string, status: SetupStatus, re
     next = { ...next, confirmed: next.confirmed.filter((c) => c.setupId !== id) };
   }
   commit(next);
+  if (status === 'confirmed') announce({ kind: 'confirmed', title: 'Setup confirmed: ' + s.pair, body: 'It now waits for validation in Analysis Perfecta.', to: '/dashboard/analysis-perfecta' });
+  else announce({ kind: 'saved', title: 'Setup is now ' + status + ': ' + s.pair, body: reason || '' });
 }
 
 export function saveVersion(date: string, id: string, reason: string): void {
   const s = state.days[date]?.setups.find((x) => x.id === id);
   if (!s) return;
   commit(withVersion(state, date, s, reason));
+  announce({ kind: 'saved', title: 'Version saved: ' + s.pair, body: reason || 'A copy of this setup was kept.', log: false });
 }
 
 export function restoreVersion(versionId: string): void {

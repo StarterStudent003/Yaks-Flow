@@ -9,7 +9,7 @@ export const PAIRS: string[] = [
 ];
 
 export const TIMEFRAMES: { label: string; tv: string }[] = [
-  { label: 'M1', tv: '1' }, { label: 'M5', tv: '5' }, { label: 'M15', tv: '15' }, { label: 'M30', tv: '30' },
+  { label: 'S1', tv: '1S' }, { label: 'M1', tv: '1' }, { label: 'M5', tv: '5' }, { label: 'M15', tv: '15' }, { label: 'M30', tv: '30' },
   { label: 'H1', tv: '60' }, { label: 'H4', tv: '240' }, { label: 'D1', tv: 'D' }, { label: 'W1', tv: 'W' },
 ];
 

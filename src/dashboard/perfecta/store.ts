@@ -1,5 +1,6 @@
 import { createPersisted } from '../persist';
 import { pushAlert } from '../alerts';
+import { notify } from '../notify';
 import { todayKey } from '../setup/dates';
 import { uid } from '../setup/store';
 import { defaultRules, mergeRules } from './engine';
@@ -49,9 +50,10 @@ mirrorReviewed();
 
 /* rules */
 export function setRule(id: string, patch: Partial<RuleState>): void {
+  notify({ kind: 'tick', title: 'Rule updated', log: false });
   store.set((s) => ({ ...s, rules: { ...s.rules, [id]: { ...s.rules[id], ...patch } } }));
 }
-export function resetRules(): void { store.set((s) => ({ ...s, rules: defaultRules() })); }
+export function resetRules(): void { store.set((s) => ({ ...s, rules: defaultRules() })); notify({ kind: 'saved', title: 'Rules reset', body: 'Back to the starting rules.' }); }
 
 /* reports */
 export function saveReport(r: Omit<Report, 'id' | 'createdAt'>): string {
@@ -60,18 +62,22 @@ export function saveReport(r: Omit<Report, 'id' | 'createdAt'>): string {
   const full: Report = { ...r, id, createdAt: new Date().toISOString() };
   store.set((s) => ({ ...s, reports: [full, ...s.reports.filter((x) => x.recordId !== r.recordId)] }));
   mirrorReviewed();
+  notify({ kind: 'saved', title: 'Report saved', body: 'Setup review kept in Reports.', to: '/dashboard/analysis-perfecta?tab=reports' });
   return id;
 }
 export function deleteReport(id: string): void {
   store.set((s) => ({ ...s, reports: s.reports.filter((x) => x.id !== id) }));
   mirrorReviewed();
+  notify({ kind: 'deleted', title: 'Report deleted' });
 }
 
 /* brokers */
 export function saveBroker(b: Broker): void {
+  const isNew = !store.get().brokers.some((x) => x.id === b.id);
+  notify({ kind: 'connect', title: (isNew ? 'Broker added: ' : 'Broker updated: ') + (b.name || 'Broker'), to: '/dashboard/analysis-perfecta?tab=brokers' });
   store.set((s) => ({ ...s, brokers: s.brokers.some((x) => x.id === b.id) ? s.brokers.map((x) => (x.id === b.id ? b : x)) : [...s.brokers, b] }));
 }
-export function deleteBroker(id: string): void { store.set((s) => ({ ...s, brokers: s.brokers.filter((x) => x.id !== id) })); }
+export function deleteBroker(id: string): void { notify({ kind: 'deleted', title: 'Broker removed' }); store.set((s) => ({ ...s, brokers: s.brokers.filter((x) => x.id !== id) })); }
 
 /* prop accounts */
 function checkAlert(a: PropAccount): void {
@@ -83,10 +89,13 @@ function checkAlert(a: PropAccount): void {
   else if (st.state === 'target') pushAlert({ id: 'prop:' + a.id + ':target', tone: 'aqua', to: '/dashboard/analysis-perfecta?tab=prop', title: name + ' reached its profit target', body: 'Minimum trading days are met too.' });
 }
 export function saveProp(a: PropAccount): void {
+  const isNew = !store.get().props.some((x) => x.id === a.id);
+  const st = propStatus(a, todayKey());
+  if (st.state === 'ok') notify({ kind: 'saved', title: (isNew ? 'Prop account added: ' : 'Prop account saved: ') + (a.firm || 'Account'), body: 'On track.', to: '/dashboard/analysis-perfecta?tab=prop' });
   store.set((s) => ({ ...s, props: s.props.some((x) => x.id === a.id) ? s.props.map((x) => (x.id === a.id ? a : x)) : [...s.props, a] }));
   checkAlert(a);
 }
-export function deleteProp(id: string): void { store.set((s) => ({ ...s, props: s.props.filter((x) => x.id !== id) })); }
+export function deleteProp(id: string): void { notify({ kind: 'deleted', title: 'Prop account removed' }); store.set((s) => ({ ...s, props: s.props.filter((x) => x.id !== id) })); }
 /** Records a new balance. The first update on a new day starts that day from the previous balance. */
 export function updatePropBalance(id: string, balance: number, tradedToday: boolean): void {
   const cur = store.get().props.find((x) => x.id === id);

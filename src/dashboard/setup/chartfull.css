@@ -27,4 +27,19 @@ html.yk-chart-full,html.yk-chart-full body{overflow:hidden!important;overscroll-
 .yk-dash[data-theme="dark"] .ds-sw{background:rgba(255,255,255,.2)}
 .yk-dash[data-theme="dark"] .yk-panel.ds-chart-panel.is-full{background:#0D0D13}
 .yk-dash[data-theme="dark"] .ds-chart-panel.is-full .ds-fsbar{background:rgba(18,18,26,.98);border-bottom-color:rgba(255,255,255,.08)}
+/* Chart-only mode: sharp edges, controls stay in reach */
+.ds-chart-panel.is-full .ds-fsbar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.ds-chart-panel.is-full .ds-fsbar::-webkit-scrollbar{display:none}
+.ds-chart-panel.is-full .ds-fsbar .ds-seg{flex-wrap:nowrap;flex:0 0 auto}
+.ds-chart-panel.is-full .ds-fsbar .ds-seg button{min-height:34px;min-width:38px;padding:0 10px}
+.ds-chart-panel.is-full .ds-fspair{flex:0 0 auto;min-width:150px}
+.ds-chart-panel.is-full .ds-fstitle{flex:0 0 auto;white-space:nowrap}
+.ds-chart-panel.is-full .ds-fs{flex:0 0 auto}
+.ds-chart-panel.is-full .ds-chart,.ds-chart-panel.is-full .ds-chart iframe{border-radius:0;image-rendering:auto}
+.ds-chart-panel.is-full .ds-fspair{width:auto;min-width:118px;max-width:150px;min-height:34px;padding:0 8px;font-size:13.5px}
+@media (max-width:760px){
+  .ds-chart-panel.is-full .ds-fstitle{display:none}
+  .ds-chart-panel.is-full .ds-fsbar .ds-fs{padding:0 4px 0 10px;gap:6px}
+  .ds-chart-panel.is-full .ds-fsbar .ds-fs span{display:none}
+}
 /* yk-eof */

@@ -9,6 +9,7 @@ import { useIdle } from './useIdle';
 import { usePrefs, useResolvedTheme } from './prefs';
 import { SESSION_MS } from './session';
 import NotifyBell from './NotifyBell';
+import ToastHost from './ToastHost';
 import './dashboard.css';
 import './theme.css';
 
@@ -133,6 +134,7 @@ export default function DashboardLayout() {
           <Link to="/dashboard/settings" className="yk-avatar" aria-label="Settings and profile" title="Settings">{initial}</Link>
         </header>
 
+        <ToastHost />
         <main className="yk-main" aria-busy={loading}>
           {loading ? (isOverview ? <OverviewSkeleton /> : <SectionSkeleton />) : <Outlet />}
         </main>

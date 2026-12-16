@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { createPersisted } from './persist';
-import { usePrefs } from './prefs';
+import { getPrefs, usePrefs } from './prefs';
+import { setSink, signal } from './notify';
 import { fmtLeft, sessionEnd } from './session';
 import { useSetupStore } from './setup/store';
 import { todayKey } from './setup/dates';
@@ -29,7 +30,14 @@ const store = createPersisted<AlertState>('yk.alerts.v1', () => ({ v: 1, items: 
 export function pushAlert(a: Omit<Alert, 'at'>): void {
   if (store.get().items.some((x) => x.id === a.id)) return;
   store.set((s) => ({ ...s, items: [{ ...a, at: new Date().toISOString() }, ...s.items].slice(0, 50) }));
+  // a new warning rings and shows a toast, unless the person turned that kind off
+  if (a.id.startsWith('prop:') && !getPrefs().alertRisk) return;
+  signal(a.tone === 'red' ? 'danger' : 'win', a.title, a.body, a.tone, a.to);
 }
+function addQuiet(a: Omit<Alert, 'at'>): void {
+  store.set((s) => ({ ...s, items: [{ ...a, at: new Date().toISOString() }, ...s.items].slice(0, 50) }));
+}
+setSink(addQuiet);
 export function markAllRead(ids: string[]): void {
   store.set((s) => ({ ...s, read: Array.from(new Set([...s.read, ...ids])).slice(-300) }));
 }

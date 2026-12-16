@@ -6,6 +6,7 @@ import { supabase } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
 import { Field, Pill, Seg, Switch } from './kit';
 import { resetPrefs, setPrefs, usePrefs } from './prefs';
+import { SOUNDS, playSound } from './notify';
 import type { ThemePref } from './prefs';
 import { fmtLeft, sessionEnd } from './session';
 import { exportJson, updateSettings, useSetupStore } from './setup/store';
@@ -120,6 +121,22 @@ function Alerts() {
       <Switch label="Setups" hint="Unconfirmed setups today and setups waiting for validation." checked={p.alertSetup} onChange={(v) => setPrefs({ alertSetup: v })} />
       <Switch label="Session" hint="A warning in the last 15 minutes before automatic sign-out." checked={p.alertSession} onChange={(v) => setPrefs({ alertSession: v })} />
       <Switch label="Prop firm limits" hint="When an account gets close to, or passes, a loss limit." checked={p.alertRisk} onChange={(v) => setPrefs({ alertRisk: v })} />
+      <Switch label="Every action" hint="Each thing you do (adding, saving, confirming, deleting) also appears in the bell." checked={p.alertActions} onChange={(v) => setPrefs({ alertActions: v })} />
+      <h3 className="yk-fhint" style={{ marginTop: 14 }}>Sounds</h3>
+      <Switch label="Play sounds" hint="Every kind of action has its own sound." checked={p.sound} onChange={(v) => setPrefs({ sound: v })} />
+      <Field label={'Volume ' + p.volume + '%'}>
+        <input className="yk-vol" type="range" min={0} max={100} step={5} value={p.volume} aria-label="Volume" onChange={(e) => setPrefs({ volume: Number(e.target.value) })} />
+      </Field>
+      <Field label="Sound style"><Seg label="Sound style" value={p.soundTheme} onChange={(v) => setPrefs({ soundTheme: v })}
+        options={[{ value: 'classic', label: 'Classic' }, { value: 'soft', label: 'Soft' }, { value: 'crisp', label: 'Crisp' }]} /></Field>
+      <div className="yk-sounds">
+        {SOUNDS.map((s) => (
+          <div className="yk-sound" key={s.kind}>
+            <span><strong>{s.label}</strong><small>{s.hint}</small></span>
+            <button type="button" aria-label={'Play sound: ' + s.label} onClick={() => playSound(s.kind, true)}>Play</button>
+          </div>
+        ))}
+      </div>
     </>
   );
 }
