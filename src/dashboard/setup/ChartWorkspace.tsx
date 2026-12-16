@@ -9,10 +9,15 @@ import { label as pairLabel, tvSymbol } from './instruments';
 import { validateSetup } from './calc';
 import TradingViewWidget from './TradingViewWidget';
 import { Seg } from './ui';
-import DrawLayer from './DrawLayer';
+import ChartSettings from './ChartSettings';
+import { isDark, useChartPrefs } from './chartprefs';
 import './chartfull.css';
 
-export type ChartStyle = '1' | '2';
+export type ChartStyle = string;
+const STYLES: { v: string; l: string }[] = [
+  { v: '1', l: 'Candles' }, { v: '9', l: 'Hollow candles' }, { v: '0', l: 'Bars' }, { v: '8', l: 'Heikin Ashi' },
+  { v: '2', l: 'Line' }, { v: '3', l: 'Area' }, { v: '10', l: 'Baseline' },
+];
 
 interface Props {
   pair: string;
@@ -91,27 +96,33 @@ export default function ChartWorkspace({ pair, tf, style, onPair, onTf, onStyle,
   }, [full, leave]);
 
   const tv = TIMEFRAMES.find((t) => t.label === tf)?.tv ?? '60';
-  const config = {
+  const cp = useChartPrefs();
+  const dark = cp.bg === 'auto' ? theme === 'dark' : isDark(cp.bg);
+  const bgColor = cp.bg === 'auto' ? (theme === 'dark' ? '#0D0D13' : '#FFFFFF') : cp.bg;
+  const gridA = cp.grid === 'off' ? 0 : cp.grid === 'strong' ? 0.18 : cp.grid === 'soft' ? 0.04 : 0.07;
+  const studies = [cp.rsi ? 'STD;RSI' : '', cp.macd ? 'STD;MACD' : '', cp.bands ? 'STD;Bollinger_Bands' : ''].filter((x) => x !== '');
+  const config: Record<string, unknown> = {
     autosize: true,
     symbol: tvSymbol(pair),
     interval: tv,
-    timezone: 'Etc/UTC',
-    theme,
-    backgroundColor: theme === 'dark' ? '#0D0D13' : '#FFFFFF',
-    gridColor: theme === 'dark' ? 'rgba(255,255,255,0.06)' : 'rgba(23,23,29,0.06)',
+    timezone: cp.tz,
+    theme: dark ? 'dark' : 'light',
+    backgroundColor: bgColor,
+    gridColor: gridA === 0 ? 'rgba(0,0,0,0)' : dark ? 'rgba(255,255,255,' + gridA + ')' : 'rgba(23,23,29,' + gridA + ')',
     style,
     locale: 'en',
-    allow_symbol_change: false,
-    hide_side_toolbar: true,
+    allow_symbol_change: cp.own,
+    hide_side_toolbar: false,
     hide_top_toolbar: false,
     hide_legend: false,
     enable_publishing: false,
-    hide_volume: true,
+    hide_volume: !cp.volume,
     withdateranges: true,
     save_image: true,
-    details: false,
-    hotlist: false,
-    calendar: false,
+    details: cp.details,
+    hotlist: cp.hotlist,
+    calendar: cp.calendar,
+    studies,
     support_host: 'https://www.tradingview.com',
   };
   const v = setup ? validateSetup(setup, settings, bias) : null;
@@ -129,12 +140,13 @@ export default function ChartWorkspace({ pair, tf, style, onPair, onTf, onStyle,
         </div>
         <div className="ds-inline">
           <span className="ds-label">Chart</span>
-          <Seg label="Chart type" value={style} onChange={onStyle} options={[{ value: '1', label: 'Candles' }, { value: '2', label: 'Line' }]} />
+          <select className="yk-in ds-stylesel" aria-label="Chart type" value={style} onChange={(e) => onStyle(e.target.value)}>{STYLES.map((x) => <option key={x.v} value={x.v}>{x.l}</option>)}</select>
         </div>
         <div className="ds-inline ds-fsbox">
           <span className="ds-label">View</span>
           <ChartOnlySwitch on={full} onChange={(v) => { if (v) enter(); else leave(); }} />
         </div>
+        <div className="ds-inline"><span className="ds-label">Settings</span><ChartSettings /></div>
         <button type="button" className="yk-btn ds-push" onClick={onNewSetup}><Plus size={16} aria-hidden="true" /> Setup on {pairLabel(pair)}</button>
       </div>
 
@@ -145,10 +157,10 @@ export default function ChartWorkspace({ pair, tf, style, onPair, onTf, onStyle,
           <select className="yk-in ds-fspair" aria-label="Pair in chart-only view" value={pair} onChange={(e) => onPair(e.target.value)}>{(pairs.includes(pair) ? pairs : [pair, ...pairs]).map((c: string) => <option key={c} value={c}>{pairLabel(c)}</option>)}</select>
           <Seg label="Timeframe in chart-only view" value={tf} onChange={onTf} options={TIMEFRAMES.map((t) => ({ value: t.label, label: t.label }))} />
           <span className="ds-fsgrow" />
+          <ChartSettings />
         </div>
         <div className="ds-chart">
           <TradingViewWidget src={SRC} config={config} title="Chart" linkLabel={pair + ' chart'} linkHref={'https://www.tradingview.com/symbols/' + pair + '/'} />
-          <DrawLayer storeKey={pair + '|' + tf} />
         </div>
       </div>
 
@@ -157,7 +169,7 @@ export default function ChartWorkspace({ pair, tf, style, onPair, onTf, onStyle,
           <h2><i className="yk-dot" aria-hidden="true" />{setup ? 'Levels: ' + pairLabel(setup.pair) + ' ' + setup.direction : 'Levels'}</h2>
           <span className="ds-muted">Use the pencil on the chart to draw</span>
         </div>
-        <p className="ds-muted ds-hint2">Drawings stay while you keep this page open, for each pair and timeframe. They are drawn on top of the chart, so they do not move when you scroll or zoom the chart. S1 is the 1-second view; some chart data sources only offer it on their own paid plans.</p>
+        <p className="ds-muted ds-hint2">All of the chart's own drawing tools are on its left side: lines, rays, channels, Fibonacci, shapes, text and more. Anything you do inside the chart keeps your drawings. The pair and timeframe buttons here reload the chart, so use the chart's own time menu to keep drawings. S1 is the 1-second view; some chart data sources only offer it on their own paid plans.</p>
         {setup && v ? (
           <div className="ds-lv">
             <div><span>Entry</span><strong>{setup.entry || '—'}</strong></div>

@@ -42,4 +42,10 @@ html.yk-chart-full,html.yk-chart-full body{overflow:hidden!important;overscroll-
   .ds-chart-panel.is-full .ds-fsbar .ds-fs{padding:0 4px 0 10px;gap:6px}
   .ds-chart-panel.is-full .ds-fsbar .ds-fs span{display:none}
 }
+/* Roomy, fast chart */
+.ds-chart{height:clamp(520px,82vh,940px);contain:layout paint;overscroll-behavior:contain}
+.ds-chart iframe{touch-action:manipulation}
+.ds-stylesel{min-height:44px;width:auto;padding:0 12px;font-weight:600}
+@media (max-width:760px){.ds-chart{height:min(78dvh,700px)}.ds-stylesel{width:100%}}
+.ds-chart-panel.is-full .ds-chart{height:auto;contain:none}
 /* yk-eof */
