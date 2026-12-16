@@ -9,6 +9,7 @@ import { label as pairLabel, tvSymbol } from './instruments';
 import { validateSetup } from './calc';
 import TradingViewWidget from './TradingViewWidget';
 import { Seg } from './ui';
+import DrawLayer from './DrawLayer';
 import './chartfull.css';
 
 export type ChartStyle = '1' | '2';
@@ -101,7 +102,7 @@ export default function ChartWorkspace({ pair, tf, style, onPair, onTf, onStyle,
     style,
     locale: 'en',
     allow_symbol_change: false,
-    hide_side_toolbar: false,
+    hide_side_toolbar: true,
     hide_top_toolbar: false,
     hide_legend: false,
     enable_publishing: false,
@@ -147,15 +148,16 @@ export default function ChartWorkspace({ pair, tf, style, onPair, onTf, onStyle,
         </div>
         <div className="ds-chart">
           <TradingViewWidget src={SRC} config={config} title="Chart" linkLabel={pair + ' chart'} linkHref={'https://www.tradingview.com/symbols/' + pair + '/'} />
+          <DrawLayer storeKey={pair + '|' + tf} />
         </div>
       </div>
 
       <div className="yk-panel yk-t-silver ds-levels">
         <div className="yk-panel-head">
           <h2><i className="yk-dot" aria-hidden="true" />{setup ? 'Levels: ' + pairLabel(setup.pair) + ' ' + setup.direction : 'Levels'}</h2>
-          <span className="ds-muted">Drawing tools are on the left of the chart</span>
+          <span className="ds-muted">Use the pencil on the chart to draw</span>
         </div>
-        <p className="ds-muted ds-hint2">S1 is the 1-second view. Some chart data sources only offer it on their own paid plans. Drawings are not kept when the pair or timeframe buttons reload the chart. Use the chart's own time menu to keep them, and the camera icon to save a picture first.</p>
+        <p className="ds-muted ds-hint2">Drawings stay while you keep this page open, for each pair and timeframe. They are drawn on top of the chart, so they do not move when you scroll or zoom the chart. S1 is the 1-second view; some chart data sources only offer it on their own paid plans.</p>
         {setup && v ? (
           <div className="ds-lv">
             <div><span>Entry</span><strong>{setup.entry || '—'}</strong></div>
