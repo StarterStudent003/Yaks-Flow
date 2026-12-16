@@ -6,14 +6,13 @@ import type { Tone } from './nav';
 import { dayStatus, useSetupStore } from './setup/store';
 import { STATUS_LABEL } from './setup/config';
 import { todayKey } from './setup/dates';
+import { useFinance } from './finance/store';
+import { balance } from './finance/calc';
+import { fmt } from './finance/money';
 
 interface Card { slug: string; label: string; value: string; note: string; tone: Tone; }
 
-const STATIC_CARDS: Card[] = [
-  { slug: 'finance', label: 'Accounts', value: '0', note: 'None active', tone: 'purple' },
-  { slug: 'finance', label: 'Capital', value: '—', note: 'Manually recorded', tone: 'aqua' },
-  { slug: 'trade-journal', label: 'Profit / loss today', value: '—', note: 'No closed trades', tone: 'red' },
-];
+const PNL_CARD: Card = { slug: 'trade-journal', label: 'Profit / loss today', value: '—', note: 'No closed trades', tone: 'red' };
 
 function greeting(): string {
   const h = new Date().getHours();
@@ -40,6 +39,14 @@ function Head({ title, to }: { title: string; to: string }) {
 export default function OverviewPage() {
   const { user, profile } = useAuth();
   const store = useSetupStore();
+  const fin = useFinance();
+  const trading = fin.accounts.filter((a) => a.kind === 'trading');
+  const firstCur = trading[0]?.currency;
+  const capital = firstCur ? trading.filter((a) => a.currency === firstCur).reduce((n, a) => n + balance(a, fin.txs), 0) : null;
+  const financeCards: Card[] = [
+    { slug: 'finance', label: 'Accounts', value: String(fin.accounts.length), note: fin.accounts.length === 0 ? 'None added yet' : trading.length + ' trading, ' + (fin.accounts.length - trading.length) + ' other', tone: 'purple' },
+    { slug: 'finance', label: 'Trading capital', value: capital === null || !firstCur ? '—' : fmt(capital, firstCur), note: capital === null ? 'Add a trading account' : 'From your entries', tone: 'aqua' },
+  ];
   const today = store.days[todayKey()];
   const total = today?.setups.length ?? 0;
   const confirmed = today?.setups.filter((x) => x.status === 'confirmed').length ?? 0;
@@ -48,7 +55,8 @@ export default function OverviewPage() {
     { slug: 'daily-setup', label: 'Today', value: STATUS_LABEL[dayStatus(today)], note: total === 0 ? 'No setup yet' : total + (total === 1 ? ' setup' : ' setups'), tone: 'purple' },
     { slug: 'daily-setup', label: 'Setups', value: confirmed + ' / ' + total, note: 'Confirmed today', tone: 'purple' },
     { slug: 'analysis-perfecta', label: 'Analysis', value: String(waiting), note: waiting === 0 ? 'Nothing waiting' : 'Confirmed, awaiting validation', tone: 'aqua' },
-    ...STATIC_CARDS,
+    ...financeCards,
+    PNL_CARD,
   ];
   const name = profile?.full_name || (user?.email ?? '').split('@')[0];
   const date = new Date().toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' });

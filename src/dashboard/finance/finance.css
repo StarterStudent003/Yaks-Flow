@@ -1,0 +1,34 @@
+.fin-h{margin:0;font-size:15px}
+.fin-big{margin:0;font-family:"Times New Roman",Times,serif;font-size:clamp(26px,3vw,34px);font-weight:700;font-variant-numeric:tabular-nums}
+.fin-pos{color:#0A6070}.fin-neg{color:#C8192E}
+.fin-split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.fin-mini{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.fin-mini li{display:flex;justify-content:space-between;gap:10px;padding:9px 2px;border-top:1px solid rgba(23,23,29,.07);font-size:14px}
+.fin-mini span{color:var(--muted)}
+.fin-line{width:100%;height:170px;display:block;border-radius:16px;background:rgba(255,255,255,.4)}
+.fin-acc{cursor:default}
+.fin-budget{display:flex;align-items:flex-end;gap:10px}
+.fin-budget .pf-bar{flex:1}
+.fin-rows{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.fin-row{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.5);border:1px solid var(--glass-brd)}
+.fin-row>strong{white-space:nowrap;font-variant-numeric:tabular-nums;font-size:14px}
+.fin-date{flex:0 0 44px;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.fin-row .yk-iconbtn{width:36px;height:36px;flex-basis:36px;border-radius:11px}
+.fin-warn{display:flex;gap:12px;padding:14px;border-radius:16px;background:rgba(200,25,46,.07);border:1px solid rgba(200,25,46,.2);color:var(--ink)}
+.fin-warn svg{flex:0 0 20px;color:var(--red);margin-top:2px}
+.fin-warn p{margin:0;font-size:13.5px;line-height:1.5}
+.yk-table td.r{text-align:right;font-variant-numeric:tabular-nums}
+.yk-dash[data-theme="dark"] .fin-pos{color:#6CEBFF}.yk-dash[data-theme="dark"] .fin-neg{color:#FF7A8A}
+.yk-dash[data-theme="dark"] .fin-line,.yk-dash[data-theme="dark"] .fin-row{background:rgba(255,255,255,.05)}
+.yk-dash[data-theme="dark"] .fin-mini li{border-top-color:rgba(255,255,255,.08)}
+@media (max-width:760px){
+  .fin-split{grid-template-columns:minmax(0,1fr)}
+  .fin-row{flex-wrap:wrap}
+  .fin-row .pf-item-txt{flex:1 1 55%}
+}
+@media print{
+  .yk-side,.yk-top,.yk-dock,.yk-foot,.pf-tabs,.fin-noprint,.yk-hero{display:none!important}
+  .yk-dash,.yk-main,.yk-panel{background:#fff!important;box-shadow:none!important;border:0!important}
+  .yk-dash::before{display:none}
+}
+/* yk-eof */
