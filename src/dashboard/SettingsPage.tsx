@@ -122,7 +122,7 @@ function Alerts() {
     <>
       <Switch label="Setups" hint="Unconfirmed setups today and setups waiting for validation." checked={p.alertSetup} onChange={(v) => setPrefs({ alertSetup: v })} />
       <Switch label="Session" hint="A warning in the last 15 minutes before automatic sign-out." checked={p.alertSession} onChange={(v) => setPrefs({ alertSession: v })} />
-      <Switch label="Prop firm limits" hint="When an account gets close to, or passes, a loss limit." checked={p.alertRisk} onChange={(v) => setPrefs({ alertRisk: v })} />
+      <Switch label="Prop firm limits and risk rules" hint="When a prop account or one of your risk rules gets close to, or passes, a limit." checked={p.alertRisk} onChange={(v) => setPrefs({ alertRisk: v })} />
       <Switch label="Forum messages" hint="A sound and a banner when someone writes in a channel you are not looking at." checked={p.alertForum} onChange={(v) => setPrefs({ alertForum: v })} />
       <Switch label="Every action" hint="Each thing you do (adding, saving, confirming, deleting) also appears in the bell." checked={p.alertActions} onChange={(v) => setPrefs({ alertActions: v })} />
       <h3 className="yk-fhint" style={{ marginTop: 14 }}>Sounds</h3>

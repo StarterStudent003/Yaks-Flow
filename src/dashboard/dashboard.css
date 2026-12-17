@@ -173,7 +173,7 @@ a.yk-kpi:hover .yk-go{color:var(--red);transform:translate(2px,-2px)}
   .yk-ico{width:36px;height:36px;border-radius:11px}
   .yk-grow2,.yk-grow1{flex-basis:100%}
 }
-@media (max-width:420px){.yk-btn{display:none}}
+@media (max-width:420px){.yk-top .yk-btn{display:none}}
 @media (max-width:340px){.yk-cards{grid-template-columns:1fr}}
 @media (min-width:1600px){.yk-dash{font-size:16px}.yk-page{max-width:1480px}}
 

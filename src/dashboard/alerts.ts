@@ -31,7 +31,7 @@ export function pushAlert(a: Omit<Alert, 'at'>): void {
   if (store.get().items.some((x) => x.id === a.id)) return;
   store.set((s) => ({ ...s, items: [{ ...a, at: new Date().toISOString() }, ...s.items].slice(0, 50) }));
   // a new warning rings and shows a toast, unless the person turned that kind off
-  if (a.id.startsWith('prop:') && !getPrefs().alertRisk) return;
+  if ((a.id.startsWith('prop:') || a.id.startsWith('risk:')) && !getPrefs().alertRisk) return;
   signal(a.tone === 'red' ? 'danger' : 'win', a.title, a.body, a.tone, a.to);
 }
 function addQuiet(a: Omit<Alert, 'at'>): void {
@@ -101,7 +101,7 @@ export function useAlerts(): { list: AlertView[]; unread: number; ids: string[];
         body: 'You will be signed out automatically. Save your work.' });
     }
     const readSet = new Set(st.read);
-    const events = prefs.alertRisk ? st.items : st.items.filter((x) => !x.id.startsWith('prop:'));
+    const events = prefs.alertRisk ? st.items : st.items.filter((x) => !x.id.startsWith('prop:') && !x.id.startsWith('risk:'));
     const list: AlertView[] = [
       ...live.map((a) => ({ ...a, kind: 'live' as const, read: readSet.has(a.id) })),
       ...events.map((a) => ({ ...a, kind: 'event' as const, read: readSet.has(a.id) })),

@@ -11,6 +11,11 @@ const FinancePage = lazy(() => import('./finance/FinancePage'));
 const ForumPage = lazy(() => import('./forum/ForumPage'));
 const SettingsPage = lazy(() => import('./SettingsPage'));
 const NotificationsPage = lazy(() => import('./NotificationsPage'));
+const JournalPage = lazy(() => import('./journal/JournalPage'));
+const ReportsPage = lazy(() => import('./reports/ReportsPage'));
+const RiskPage = lazy(() => import('./risk/RiskPage'));
+const MarketPage = lazy(() => import('./market/MarketPage'));
+const TasksPage = lazy(() => import('./tasks/TasksPage'));
 
 export default function DashboardRoutes() {
   return (
@@ -23,6 +28,11 @@ export default function DashboardRoutes() {
         <Route path="forum" element={<Suspense fallback={<SectionSkeleton />}><ForumPage /></Suspense>} />
         <Route path="settings" element={<Suspense fallback={<SectionSkeleton />}><SettingsPage /></Suspense>} />
         <Route path="notifications" element={<Suspense fallback={<SectionSkeleton />}><NotificationsPage /></Suspense>} />
+        <Route path="trade-journal" element={<Suspense fallback={<SectionSkeleton />}><JournalPage /></Suspense>} />
+        <Route path="reports" element={<Suspense fallback={<SectionSkeleton />}><ReportsPage /></Suspense>} />
+        <Route path="risk-management" element={<Suspense fallback={<SectionSkeleton />}><RiskPage /></Suspense>} />
+        <Route path="market-intelligence" element={<Suspense fallback={<SectionSkeleton />}><MarketPage /></Suspense>} />
+        <Route path="tasks" element={<Suspense fallback={<SectionSkeleton />}><TasksPage /></Suspense>} />
         <Route path=":section" element={<SectionPage />} />
       </Route>
     </Routes>
