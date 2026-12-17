@@ -1,3 +1,4 @@
+import { MASK, masked } from '../smart/privacy/mask';
 import { pipsBetween } from '../setup/calc';
 import { toKey } from '../setup/dates';
 import { sessionOf } from '../market/sessions';
@@ -16,6 +17,7 @@ export function plainSigned(minor: number): string {
   return s + Math.floor(a / 100) + '.' + String(a % 100).padStart(2, '0');
 }
 export function fmtSigned(minor: number, cur: string, plus = true): string {
+  if (masked()) return MASK;
   const s = minor < 0 ? '-' : plus && minor > 0 ? '+' : '';
   const a = Math.abs(minor);
   return s + Math.floor(a / 100).toLocaleString('en-US') + '.' + String(a % 100).padStart(2, '0') + ' ' + cur;

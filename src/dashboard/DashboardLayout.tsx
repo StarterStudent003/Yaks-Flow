@@ -9,6 +9,7 @@ import { useIdle } from './useIdle';
 import { usePrefs, useResolvedTheme } from './prefs';
 import { SESSION_MS } from './session';
 import NotifyBell from './NotifyBell';
+import { PrivacyButton, SmartRoot, useHideBalances } from './smart/SmartRoot';
 import ToastHost from './ToastHost';
 import './dashboard.css';
 import './theme.css';
@@ -96,6 +97,7 @@ export default function DashboardLayout() {
   const tabs = NAV.slice(0, 4);
   const tabIndex = tabs.findIndex((n) => n.slug === current.slug);
   const liquidAt = tabIndex === -1 ? 4 : tabIndex;
+  const hideBalances = useHideBalances();
   const initial = ((profile?.full_name || user?.email || '?').trim().charAt(0) || '?').toUpperCase();
 
   return (
@@ -133,13 +135,14 @@ export default function DashboardLayout() {
           <img className="yk-top-logo yk-mobile-only" src={LOGO} alt="Yaks Trading Flow" width={40} height={38} decoding="async" />
           <strong className="yk-top-title">{current.label}</strong>
           <Link to="/dashboard/daily-setup" className="yk-btn">New setup</Link>
+          <PrivacyButton />
           <NotifyBell />
           <Link to="/dashboard/settings" className="yk-avatar" aria-label="Settings and profile" title="Settings">{initial}</Link>
         </header>
 
         <ToastHost />
         <main className="yk-main" aria-busy={loading}>
-          {loading ? (isOverview ? <OverviewSkeleton /> : <SectionSkeleton />) : <Outlet />}
+          {loading ? (isOverview ? <OverviewSkeleton /> : <SectionSkeleton />) : <Outlet key={hideBalances ? 'masked' : 'open'} />}
         </main>
 
         <footer className="yk-foot">
@@ -171,6 +174,8 @@ export default function DashboardLayout() {
           <CurrentIcon size={26} aria-hidden="true" />
         </button>
       </nav>
+
+      <SmartRoot />
 
       {sheet && (
         <div className="yk-sheet-wrap yk-mobile-only" role="dialog" aria-modal="true" aria-label="All sections">

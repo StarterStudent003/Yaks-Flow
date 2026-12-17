@@ -1,3 +1,4 @@
+import { MASK, masked } from '../smart/privacy/mask';
 import { Copy, Lock, Trash2, TriangleAlert, CircleAlert, RotateCcw, Check } from 'lucide-react';
 import type { Bias, Direction, Setup, Settings } from './types';
 import { CONDITIONS, SETUP_CHECKS, SETUP_TYPES, TIMEFRAMES } from './config';
@@ -11,6 +12,7 @@ interface Props { date: string; setup: Setup; settings: Settings; bias: Bias; on
 
 function money(n: number | null, cur: string): string {
   if (n === null) return '—';
+  if (masked()) return MASK;
   try { return new Intl.NumberFormat(undefined, { style: 'currency', currency: cur }).format(n); } catch { return n.toFixed(2) + ' ' + cur; }
 }
 

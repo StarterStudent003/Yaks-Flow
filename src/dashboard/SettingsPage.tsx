@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { ReactNode } from 'react';
-import { Bell, Database, Gauge, LogOut, Monitor, Moon, Palette, ShieldCheck, Sun, User } from 'lucide-react';
+import { Bell, Database, Gauge, LogOut, Monitor, Moon, Palette, ShieldCheck, Smartphone, Sun, User } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
 import { Field, Pill, Seg, Switch } from './kit';
@@ -11,14 +11,16 @@ import type { ThemePref } from './prefs';
 import { fmtLeft, sessionEnd } from './session';
 import { exportJson, updateSettings, useSetupStore } from './setup/store';
 import { CURRENCIES } from './setup/config';
+import SmartSettings from './smart/SmartSettings';
 
-type TabId = 'profile' | 'appearance' | 'trading' | 'alerts' | 'security' | 'data' | 'account';
+type TabId = 'profile' | 'appearance' | 'trading' | 'alerts' | 'security' | 'smart' | 'data' | 'account';
 const TABS: { id: TabId; label: string; icon: typeof User }[] = [
   { id: 'profile', label: 'Profile', icon: User },
   { id: 'appearance', label: 'Appearance', icon: Palette },
   { id: 'trading', label: 'Trading', icon: Gauge },
   { id: 'alerts', label: 'Notifications', icon: Bell },
   { id: 'security', label: 'Security', icon: ShieldCheck },
+  { id: 'smart', label: 'Smart', icon: Smartphone },
   { id: 'data', label: 'Data', icon: Database },
   { id: 'account', label: 'Account', icon: LogOut },
 ];
@@ -236,6 +238,7 @@ export default function SettingsPage() {
           {tab === 'trading' && <Trading />}
           {tab === 'alerts' && <Alerts />}
           {tab === 'security' && <Security />}
+          {tab === 'smart' && <SmartSettings />}
           {tab === 'data' && <DataTab />}
           {tab === 'account' && <Account />}
         </section>

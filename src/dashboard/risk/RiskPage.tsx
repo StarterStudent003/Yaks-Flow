@@ -14,6 +14,8 @@ import { fmtSigned } from '../journal/calc';
 import { DEFAULT_RULES, resetRules, setRules, useRules } from './store';
 import { evaluate, riskBase } from './watch';
 import type { RiskItem } from './watch';
+import { MASK, masked } from '../smart/privacy/mask';
+const mm = (t: string): string => (masked() ? MASK : t);
 
 const TABS = [
   { id: 'status', label: 'Status', icon: Gauge }, { id: 'calculator', label: 'Position size', icon: Calculator },
@@ -94,11 +96,11 @@ function Calculator_() {
           <div className="pf-metrics">
             <Metric label="Position size" value={out.lots.toFixed(2) + ' lots'} />
             <Metric label="Stop distance" value={out.riskPips + ' pips'} />
-            <Metric label="Money at risk" value={out.actual.toFixed(2) + ' ' + cur} tone="neg" />
-            <Metric label="Target risk" value={out.riskAmt.toFixed(2) + ' ' + cur} />
+            <Metric label="Money at risk" value={mm(out.actual.toFixed(2) + ' ' + cur)} tone="neg" />
+            <Metric label="Target risk" value={mm(out.riskAmt.toFixed(2) + ' ' + cur)} />
             {out.rewardPips !== null && <Metric label="Reward" value={out.rewardPips + ' pips'} />}
             {out.rr !== null && <Metric label="Reward to risk" value={out.rr.toFixed(2)} tone={minRR !== null && out.rr < minRR ? 'neg' : 'pos'} />}
-            {out.rewardPips !== null && out.lots > 0 && <Metric label="Potential profit" value={(out.lots * out.rewardPips * out.pv).toFixed(2) + ' ' + cur} tone="pos" />}
+            {out.rewardPips !== null && out.lots > 0 && <Metric label="Potential profit" value={mm((out.lots * out.rewardPips * out.pv).toFixed(2) + ' ' + cur)} tone="pos" />}
           </div>
           {out.lots < 0.01 && <p className="yk-errmsg">The risk amount is too small for the 0.01 minimum lot at this stop distance.</p>}
           {out.wrongSide && <p className="yk-errmsg">The take-profit is on the wrong side of the entry for this stop-loss.</p>}

@@ -1,3 +1,4 @@
+import { MASK, masked } from '../smart/privacy/mask';
 /** Parses "1,234.50" into 123450 minor units. Returns null for anything that is not a positive amount. */
 export function parseMoney(v: string): number | null {
   const t = v.trim().replace(/,/g, '');
@@ -13,6 +14,7 @@ export function parseMoneyOrZero(v: string): number | null {
 }
 
 export function fmt(minor: number, currency: string): string {
+  if (masked()) return MASK;
   const sign = minor < 0 ? '-' : '';
   const abs = Math.abs(minor);
   const whole = Math.floor(abs / 100).toLocaleString('en-US');

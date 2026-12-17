@@ -1,3 +1,4 @@
+import { MASK, masked } from '../smart/privacy/mask';
 import { addDays, isWeekend, todayKey } from '../setup/dates';
 import { getJournal } from '../journal/store';
 import { closedAtKey, isClosed, openedAtKey } from '../journal/calc';
@@ -76,6 +77,6 @@ export function goalValue(g: Goal): { value: number; text: string; ratio: number
   if (g.metric === 'trades') return { value: s.count, text: String(s.count), ratio: g.target > 0 ? s.count / g.target : 0 };
   if (g.metric === 'winrate') { const v = s.winRate === null ? 0 : Math.round(s.winRate * 100); return { value: v, text: s.winRate === null ? 'No trades' : v + '%', ratio: g.target > 0 ? v / g.target : 0 }; }
   const v = s.net / 100;
-  return { value: v, text: v.toFixed(2) + ' ' + g.currency, ratio: g.target > 0 ? v / g.target : 0 };
+  return { value: v, text: masked() ? MASK : v.toFixed(2) + ' ' + g.currency, ratio: g.target > 0 ? v / g.target : 0 };
 }
 // yk-eof

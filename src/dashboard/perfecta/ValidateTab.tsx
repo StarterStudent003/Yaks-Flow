@@ -1,3 +1,4 @@
+import { MASK, masked } from '../smart/privacy/mask';
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AlertTriangle, CheckCircle2, ClipboardCheck, XCircle } from 'lucide-react';
@@ -67,7 +68,7 @@ export default function ValidateTab() {
     setSaved(true);
   };
   const sorted = [...ev.checks].sort((a, b) => ORDER[a.level] - ORDER[b.level]);
-  const money = (n: number | null): string => (n === null ? '—' : n.toFixed(2));
+  const money = (n: number | null): string => (n === null ? '—' : masked() ? MASK : n.toFixed(2));
 
   return (
     <div className="pf-split">

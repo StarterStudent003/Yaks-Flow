@@ -1,0 +1,147 @@
+import { useMemo, useState } from 'react';
+import { Pill, Seg, Switch } from '../kit';
+import { usePrefs } from '../prefs';
+import { DEFAULT_SMART, resetSmart, setSmart, useSmart } from './core/store';
+import type { DeviceOverride, ShakeStrength } from './core/store';
+import { KIND_LABEL, useDevice } from './core/device';
+import { detectCaps } from './core/caps';
+import { hasNative, isNative } from './core/native';
+import { engage } from './privacy/engine';
+import { ensureMotionPermission, useSensorStatus } from './runtime';
+import type { SensorStatus } from './runtime';
+
+const SENSOR_TEXT: Record<SensorStatus, { tone: 'ok' | 'warn' | 'bad' | 'info'; text: string }> = {
+  off: { tone: 'info', text: 'Off' },
+  starting: { tone: 'info', text: 'Starting' },
+  running: { tone: 'ok', text: 'Receiving motion data' },
+  'no-data': { tone: 'warn', text: 'No motion data arriving on this device' },
+  denied: { tone: 'bad', text: 'Permission denied' },
+  unsupported: { tone: 'bad', text: 'No motion sensor' },
+  'needs-update': { tone: 'warn', text: 'Needs the latest Android app version' },
+};
+
+function Row({ k, children }: { k: string; children: React.ReactNode }) {
+  return <div className="yk-kv"><span>{k}</span><strong>{children}</strong></div>;
+}
+
+export default function SmartSettings() {
+  const s = useSmart();
+  const prefs = usePrefs();
+  const dev = useDevice(s.deviceOverride);
+  const sensor = useSensorStatus();
+  const caps = useMemo(() => detectCaps(), []);
+  const [msg, setMsg] = useState<string>('');
+  const [confirm, setConfirm] = useState<boolean>(false);
+  const native = isNative();
+  const plug = hasNative();
+
+  const motionToggle = async (key: 'flipPrivacy' | 'shakePrivacy', on: boolean) => {
+    setMsg('');
+    if (on) {
+      const p = await ensureMotionPermission();
+      if (p === 'denied') { setMsg('The device did not allow motion sensor access, so this stays off. You can allow it in the browser or system settings and try again.'); return; }
+    }
+    setSmart({ [key]: on });
+  };
+
+  const st = SENSOR_TEXT[sensor];
+  const modes = [prefs.theme === 'system' ? 'Theme follows the device' : prefs.theme === 'dark' ? 'Dark theme' : 'Light theme', prefs.amoled ? 'AMOLED black' : null, prefs.liquid ? 'Liquid glass' : null, prefs.density === 'compact' ? 'Compact density' : 'Comfortable density', prefs.motion === 'reduced' ? 'Reduced motion' : 'Full motion'].filter(Boolean).join(', ');
+
+  return (
+    <>
+      <p className="sm-note">Everything here uses real device features. If this device or browser cannot do something, it says so and stays off. Settings are saved on this device only.</p>
+
+      <h3 className="sm-h">This device</h3>
+      <Row k="Detected as">{KIND_LABEL[dev.detected]}</Row>
+      <Row k="Using">{KIND_LABEL[dev.kind]}{s.deviceOverride !== 'auto' ? ' (set by you)' : ''}</Row>
+      <Row k="Window">{dev.width} × {dev.height} px, {dev.portrait ? 'portrait' : 'landscape'}</Row>
+      <Row k="Screen">{dev.screenW} × {dev.screenH} px at {dev.dpr}x</Row>
+      <Row k="Input">{dev.touch ? 'Touch' : 'No touch'}{dev.finePointer ? ', mouse or trackpad' : ''}</Row>
+      <Row k="Running in">{native ? 'Yaks Android app' : 'Web browser'} ({dev.browser})</Row>
+      <p className="sm-note">The type is worked out from the window size and the input devices, not from the browser name. A laptop and a desktop can only be told apart by window size, so this is an estimate. Change it if it is wrong.</p>
+      <div style={{ marginTop: 8 }}>
+        <Seg<DeviceOverride> label="Device profile" value={s.deviceOverride} onChange={(v) => setSmart({ deviceOverride: v })}
+          options={[{ value: 'auto', label: 'Auto' }, { value: 'phone', label: 'Phone' }, { value: 'tablet', label: 'Tablet' }, { value: 'laptop', label: 'Laptop' }, { value: 'desktop', label: 'Desktop' }, { value: 'ultrawide', label: 'Ultrawide' }]} />
+      </div>
+
+      <h3 className="sm-h">What this device can do</h3>
+      <ul className="sm-caps">
+        {caps.map((c) => (
+          <li key={c.id}>
+            <span><strong>{c.label}</strong>{c.note && <small>{c.note}</small>}</span>
+            <Pill tone={c.state === 'yes' ? 'ok' : c.state === 'app' ? 'info' : 'warn'}>{c.state === 'yes' ? 'Available' : c.state === 'app' ? 'Android app only' : 'Not available'}</Pill>
+          </li>
+        ))}
+      </ul>
+
+      <h3 className="sm-h">Privacy</h3>
+      <p className="sm-note">Privacy mode covers the screen so balances, profit and loss, and messages cannot be read over your shoulder. It is not a login and not a replacement for your phone's screen lock.</p>
+      <div className="yk-actions" style={{ marginTop: 10 }}>
+        <button type="button" className="yk-btn" onClick={() => engage('manual')}>Hide the screen now</button>
+      </div>
+      <Switch checked={s.hideBalances} onChange={(v) => setSmart({ hideBalances: v })} label="Hide balances and amounts"
+        hint="Shows •••• instead of money amounts in Finance, Journal, Risk, Reports and the Overview." />
+      <label className="yk-field" style={{ marginTop: 8 }}>
+        <span className="yk-flabel">Blur strength: {s.blur}px</span>
+        <input className="sm-range" type="range" min={8} max={28} step={1} value={s.blur} aria-label="Blur strength" onChange={(e) => setSmart({ blur: Number(e.target.value) })} />
+      </label>
+
+      <Switch checked={s.flipPrivacy} onChange={(v) => { void motionToggle('flipPrivacy', v); }} label="Flip to privacy"
+        hint="Lay the phone face-down on a flat surface and the screen hides. Turn it face-up and it returns." />
+      {s.flipPrivacy && (
+        <div className="sm-sub">
+          <span className="yk-flabel">Hold face-down for</span>
+          <Seg<string> label="Hold time" value={String(s.flipSeconds)} onChange={(v) => setSmart({ flipSeconds: Number(v) })}
+            options={[{ value: '1', label: '1 s' }, { value: '2', label: '2 s' }, { value: '3', label: '3 s' }, { value: '5', label: '5 s' }]} />
+        </div>
+      )}
+      <Switch checked={s.shakePrivacy} onChange={(v) => { void motionToggle('shakePrivacy', v); }} label="Shake to privacy"
+        hint="A deliberate shake hides the screen. A shake never deletes or sends anything." />
+      {s.shakePrivacy && (
+        <div className="sm-sub">
+          <span className="yk-flabel">Shake strength</span>
+          <Seg<ShakeStrength> label="Shake strength" value={s.shakeStrength} onChange={(v) => setSmart({ shakeStrength: v })}
+            options={[{ value: 'gentle', label: 'Gentle' }, { value: 'normal', label: 'Normal' }, { value: 'firm', label: 'Firm' }]} />
+        </div>
+      )}
+      {(s.flipPrivacy || s.shakePrivacy) && (
+        <div style={{ marginTop: 6 }}>
+          <Pill tone={st.tone}>Motion sensor: {st.text}</Pill>
+          <p className="sm-note">If the sensor does not work on this device, use the eye button at the top of every page. The screen always has a Show button as well.</p>
+        </div>
+      )}
+      {msg && <div className="sm-msg" role="alert">{msg}</div>}
+
+      <Switch checked={s.idlePrivacy} onChange={(v) => setSmart({ idlePrivacy: v })} label="Hide after inactivity" hint="Covers the screen when nobody touches it for a while." />
+      {s.idlePrivacy && (
+        <div className="sm-sub">
+          <span className="yk-flabel">Hide after</span>
+          <Seg<string> label="Inactivity time" value={String(s.idleMinutes)} onChange={(v) => setSmart({ idleMinutes: Number(v) })}
+            options={[{ value: '1', label: '1 min' }, { value: '2', label: '2 min' }, { value: '5', label: '5 min' }, { value: '10', label: '10 min' }, { value: '30', label: '30 min' }]} />
+        </div>
+      )}
+      <Switch checked={s.protectPreview} onChange={(v) => setSmart({ protectPreview: v })} label="Protect screenshots and recent apps"
+        hint={plug ? 'Blocks screenshots and hides the app in the recent-apps list. Screen recordings are blocked too.' : native ? 'Needs the latest Android app version.' : 'Only the Android app can do this.'} />
+      {s.protectPreview && !plug && <p className="sm-note">This setting is saved but has no effect until you run the latest Android app.</p>}
+
+      <h3 className="sm-h">Display modes</h3>
+      <Row k="Now using">{modes}</Row>
+      <p className="sm-note">Theme, AMOLED, liquid glass, density and motion are under Appearance.</p>
+
+      <h3 className="sm-h">More on the way</h3>
+      <p className="sm-note">Keep screen awake, pocket protection, one-handed mode, gestures, voice commands, the notification centre and the large-screen workspace arrive in the next Smart Experience updates. They will appear here when they work.</p>
+
+      <h3 className="sm-h">Reset</h3>
+      {!confirm ? (
+        <div className="yk-actions"><button type="button" className="yk-btn" onClick={() => setConfirm(true)}>Reset Smart Experience settings</button></div>
+      ) : (
+        <div className="yk-actions">
+          <button type="button" className="yk-btn" onClick={() => { resetSmart(); setConfirm(false); setMsg(''); }}>Yes, reset to defaults</button>
+          <button type="button" className="yk-btn" onClick={() => setConfirm(false)}>Cancel</button>
+        </div>
+      )}
+      <p className="sm-note">Defaults: everything off, blur {DEFAULT_SMART.blur}px, device profile Auto.</p>
+    </>
+  );
+}
+// yk-eof
