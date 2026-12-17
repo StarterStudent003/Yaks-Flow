@@ -49,5 +49,26 @@ document.addEventListener('focusin', (e: FocusEvent) => {
   }, 320);
 });
 
+// Tab strips (Finance, Perfecta, Daily Setup...): when the selected tab changes, bring it into view.
+// It only moves the strip when the selection changes, so it never fights your own swiping.
+const TAB_SEL = '.pf-tabs, .ds-tabs, .yk-stabs';
+const lastTab = new WeakMap<Element, Element>();
+let tabTimer = 0;
+function syncTabs(): void {
+  window.clearTimeout(tabTimer);
+  tabTimer = window.setTimeout(() => {
+    document.querySelectorAll(TAB_SEL).forEach((bar) => {
+      const on = bar.querySelector('.is-on, .is-active, [aria-selected="true"]') as HTMLElement | null;
+      if (!on || lastTab.get(bar) === on) return;
+      lastTab.set(bar, on);
+      const b = bar as HTMLElement;
+      if (b.scrollWidth <= b.clientWidth + 2) return;
+      const left = on.offsetLeft - (b.clientWidth - on.offsetWidth) / 2;
+      try { b.scrollTo({ left: Math.max(0, left), behavior: 'smooth' }); } catch { b.scrollLeft = Math.max(0, left); }
+    });
+  }, 120);
+}
+new MutationObserver(syncTabs).observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'aria-selected'] });
+
 export {};
 // yk-fit-eof
