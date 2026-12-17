@@ -12,6 +12,7 @@ import NotifyBell from './NotifyBell';
 import ToastHost from './ToastHost';
 import './dashboard.css';
 import './theme.css';
+import './stable.css';
 
 const KEY = 'yk.sidebar.collapsed';
 const LOGO = '/yaks-logo-sm.png';
@@ -61,8 +62,9 @@ export default function DashboardLayout() {
   useEffect(() => {
     const root = document.documentElement;
     root.setAttribute('data-yk-theme', theme);
-    return () => root.removeAttribute('data-yk-theme');
-  }, [theme]);
+    if (prefs.amoled && theme === 'dark') root.setAttribute('data-yk-amoled', 'on'); else root.removeAttribute('data-yk-amoled');
+    return () => { root.removeAttribute('data-yk-theme'); root.removeAttribute('data-yk-amoled'); };
+  }, [theme, prefs.amoled]);
 
   useEffect(() => {
     if (SKELETON_MS <= 0) return;
@@ -96,7 +98,7 @@ export default function DashboardLayout() {
   const initial = ((profile?.full_name || user?.email || '?').trim().charAt(0) || '?').toUpperCase();
 
   return (
-    <div className={'yk-dash' + (collapsed ? ' is-collapsed' : '')} data-theme={theme} data-density={prefs.density} data-motion={prefs.motion}>
+    <div className={'yk-dash' + (collapsed ? ' is-collapsed' : '')} data-theme={theme} data-amoled={prefs.amoled && theme === 'dark' ? 'on' : 'off'} data-density={prefs.density} data-motion={prefs.motion}>
       <aside className="yk-side" aria-label="Sidebar">
         <div className="yk-brand">
           <img className="yk-logo" src={LOGO} alt="Yaks Trading Flow" width={176} height={165} decoding="async" />

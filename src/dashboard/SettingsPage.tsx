@@ -76,6 +76,7 @@ function Appearance() {
         <ThemeCard id="dark" label="Dark" icon={<Moon size={16} aria-hidden="true" />} current={p.theme} onPick={(t) => setPrefs({ theme: t })} />
         <ThemeCard id="system" label="Device" icon={<Monitor size={16} aria-hidden="true" />} current={p.theme} onPick={(t) => setPrefs({ theme: t })} />
       </div>
+      <Switch label="AMOLED black" hint="True black in dark mode. Saves battery on OLED and curved screens, and looks deeper." checked={p.amoled} onChange={(v) => setPrefs({ amoled: v })} />
       <Field label="Density"><Seg label="Density" value={p.density} onChange={(v) => setPrefs({ density: v })}
         options={[{ value: 'comfortable', label: 'Comfortable' }, { value: 'compact', label: 'Compact' }]} /></Field>
       <Field label="Motion" hint="Reduced turns off most animation."><Seg label="Motion" value={p.motion} onChange={(v) => setPrefs({ motion: v })}
@@ -121,6 +122,7 @@ function Alerts() {
       <Switch label="Setups" hint="Unconfirmed setups today and setups waiting for validation." checked={p.alertSetup} onChange={(v) => setPrefs({ alertSetup: v })} />
       <Switch label="Session" hint="A warning in the last 15 minutes before automatic sign-out." checked={p.alertSession} onChange={(v) => setPrefs({ alertSession: v })} />
       <Switch label="Prop firm limits" hint="When an account gets close to, or passes, a loss limit." checked={p.alertRisk} onChange={(v) => setPrefs({ alertRisk: v })} />
+      <Switch label="Forum messages" hint="A sound and a banner when someone writes in a channel you are not looking at." checked={p.alertForum} onChange={(v) => setPrefs({ alertForum: v })} />
       <Switch label="Every action" hint="Each thing you do (adding, saving, confirming, deleting) also appears in the bell." checked={p.alertActions} onChange={(v) => setPrefs({ alertActions: v })} />
       <h3 className="yk-fhint" style={{ marginTop: 14 }}>Sounds</h3>
       <Switch label="Play sounds" hint="Every kind of action has its own sound." checked={p.sound} onChange={(v) => setPrefs({ sound: v })} />

@@ -1,0 +1,190 @@
+import { memo, useEffect, useRef, useState } from 'react';
+import { Calendar, Check, Download, File as FileIcon, MapPin, Pause, Pin, Play, RotateCcw, X } from 'lucide-react';
+import { api } from './backend';
+import Avatar from './Avatar';
+import { QUICK_REACTIONS } from './emoji';
+import { fmtBytes, fmtDur } from './media';
+import { useUrls } from './useUrls';
+import type { FAttachment, FMessage, FProfile } from './types';
+
+export const hhmm = (iso: string): string => new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+function Voice({ a, url }: { a: FAttachment; url: string | undefined }) {
+  const el = useRef<HTMLAudioElement | null>(null);
+  const [on, setOn] = useState<boolean>(false);
+  const [pos, setPos] = useState<number>(0);
+  const bars = a.waveform && a.waveform.length > 0 ? a.waveform : Array.from({ length: 40 }, (_, i) => 0.25 + ((i * 7) % 5) / 8);
+  const toggle = () => { const x = el.current; if (!x || !url) return; if (x.paused) void x.play().catch(() => setOn(false)); else x.pause(); };
+  return (
+    <div className="fm-voice">
+      <button type="button" className="fm-play" onClick={toggle} disabled={!url} aria-label={on ? 'Pause voice note' : 'Play voice note'}>{on ? <Pause size={18} /> : <Play size={18} />}</button>
+      <div className="fm-wave" aria-hidden="true">
+        {bars.map((v, i) => <i key={i} className={i / bars.length <= pos ? 'is-done' : ''} style={{ height: Math.max(12, Math.round((v > 1 ? v / 9 : v) * 100)) + '%' }} />)}
+      </div>
+      <span className="fm-dur">{fmtDur(a.duration_ms ?? 0)}</span>
+      {url && <audio ref={el} src={url} preload="none" onPlay={() => setOn(true)} onPause={() => setOn(false)} onEnded={() => { setOn(false); setPos(0); }}
+        onTimeUpdate={(e) => { const d = e.currentTarget.duration; setPos(d > 0 ? e.currentTarget.currentTime / d : 0); }} />}
+    </div>
+  );
+}
+
+function Media({ m, onOpen }: { m: FMessage; onOpen: (a: FAttachment, url: string) => void }) {
+  const urls = useUrls(m.attachments.map((a) => a.path));
+  const imgs = m.attachments.filter((a) => a.kind === 'image');
+  return (
+    <div className="fm-media">
+      {imgs.length > 0 && (
+        <div className={'fm-imgs n' + Math.min(imgs.length, 4)}>
+          {imgs.slice(0, 4).map((a) => (
+            <button key={a.id} type="button" className="fm-img" onClick={() => urls[a.path] && onOpen(a, urls[a.path])} aria-label={'Open photo ' + a.name}
+              style={imgs.length === 1 && a.width && a.height ? { aspectRatio: a.width + '/' + a.height } : undefined}>
+              {urls[a.path] ? <img src={urls[a.path]} alt={a.name} loading="lazy" decoding="async" draggable={false} /> : <span className="fm-shim" />}
+              {imgs.length > 4 && a === imgs[3] && <b className="fm-more">+{imgs.length - 3}</b>}
+            </button>
+          ))}
+        </div>
+      )}
+      {m.attachments.filter((a) => a.kind === 'video').map((a) => (
+        <div key={a.id} className="fm-video">{urls[a.path] ? <video src={urls[a.path]} controls playsInline preload="metadata" /> : <span className="fm-shim" />}</div>
+      ))}
+      {m.attachments.filter((a) => a.kind === 'audio').map((a) => <Voice key={a.id} a={a} url={urls[a.path]} />)}
+      {m.attachments.filter((a) => a.kind === 'file').map((a) => (
+        <a key={a.id} className="fm-file" href={urls[a.path] ?? '#'} target="_blank" rel="noopener noreferrer" download={a.name} aria-disabled={!urls[a.path]}>
+          <span className="fm-fi"><FileIcon size={20} /></span>
+          <span className="fm-fn"><b>{a.name}</b><small>{fmtBytes(a.size)}</small></span><Download size={16} />
+        </a>
+      ))}
+    </div>
+  );
+}
+
+function Poll({ m, onChange }: { m: FMessage; onChange: (x: FMessage) => void }) {
+  const p = m.poll;
+  const [busy, setBusy] = useState<boolean>(false);
+  if (!p) return null;
+  const total = p.options.reduce((s, o) => s + o.votes, 0);
+  const closed = p.closes_at !== null && Date.parse(p.closes_at) < Date.now();
+  const vote = async (id: string, on: boolean) => {
+    if (busy || closed) return;
+    setBusy(true);
+    try { onChange(await api.vote(m.id, id, on)); } catch { /* the toast shows from the caller */ } finally { setBusy(false); }
+  };
+  return (
+    <div className="fm-poll">
+      <b>{p.question}</b><small>{p.multiple ? 'Choose several' : 'Choose one'}{closed ? ' · Closed' : ''}</small>
+      {p.options.map((o) => (
+        <button key={o.id} type="button" className={'fm-opt' + (o.mine ? ' is-mine' : '')} disabled={closed || busy} onClick={() => void vote(o.id, !o.mine)} aria-pressed={o.mine}>
+          <i style={{ width: (total === 0 ? 0 : Math.round((o.votes / total) * 100)) + '%' }} />
+          <span>{o.mine && <Check size={14} />} {o.label}</span><em>{o.votes}</em>
+        </button>
+      ))}
+      <small>{p.voters} {p.voters === 1 ? 'voter' : 'voters'}</small>
+    </div>
+  );
+}
+
+function EventCard({ m, onChange }: { m: FMessage; onChange: (x: FMessage) => void }) {
+  const e = m.event;
+  const [busy, setBusy] = useState<boolean>(false);
+  if (!e) return null;
+  const go = async (s: 'going' | 'maybe' | 'no') => {
+    if (busy) return;
+    setBusy(true);
+    try { onChange(await api.rsvp(m.id, e.mine === s ? null : s)); } catch { /* ignore */ } finally { setBusy(false); }
+  };
+  const d = new Date(e.starts_at);
+  return (
+    <div className="fm-event">
+      <div className="fm-date"><b>{d.getDate()}</b><small>{d.toLocaleDateString([], { month: 'short' })}</small></div>
+      <div className="fm-evbody">
+        <b>{e.title}</b>
+        <span><Calendar size={14} /> {d.toLocaleString([], { weekday: 'short', hour: '2-digit', minute: '2-digit' })}</span>
+        {e.location !== '' && <span><MapPin size={14} /> {e.location}</span>}
+        {e.description !== '' && <p>{e.description}</p>}
+        <div className="fm-rsvp">
+          {(['going', 'maybe', 'no'] as const).map((s) => (
+            <button key={s} type="button" disabled={busy} className={e.mine === s ? 'is-on' : ''} onClick={() => void go(s)} aria-pressed={e.mine === s}>
+              {s === 'going' ? 'Going' : s === 'maybe' ? 'Maybe' : "Can't"} · {e[s]}
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Body({ text, byName, meName }: { text: string; byName: Map<string, FProfile>; meName: string }) {
+  const parts = text.split(/(@[a-z0-9_]{3,24}|https?:\/\/[^\s<]+)/gi);
+  return (
+    <>
+      {parts.map((p, i) => {
+        if (/^https?:\/\//i.test(p)) return <a key={i} href={p} target="_blank" rel="noopener noreferrer">{p}</a>;
+        if (p.startsWith('@') && byName.has(p.slice(1).toLowerCase())) return <span key={i} className={'fm-mention' + (p.slice(1).toLowerCase() === meName ? ' is-me' : '')}>{p}</span>;
+        return <span key={i}>{p}</span>;
+      })}
+    </>
+  );
+}
+
+interface Props {
+  m: FMessage; author: FProfile | undefined; me: string; meName: string; byName: Map<string, FProfile>; byId: (id: string | null) => FProfile | undefined;
+  first: boolean; last: boolean; flash: boolean; canMod: boolean; showName: boolean;
+  onMenu: (m: FMessage, at: { x: number; y: number }) => void; onReact: (m: FMessage, e: string) => void; onOpenMedia: (a: FAttachment, url: string) => void;
+  onJump: (id: string) => void; onProfile: (id: string) => void; onChange: (m: FMessage) => void; onRetry: (t: string) => void; onDiscard: (t: string) => void;
+}
+
+function MessageItemBase(p: Props) {
+  const { m } = p;
+  const mine = m.user_id === p.me;
+  const timer = useRef<number>(0);
+  const start = useRef<{ x: number; y: number } | null>(null);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+  if (m.kind === 'system') return <div className="fm-sys">{m.body}</div>;
+  const down = (e: React.PointerEvent) => {
+    if (e.pointerType === 'mouse') return;
+    start.current = { x: e.clientX, y: e.clientY };
+    timer.current = window.setTimeout(() => { if (start.current) p.onMenu(m, { x: start.current.x, y: start.current.y }); }, 450);
+  };
+  const move = (e: React.PointerEvent) => { const s = start.current; if (s && Math.hypot(e.clientX - s.x, e.clientY - s.y) > 10) { window.clearTimeout(timer.current); start.current = null; } };
+  const up = () => { window.clearTimeout(timer.current); start.current = null; };
+  const deleted = m.deleted_at !== null;
+  const reply = m.reply;
+  return (
+    <div id={'m-' + m.id} className={'fm-row' + (mine ? ' is-mine' : '') + (p.first ? ' is-first' : '') + (p.flash ? ' is-flash' : '')}>
+      <div className="fm-avc">{!mine && p.last ? <button type="button" className="fm-avbtn" onClick={() => m.user_id && p.onProfile(m.user_id)} aria-label={'Open profile of ' + (p.author?.display_name ?? 'member')}><Avatar p={p.author} size={36} /></button> : null}</div>
+      <div className={'fm-bub' + (p.first ? ' is-top' : '') + (p.last ? ' is-end' : '') + (m.kind !== 'text' && m.kind !== 'poll' && m.kind !== 'event' && m.body === '' ? ' is-bare' : '') + (m.pinned_at ? ' is-pin' : '')}
+        onContextMenu={(e) => { e.preventDefault(); p.onMenu(m, { x: e.clientX, y: e.clientY }); }} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onPointerLeave={up}>
+        {!mine && p.showName && <button type="button" className="fm-name" style={{ color: p.author?.accent }} onClick={() => m.user_id && p.onProfile(m.user_id)}>
+          {p.author?.display_name ?? 'Former member'}{p.author && p.author.rank >= 1 && <em className={'fm-role r' + p.author.rank}>{p.author.rank === 3 ? 'Owner' : p.author.rank === 2 ? 'Admin' : 'Mod'}</em>}
+        </button>}
+        {deleted ? <p className="fm-deleted">This message was deleted</p> : (
+          <>
+            {reply && <button type="button" className="fm-quote" onClick={() => p.onJump(reply.id)}>
+              <b>{p.byId(reply.user_id)?.display_name ?? 'Member'}</b>
+              <span>{reply.deleted ? 'Deleted message' : reply.snippet !== '' ? reply.snippet : reply.kind === 'image' ? '📷 Photo' : reply.kind === 'video' ? '🎬 Video' : reply.kind === 'audio' ? '🎤 Voice note' : '📎 File'}</span>
+            </button>}
+            {m.attachments.length > 0 && <Media m={m} onOpen={p.onOpenMedia} />}
+            {m.poll && <Poll m={m} onChange={p.onChange} />}
+            {m.event && <EventCard m={m} onChange={p.onChange} />}
+            {m.body !== '' && m.kind !== 'poll' && m.kind !== 'event' && <p className="fm-text"><Body text={m.body} byName={p.byName} meName={p.meName} /></p>}
+          </>
+        )}
+        <span className="fm-meta">{m.pinned_at && <Pin size={11} />}{m.edited_at && !deleted ? 'edited · ' : ''}{hhmm(m.created_at)}{mine && !deleted && (m.pending ? <small> …</small> : <Check size={13} />)}</span>
+        {m.failed && <span className="fm-fail" role="alert">Not sent. <button type="button" onClick={() => p.onRetry(m.temp ?? m.id)}><RotateCcw size={12} /> Retry</button> <button type="button" onClick={() => p.onDiscard(m.temp ?? m.id)}><X size={12} /> Remove</button></span>}
+        {!deleted && !m.pending && (
+          <div className="fm-hover" role="toolbar" aria-label="Message actions">
+            {QUICK_REACTIONS.slice(0, 3).map((e) => <button key={e} type="button" onClick={() => p.onReact(m, e)} aria-label={'React ' + e}>{e}</button>)}
+            <button type="button" onClick={(ev) => { const r = ev.currentTarget.getBoundingClientRect(); p.onMenu(m, { x: r.left, y: r.bottom }); }} aria-label="More actions">⋯</button>
+          </div>
+        )}
+      </div>
+      {!deleted && m.reactions.length > 0 && (
+        <div className="fm-reacts">
+          {m.reactions.map((r) => <button key={r.emoji} type="button" className={r.mine ? 'is-mine' : ''} onClick={() => p.onReact(m, r.emoji)} aria-pressed={r.mine}>{r.emoji} <b>{r.count}</b></button>)}
+        </div>
+      )}
+    </div>
+  );
+}
+export default memo(MessageItemBase);
+// yk-eof

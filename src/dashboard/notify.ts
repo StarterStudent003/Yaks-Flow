@@ -4,7 +4,7 @@ import type { Tone } from './nav';
 /** Every kind of action has its own sound. */
 export type SoundKind =
   | 'created' | 'saved' | 'confirmed' | 'deleted' | 'moneyIn' | 'moneyOut'
-  | 'win' | 'loss' | 'connect' | 'info' | 'warning' | 'danger' | 'tick';
+  | 'win' | 'loss' | 'connect' | 'info' | 'warning' | 'danger' | 'tick' | 'message' | 'mention';
 
 export const SOUNDS: { kind: SoundKind; label: string; hint: string; tone: Tone }[] = [
   { kind: 'created', label: 'Something added', hint: 'A new setup, account or entry', tone: 'purple' },
@@ -20,6 +20,8 @@ export const SOUNDS: { kind: SoundKind; label: string; hint: string; tone: Tone 
   { kind: 'warning', label: 'Warning', hint: 'Needs your attention', tone: 'red' },
   { kind: 'danger', label: 'Limit alert', hint: 'A prop firm loss limit', tone: 'red' },
   { kind: 'tick', label: 'Small change', hint: 'A rule or setting changed', tone: 'silver' },
+  { kind: 'message', label: 'Forum message', hint: 'A new message in the forum', tone: 'aqua' },
+  { kind: 'mention', label: 'Forum mention', hint: 'Someone mentioned you', tone: 'purple' },
 ];
 
 /** notes: [frequency Hz, start s, length s]; notes are played with the chosen voice (wave). */
@@ -38,6 +40,8 @@ const PATTERNS: Record<SoundKind, [number, number, number][]> = {
   warning: [[N.A4, 0, 0.14], [N.A4, 0.22, 0.14]],
   danger: [[N.B4, 0, 0.14], [N.F4, 0.18, 0.14], [N.B4, 0.36, 0.14], [N.F4, 0.54, 0.22]],
   tick: [[N.C6, 0, 0.04]],
+  message: [[N.E5, 0, 0.07], [N.A5, 0.08, 0.14]],
+  mention: [[N.G5, 0, 0.09], [N.C6, 0.1, 0.09], [N.E6, 0.2, 0.2]],
 };
 
 let ctx: AudioContext | null = null;

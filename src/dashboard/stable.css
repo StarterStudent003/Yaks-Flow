@@ -1,0 +1,29 @@
+/* Stable on every screen: phones with notches and curved edges, tablets, wide desktops, and an AMOLED black option */
+.yk-dash{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+.yk-top{padding-top:calc(12px + env(safe-area-inset-top,0px))}
+@media (max-width:760px){
+  .yk-top{padding-top:calc(10px + env(safe-area-inset-top,0px));padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:max(14px,env(safe-area-inset-right,0px))}
+  .yk-main{padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:max(14px,env(safe-area-inset-right,0px));padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}
+  .yk-toasts{top:calc(64px + env(safe-area-inset-top,0px))}
+}
+.yk-dash .yk-in,.yk-dash input,.yk-dash textarea,.yk-dash select{font-size:max(16px,1em)}
+.yk-dash img,.yk-dash video,.yk-dash canvas{max-width:100%}
+.yk-dash{overflow-wrap:anywhere}
+.yk-main{min-width:0}
+/* Large and ultra-wide screens: content stays centred and readable, never stretched edge to edge */
+@media (min-width:1900px){.yk-dash{font-size:17px}.yk-page{max-width:1680px}.yk-side{width:292px}.is-collapsed .yk-side{width:84px}}
+@media (min-width:2500px){.yk-dash{font-size:18px}.yk-page{max-width:1960px}}
+@media (min-width:3400px){.yk-dash{font-size:21px}.yk-page{max-width:2400px}}
+/* Landscape phones: the top bar uses less height */
+@media (max-height:480px) and (orientation:landscape){.yk-top{padding-top:calc(6px + env(safe-area-inset-top,0px));padding-bottom:6px}.yk-main{padding-bottom:90px}}
+/* AMOLED: true black behind everything, panels float as faint glass */
+.yk-dash[data-amoled="on"]{background:#000;--glass-brd:rgba(255,255,255,.07)}
+.yk-dash[data-amoled="on"]::before{background:
+  radial-gradient(760px 420px at 6% -10%,rgba(117,68,168,.20),transparent 62%),
+  radial-gradient(700px 420px at 100% 0%,rgba(0,229,255,.08),transparent 60%),#000}
+html[data-yk-theme="dark"].yk-dash-on,html[data-yk-theme="dark"].yk-dash-on body{background:#0D0D13!important}
+.yk-dash[data-amoled="on"] .yk-side,.yk-dash[data-amoled="on"] .yk-top{background:rgba(6,6,9,.82)}
+.yk-dash[data-amoled="on"] .yk-kpi,.yk-dash[data-amoled="on"] .yk-panel,.yk-dash[data-amoled="on"] .yk-stabs{background:linear-gradient(160deg,rgba(24,24,32,.78),rgba(8,8,12,.7))}
+.yk-dash[data-amoled="on"] .yk-toast{background:#07070A}
+html[data-yk-amoled="on"].yk-dash-on,html[data-yk-amoled="on"].yk-dash-on body{background:#000!important}
+/* yk-eof */
