@@ -77,6 +77,7 @@ function Appearance() {
         <ThemeCard id="system" label="Device" icon={<Monitor size={16} aria-hidden="true" />} current={p.theme} onPick={(t) => setPrefs({ theme: t })} />
       </div>
       <Switch label="AMOLED black" hint="True black in dark mode. Saves battery on OLED and curved screens, and looks deeper." checked={p.amoled} onChange={(v) => setPrefs({ amoled: v })} />
+      <Switch label="Liquid glass design" hint="iPhone-style liquid glass: glossy glass icons, lit edges and a glass bottom bar. Turn it off for a plain, flat look." checked={p.liquid} onChange={(v) => setPrefs({ liquid: v })} />
       <Field label="Density"><Seg label="Density" value={p.density} onChange={(v) => setPrefs({ density: v })}
         options={[{ value: 'comfortable', label: 'Comfortable' }, { value: 'compact', label: 'Compact' }]} /></Field>
       <Field label="Motion" hint="Reduced turns off most animation."><Seg label="Motion" value={p.motion} onChange={(v) => setPrefs({ motion: v })}

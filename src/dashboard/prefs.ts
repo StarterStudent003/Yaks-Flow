@@ -14,6 +14,7 @@ export interface Prefs {
   alertActions: boolean;
   alertForum: boolean;
   amoled: boolean;
+  liquid: boolean;
   sound: boolean;
   volume: number;
   soundTheme: 'classic' | 'soft' | 'crisp';
@@ -22,7 +23,7 @@ export interface Prefs {
 export const DEFAULT_PREFS: Prefs = {
   theme: 'light', density: 'comfortable', motion: 'full', bubble: true,
   alertSetup: true, alertSession: true, alertRisk: true,
-  alertActions: true, alertForum: true, amoled: false, sound: true, volume: 70, soundTheme: 'classic',
+  alertActions: true, alertForum: true, amoled: false, liquid: true, sound: true, volume: 70, soundTheme: 'classic',
 };
 
 const pick = <T extends string>(v: unknown, ok: readonly T[], d: T): T => (ok.includes(v as T) ? (v as T) : d);
@@ -42,6 +43,7 @@ const store = createPersisted<Prefs>('yk.prefs.v1', () => ({ ...DEFAULT_PREFS })
     alertActions: bool(r.alertActions, DEFAULT_PREFS.alertActions),
     alertForum: bool(r.alertForum, DEFAULT_PREFS.alertForum),
     amoled: bool(r.amoled, DEFAULT_PREFS.amoled),
+    liquid: bool(r.liquid, DEFAULT_PREFS.liquid),
     sound: bool(r.sound, DEFAULT_PREFS.sound),
     volume: typeof r.volume === 'number' && Number.isFinite(r.volume) ? Math.max(0, Math.min(100, Math.round(r.volume))) : DEFAULT_PREFS.volume,
     soundTheme: pick(r.soundTheme, ['classic', 'soft', 'crisp'] as const, DEFAULT_PREFS.soundTheme),
