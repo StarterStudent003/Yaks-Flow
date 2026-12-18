@@ -7,6 +7,7 @@ interface YaksNativePlugin {
   setSecure(o: { enabled: boolean }): Promise<void>;
   startMotion(o: { hz: number }): Promise<{ available: boolean }>;
   stopMotion(): Promise<void>;
+  createNewsChannels(): Promise<void>;
   addListener(ev: 'motion', fn: (s: MotionSample) => void): Promise<PluginListenerHandle>;
 }
 

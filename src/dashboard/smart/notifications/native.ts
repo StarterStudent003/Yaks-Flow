@@ -1,6 +1,6 @@
 import { LocalNotifications } from '@capacitor/local-notifications';
 import type { PluginListenerHandle } from '@capacitor/core';
-import { isNative } from '../core/native';
+import { Native, hasNative, isNative } from '../core/native';
 import type { PlanItem } from './plan';
 
 export type PermState = 'granted' | 'denied' | 'prompt' | 'unsupported';
@@ -35,6 +35,31 @@ export async function ensureChannels(): Promise<void> {
 }
 
 const SMALL = 'ic_stat_yaks';
+/** Alarms and reminders the app owns: everything below 200000 and from 1000000 up. */
+const ours = (id: number): boolean => id < 200000 || id >= 1000000;
+
+/** The loud channel for high-impact news (alarm sound, long vibration) and a softer one. */
+export async function ensureNewsChannels(): Promise<void> {
+  if (!isNative()) return;
+  try {
+    if (hasNative()) { await Native.createNewsChannels(); return; }
+    await LocalNotifications.createChannel({ id: 'yk-news-alarm', name: 'News alarms (high impact)', description: 'High-impact news', importance: 5, visibility: 1, vibration: true });
+    await LocalNotifications.createChannel({ id: 'yk-news-soft', name: 'News reminders', description: 'Medium and low impact news', importance: 4, visibility: 1, vibration: true });
+  } catch { /* created again next time */ }
+}
+
+/** A loud test: rings like a real high-impact alarm after `sec` seconds. */
+export async function testNewsAlarm(sec: number): Promise<boolean> {
+  if ((await notifPermission()) !== 'granted') return false;
+  if (isNative()) {
+    await ensureNewsChannels();
+    await LocalNotifications.schedule({ notifications: [{ id: 299998, title: 'NEWS NOW: USD CPI m/m (test)', body: 'HIGH IMPACT · This is how a real news alarm sounds.', channelId: 'yk-news-alarm', smallIcon: SMALL, iconColor: '#C8192E', schedule: { at: new Date(Date.now() + sec * 1000), allowWhileIdle: true }, extra: { to: '/dashboard/news' } }] });
+    return true;
+  }
+  try { navigator.vibrate?.([800, 300, 800, 300, 1200]); } catch { /* not supported */ }
+  window.setTimeout(() => { try { new Notification('NEWS NOW: USD CPI m/m (test)', { body: 'HIGH IMPACT · This is how a news alert looks in a browser.', icon: '/yaks-logo-sm.png' }); navigator.vibrate?.([800, 300, 800, 300, 1200]); } catch { /* ignore */ } }, sec * 1000);
+  return true;
+}
 let seq = 0;
 
 /** Shows a notification now (used while the app is in the background). */
@@ -66,9 +91,10 @@ export async function applyPlan(plan: PlanItem[]): Promise<number> {
   if (!isNative()) return 0;
   if ((await notifPermission()) !== 'granted') return 0;
   await ensureChannels();
+  await ensureNewsChannels();
   const pend = await LocalNotifications.getPending();
-  const ours = pend.notifications.filter((n) => n.id < 200000);
-  if (ours.length > 0) await LocalNotifications.cancel({ notifications: ours.map((n) => ({ id: n.id })) });
+  const mine = pend.notifications.filter((n) => ours(n.id));
+  if (mine.length > 0) await LocalNotifications.cancel({ notifications: mine.map((n) => ({ id: n.id })) });
   if (plan.length > 0) {
     await LocalNotifications.schedule({
       notifications: plan.map((p) => ({
@@ -77,12 +103,12 @@ export async function applyPlan(plan: PlanItem[]): Promise<number> {
       })),
     });
   }
-  return (await LocalNotifications.getPending()).notifications.filter((n) => n.id < 200000).length;
+  return (await LocalNotifications.getPending()).notifications.filter((n) => ours(n.id)).length;
 }
 
 export async function pendingCount(): Promise<number> {
   if (!isNative()) return 0;
-  try { return (await LocalNotifications.getPending()).notifications.filter((n) => n.id < 200000).length; } catch { return 0; }
+  try { return (await LocalNotifications.getPending()).notifications.filter((n) => ours(n.id)).length; } catch { return 0; }
 }
 
 export async function onTap(fn: (to: string) => void): Promise<PluginListenerHandle | null> {

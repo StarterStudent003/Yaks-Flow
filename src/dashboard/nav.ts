@@ -1,6 +1,6 @@
 import {
   LayoutDashboard, CalendarDays, ShieldCheck, Wallet, MessageSquare, BookOpen,
-  Globe, Gauge, BarChart3, ListChecks, Bell, Settings,
+  Globe, Gauge, BarChart3, ListChecks, Bell, Settings, Newspaper,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
@@ -37,6 +37,9 @@ export const NAV: NavSection[] = [
   { slug: 'market-intelligence', label: 'Market Intelligence', short: 'Market', icon: Globe, tone: 'aqua',
     purpose: 'Economic calendar and trading sessions.',
     subs: ['Economic calendar', 'Trading sessions', 'Market notes'] },
+  { slug: 'news', label: 'Economic News', short: 'News', icon: Newspaper, tone: 'red',
+    purpose: 'Every important news release, in plain words, with alarms.',
+    subs: ['News', 'Alarms'] },
   { slug: 'risk-management', label: 'Risk Management', short: 'Risk', icon: Gauge, tone: 'red',
     purpose: 'Position sizing and risk rules.',
     subs: ['Position size calculator', 'Risk rules', 'Exposure'] },

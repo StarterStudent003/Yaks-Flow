@@ -4,7 +4,7 @@ export interface PlanItem {
   id: number;
   title: string;
   body: string;
-  channel: 'yk-reminders';
+  channel: 'yk-reminders' | 'yk-news-alarm' | 'yk-news-soft';
   to: string;
   /** Fire once at this time (ms since 1970). */
   at?: number;

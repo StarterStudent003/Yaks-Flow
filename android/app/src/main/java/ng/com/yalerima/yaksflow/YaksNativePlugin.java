@@ -1,10 +1,18 @@
 package ng.com.yalerima.yaksflow;
 
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
 import android.content.Context;
+import android.graphics.Color;
 import android.hardware.Sensor;
 import android.hardware.SensorEvent;
 import android.hardware.SensorEventListener;
 import android.hardware.SensorManager;
+import android.media.AudioAttributes;
+import android.media.RingtoneManager;
+import android.net.Uri;
+import android.os.Build;
 import android.os.SystemClock;
 import android.view.Window;
 import android.view.WindowManager;
@@ -47,6 +55,44 @@ public class YaksNativePlugin extends Plugin implements SensorEventListener {
                 call.resolve();
             }
         });
+    }
+
+    /**
+     * Two notification channels for news. The alarm channel uses the alarm sound and volume,
+     * a long vibration and shows on the lock screen. Channels cannot be changed after they
+     * exist, so the ids carry no version and are created once.
+     */
+    @PluginMethod
+    public void createNewsChannels(PluginCall call) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            NotificationManager nm = (NotificationManager) getContext().getSystemService(Context.NOTIFICATION_SERVICE);
+            if (nm != null) {
+                Uri tone = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM);
+                if (tone == null) tone = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION);
+                AudioAttributes alarm = new AudioAttributes.Builder()
+                        .setUsage(AudioAttributes.USAGE_ALARM)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                        .build();
+                NotificationChannel a = new NotificationChannel("yk-news-alarm", "News alarms (high impact)", NotificationManager.IMPORTANCE_HIGH);
+                a.setDescription("Rings and vibrates before high-impact news");
+                a.setSound(tone, alarm);
+                a.enableVibration(true);
+                a.setVibrationPattern(new long[]{0, 900, 350, 900, 350, 1400});
+                a.enableLights(true);
+                a.setLightColor(Color.RED);
+                a.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
+                a.setBypassDnd(true);
+                nm.createNotificationChannel(a);
+
+                NotificationChannel s = new NotificationChannel("yk-news-soft", "News reminders", NotificationManager.IMPORTANCE_HIGH);
+                s.setDescription("Reminders for medium and low impact news");
+                s.enableVibration(true);
+                s.setVibrationPattern(new long[]{0, 500, 250, 500});
+                s.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
+                nm.createNotificationChannel(s);
+            }
+        }
+        call.resolve();
     }
 
     @PluginMethod

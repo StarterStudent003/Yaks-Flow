@@ -19,6 +19,7 @@ import { closedAtKey, fmtSigned, isClosed, mainCurrency, stats } from './journal
 import { useJournal } from './journal/store';
 import { SESSIONS, isOpenAt } from './market/sessions';
 import { upcoming, useMarket } from './market/store';
+import { useNewsSummary } from './news/summary';
 import { evaluate } from './risk/watch';
 import { useRules } from './risk/store';
 import { discipline } from './tasks/score';
@@ -48,6 +49,7 @@ export default function OverviewPage() {
   const perf = usePerfecta();
   const tasks = useTasks();
   const market = useMarket();
+  const nws = useNewsSummary();
   useRules();
   const [now, setNow] = useState<number>(() => Date.now());
   const [forum, setForum] = useState<ForumInfo | null | 'off'>(null);
@@ -97,6 +99,8 @@ export default function OverviewPage() {
     { slug: 'trade-journal', label: 'Open trades', value: String(openCount), note: openCount === 0 ? 'Nothing running' : 'Still running', tone: 'purple' },
     { slug: 'risk-management', label: 'Risk', value: riskText, note: riskBad.length > 0 ? riskBad[0].label : rk.base ? 'All rules checked' : 'Set a balance or account', tone: rk.worst === 'bad' ? 'red' : 'silver' },
     { slug: 'tasks', label: 'Discipline, 7 days', value: dis.score === null ? '—' : dis.score + ' / 100', note: dis.score === null ? 'Tick the checklist to start' : 'From your checklist, journal and risk', tone: 'purple' },
+    { slug: 'news', label: 'Next big news', value: nws.next ? nws.countdown : '—', note: nws.next ? (nws.next.currency + ' ' + nws.next.title).slice(0, 46) : nws.has ? 'No high-impact news ahead' : 'Open News to load the calendar', tone: 'red' },
+    { slug: 'news', label: 'High impact today', value: nws.has ? String(nws.todayHigh) : '—', note: nws.has ? 'High-impact releases' : 'Not loaded yet', tone: 'red' },
   ];
   const name = profile?.full_name || (user?.email ?? '').split('@')[0];
   const date = new Date().toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' });

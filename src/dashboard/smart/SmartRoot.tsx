@@ -7,6 +7,8 @@ import { engage, release, revealAll, usePrivacy } from './privacy/engine';
 import { useIdlePrivacy, useMotionPrivacy, useSecureScreen } from './runtime';
 import { useNativeNotifications } from './notifications/use';
 import VoiceButton from './voice/VoiceButton';
+import { refreshNews } from '../news/feed';
+import { useNewsSettings } from '../news/store';
 import './smart.css';
 
 const LOGO = '/yaks-logo-sm.png';
@@ -57,6 +59,15 @@ export function SmartRoot() {
   useIdlePrivacy(s);
   useSecureScreen(s);
   useNativeNotifications(s);
+  const newsOn = useNewsSettings().alarms;
+  useEffect(() => {
+    if (!newsOn) return;
+    void refreshNews(false);
+    const t = window.setInterval(() => { void refreshNews(false); }, 30 * 60000);
+    const vis = (): void => { if (document.visibilityState === 'visible') void refreshNews(false); };
+    document.addEventListener('visibilitychange', vis);
+    return () => { window.clearInterval(t); document.removeEventListener('visibilitychange', vis); };
+  }, [newsOn]);
   useEffect(() => { if (!s.flipPrivacy) release('flip'); }, [s.flipPrivacy]);
   useEffect(() => {
     const root = document.documentElement;
