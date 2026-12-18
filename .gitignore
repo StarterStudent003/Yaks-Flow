@@ -9,3 +9,8 @@ dev.log
 PROJECT_REPORT.txt
 supabase/.temp
 supabase/.branches
+*.pem
+*.p12
+*.jks
+service-account*.json
+yaks-backups/
