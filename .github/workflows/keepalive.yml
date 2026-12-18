@@ -1,0 +1,34 @@
+name: Keep Supabase awake
+# A free Supabase project is paused after a week without activity.
+# This calls a tiny function every two days. It reads no data and writes nothing.
+on:
+  schedule:
+    - cron: '17 6 */2 * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SB_URL: ${{ secrets.VITE_SUPABASE_URL }}
+      SB_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
+    steps:
+      - name: Check the two settings exist
+        run: |
+          if [ -z "$SB_URL" ] || [ -z "$SB_KEY" ]; then
+            echo "::error::Add the repository secrets VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY (GitHub > Settings > Secrets and variables > Actions)."
+            exit 1
+          fi
+      - name: Wake the database
+        run: |
+          code=$(curl -s -m 30 -o /dev/null -w '%{http_code}' -X POST "$SB_URL/rest/v1/rpc/yaks_ping" -H "apikey: $SB_KEY" -H "Authorization: Bearer $SB_KEY" -H 'Content-Type: application/json' -d '{}')
+          echo "yaks_ping answered: $code"
+          if [ "$code" = "200" ]; then exit 0; fi
+          echo "::warning::yaks_ping is missing or blocked (answer $code). Run yaks-supabase-all.sql in Supabase, then run this workflow again. Trying the plain API as a fallback."
+          code2=$(curl -s -m 30 -o /dev/null -w '%{http_code}' "$SB_URL/rest/v1/" -H "apikey: $SB_KEY")
+          echo "plain API answered: $code2"
+          if [ "$code2" = "200" ]; then exit 0; fi
+          echo "::error::The database did not answer. If the project was paused, open Supabase and press Restore."
+          exit 1
