@@ -1,6 +1,8 @@
 // Supabase Edge Function: last-option
 // Reads one chart screenshot and returns entry, stop loss and targets as JSON.
-// Your Anthropic key lives ONLY here, as a Supabase secret named ANTHROPIC_API_KEY. It is never in the app.
+// FREE option: a Google Gemini key from aistudio.google.com, saved as the Supabase secret GEMINI_API_KEY.
+// Paid option: an Anthropic key, saved as ANTHROPIC_API_KEY. If both exist, Gemini is used.
+// The key lives ONLY here on the server. It is never in the app.
 // Every call is checked on the server: signed in, administrator, two-factor done, and under the daily limit.
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4';
 
@@ -31,9 +33,10 @@ Deno.serve(async (req: Request) => {
   if (!auth.startsWith('Bearer ')) return json({ error: 'signin' }, 401);
   const url = Deno.env.get('SUPABASE_URL');
   const anon = Deno.env.get('SUPABASE_ANON_KEY');
+  const gem = Deno.env.get('GEMINI_API_KEY');
   const key = Deno.env.get('ANTHROPIC_API_KEY');
   if (!url || !anon) return json({ error: 'server' }, 500);
-  if (!key) return json({ error: 'no-key' }, 503);
+  if (!gem && !key) return json({ error: 'no-key' }, 503);
 
   // The caller's own session decides everything. No service-role key is used here.
   const sb = createClient(url, anon, { global: { headers: { Authorization: auth } } });
@@ -56,6 +59,44 @@ Deno.serve(async (req: Request) => {
   const pair = String(body.pair ?? '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 8);
   const tf = String(body.timeframe ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
 
+  const prompt = 'The trader says this is ' + (pair || 'a pair') + (tf ? ' on ' + tf : '') + '. Read the picture and answer with the JSON only.';
+  let text = '';
+
+  if (gem) {
+    // Free route. The first model that exists for this key is used.
+    const models = [...new Set([Deno.env.get('GEMINI_MODEL') ?? '', 'gemini-2.5-flash', 'gemini-2.0-flash'].filter(Boolean))];
+    let fail = 'upstream';
+    for (const m of models) {
+      let r: Response;
+      try {
+        r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + m + ':generateContent', {
+          method: 'POST',
+          headers: { 'x-goog-api-key': gem, 'content-type': 'application/json' },
+          body: JSON.stringify({
+            system_instruction: { parts: [{ text: SYSTEM }] },
+            contents: [{ role: 'user', parts: [{ inline_data: { mime_type: media, data: image } }, { text: prompt }] }],
+            generationConfig: { temperature: 0.2, maxOutputTokens: 1200, responseMimeType: 'application/json' },
+          }),
+        });
+      } catch { fail = 'upstream'; break; }
+      if (r.status === 404) { fail = 'upstream'; continue; }
+      if (r.status === 429) { fail = 'busy'; break; }
+      if (r.status === 400 || r.status === 401 || r.status === 403) {
+        const t = await r.text();
+        fail = /API key|API_KEY|permission/i.test(t) ? 'bad-key' : 'upstream';
+        break;
+      }
+      if (!r.ok) { fail = 'upstream'; break; }
+      const d = await r.json();
+      const parts = d?.candidates?.[0]?.content?.parts;
+      text = Array.isArray(parts) ? parts.map((x: { text?: string }) => x.text ?? '').join('\n') : '';
+      if (!text) fail = 'empty';
+      break;
+    }
+    if (!text) { await refund(); return json({ error: fail }, fail === 'busy' ? 429 : 502); }
+    return json({ text, left: take.data.left ?? null });
+  }
+
   let res: Response;
   try {
     res = await fetch('https://api.anthropic.com/v1/messages', {
@@ -69,7 +110,7 @@ Deno.serve(async (req: Request) => {
           role: 'user',
           content: [
             { type: 'image', source: { type: 'base64', media_type: media, data: image } },
-            { type: 'text', text: 'The trader says this is ' + (pair || 'a pair') + (tf ? ' on ' + tf : '') + '. Read the picture and answer with the JSON only.' },
+            { type: 'text', text: prompt },
           ],
         }],
       }),
@@ -79,7 +120,7 @@ Deno.serve(async (req: Request) => {
   }
   if (!res.ok) { await refund(); return json({ error: res.status === 401 ? 'bad-key' : 'upstream' }, 502); }
   const data = await res.json();
-  const text = Array.isArray(data?.content) ? data.content.filter((b: { type: string }) => b.type === 'text').map((b: { text: string }) => b.text).join('\n') : '';
+  text = Array.isArray(data?.content) ? data.content.filter((b: { type: string }) => b.type === 'text').map((b: { text: string }) => b.text).join('\n') : '';
   if (!text) { await refund(); return json({ error: 'empty' }, 502); }
   return json({ text, left: take.data.left ?? null });
 });

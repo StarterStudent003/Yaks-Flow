@@ -18,7 +18,8 @@ type Phase = 'idle' | 'busy' | 'done' | 'error';
 const MESSAGES: Record<string, string> = {
   limit: 'You have used today\'s readings. The limit resets at midnight UTC. Use Validate or the Daily Setup to prepare by hand meanwhile.',
   'not-allowed': 'This needs the administrator account with two-factor done. Sign in again and complete the code.',
-  'no-key': 'Last Option is not switched on yet: the key is missing on the server. See the setup steps below.',
+  'no-key': 'Last Option is not switched on yet: the free key is missing on the server. See the setup steps below.',
+  busy: 'The free reading service is busy right now (it has a per-minute limit). Wait one minute and try again. Nothing was used from your daily limit.',
   'bad-key': 'The server key was refused. Check the key in Supabase secrets.',
   'bad-image': 'The picture was not accepted. Try a clearer screenshot.',
   upstream: 'The reading service did not answer. Nothing was used from your daily limit. Try again in a minute.',
@@ -159,8 +160,8 @@ export default function LastOptionTab() {
           <button type="button" className="lo-guide-h" aria-expanded="true"><ChevronDown size={16} aria-hidden="true" /> One-time setup in Supabase</button>
           <ol>
             <li>Supabase Dashboard, then <strong>SQL Editor</strong>: run the file <code>yaks-supabase-v109.sql</code>.</li>
-            <li><strong>Edge Functions</strong>, <strong>Deploy a new function</strong>, name it <code>last-option</code>, paste the contents of <code>last-option-function.ts</code>, deploy.</li>
-            <li><strong>Edge Functions</strong>, <strong>Secrets</strong>: add <code>ANTHROPIC_API_KEY</code> with your key from console.anthropic.com. The key stays on the server only.</li>
+            <li><strong>Edge Functions</strong>, <strong>Deploy a new function</strong>, name it <code>last-option</code>, paste the contents of <code>last-option-function.ts</code> (the newest one), deploy.</li>
+            <li>Get a free key at <strong>aistudio.google.com/apikey</strong>. In Supabase, <strong>Edge Functions</strong>, <strong>Secrets</strong>: add <code>GEMINI_API_KEY</code> with that key. The key stays on the server only.</li>
             <li>Come back here and press Read the chart again.</li>
           </ol>
         </div>
