@@ -10,6 +10,7 @@ import { engage } from './privacy/engine';
 import { notifPermission, pendingCount, requestNotifPermission, testIn } from './notifications/native';
 import type { PermState } from './notifications/native';
 import { micState, requestMic, voiceSupported } from './voice/listen';
+import { speak, stopSpeaking } from './voice/speak';
 import type { MicState } from './voice/listen';
 import { ensureMotionPermission, useSensorStatus } from './runtime';
 import type { SensorStatus } from './runtime';
@@ -202,6 +203,27 @@ export default function SmartSettings() {
         </div>
       )}
       {native && <p className="sm-note">{waiting} reminder{waiting === 1 ? '' : 's'} scheduled on this phone.</p>}
+
+      <h3 className="sm-h">Read aloud</h3>
+      <p className="sm-note">New notifications are spoken out loud while the app is open, and news alarms are read each time they ring. When the app is closed, the phone still rings and vibrates, but Android cannot speak the text for us.</p>
+      <Switch checked={s.speakOn} onChange={(v) => { setSmart({ speakOn: v }); if (!v) void stopSpeaking(); }} label="Read notifications aloud"
+        hint="Uses the voice already on your phone. Nothing is sent anywhere." />
+      {s.speakOn && (
+        <div className="sm-sub">
+          <span className="yk-flabel">What to read</span>
+          <Seg<'all' | 'important'> label="What to read" value={s.speakScope} onChange={(v) => setSmart({ speakScope: v })}
+            options={[{ value: 'all', label: 'Everything' }, { value: 'important', label: 'Important only' }]} />
+          <Switch checked={s.speakNews} onChange={(v) => setSmart({ speakNews: v })} label="Read big news alarms" hint="High-impact news is read loudly and repeats with each reminder." />
+          <span className="yk-flabel">Speed</span>
+          <Seg<'slow' | 'normal' | 'fast'> label="Speaking speed" value={s.speakRate} onChange={(v) => setSmart({ speakRate: v })}
+            options={[{ value: 'slow', label: 'Slow' }, { value: 'normal', label: 'Normal' }, { value: 'fast', label: 'Fast' }]} />
+          <div className="sm-row">
+            <button type="button" className="yk-btn" onClick={() => { void speak('High impact news. U S C P I, in five minutes. Get ready.', { lang: s.voiceLang, rate: s.speakRate, flush: true }); }}>Test the voice</button>
+            <button type="button" className="yk-btn" onClick={() => { void stopSpeaking(); }}>Stop</button>
+          </div>
+          <p className="sm-note">If you hear nothing, raise the media volume. Android reads aloud on the media volume, not the ringer.</p>
+        </div>
+      )}
 
       <h3 className="sm-h">Voice</h3>
       <p className="sm-note">The microphone is used for voice commands here and for voice notes in the forum. It only listens when you tap.</p>

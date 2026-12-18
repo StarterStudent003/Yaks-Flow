@@ -120,4 +120,14 @@ export async function onTap(fn: (to: string) => void): Promise<PluginListenerHan
     });
   } catch { return null; }
 }
+
+/** Fires when a scheduled notification arrives while the app is open. */
+export async function onReceive(fn: (title: string, body: string, channel: string) => void): Promise<PluginListenerHandle | null> {
+  if (!isNative()) return null;
+  try {
+    return await LocalNotifications.addListener('localNotificationReceived', (n) => {
+      fn(String(n.title ?? ''), String(n.body ?? ''), String((n as { channelId?: string }).channelId ?? ''));
+    });
+  } catch { return null; }
+}
 // yk-eof

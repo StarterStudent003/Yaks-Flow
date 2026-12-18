@@ -25,6 +25,10 @@ export interface SmartSettings {
   quietTo: string;
   voiceOn: boolean;
   voiceLang: 'en-US' | 'en-GB' | 'en-NG';
+  speakOn: boolean;
+  speakScope: 'all' | 'important';
+  speakNews: boolean;
+  speakRate: 'slow' | 'normal' | 'fast';
 }
 
 export const DEFAULT_SMART: SmartSettings = {
@@ -49,6 +53,10 @@ export const DEFAULT_SMART: SmartSettings = {
   quietTo: '06:00',
   voiceOn: false,
   voiceLang: 'en-US',
+  speakOn: true,
+  speakScope: 'all',
+  speakNews: true,
+  speakRate: 'normal',
 };
 
 const pick = <T extends string>(v: unknown, ok: readonly T[], d: T): T => (ok.includes(v as T) ? (v as T) : d);
@@ -83,6 +91,10 @@ const store = createPersisted<SmartSettings>('yk.smart.v1', () => ({ ...DEFAULT_
     quietTo: hhmm(r.quietTo, d.quietTo),
     voiceOn: bool(r.voiceOn, d.voiceOn),
     voiceLang: pick(r.voiceLang, ['en-US', 'en-GB', 'en-NG'] as const, d.voiceLang),
+    speakOn: bool(r.speakOn, d.speakOn),
+    speakScope: pick(r.speakScope, ['all', 'important'] as const, d.speakScope),
+    speakNews: bool(r.speakNews, d.speakNews),
+    speakRate: pick(r.speakRate, ['slow', 'normal', 'fast'] as const, d.speakRate),
   };
 });
 
