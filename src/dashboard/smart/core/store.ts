@@ -14,6 +14,17 @@ export interface SmartSettings {
   idlePrivacy: boolean;
   idleMinutes: number;
   protectPreview: boolean;
+  nativeAlerts: boolean;
+  remPremarket: boolean;
+  remPremarketTime: string;
+  remWeekdaysOnly: boolean;
+  remEvents: boolean;
+  remEventLead: number;
+  quietOn: boolean;
+  quietFrom: string;
+  quietTo: string;
+  voiceOn: boolean;
+  voiceLang: 'en-US' | 'en-GB' | 'en-NG';
 }
 
 export const DEFAULT_SMART: SmartSettings = {
@@ -27,10 +38,22 @@ export const DEFAULT_SMART: SmartSettings = {
   idlePrivacy: false,
   idleMinutes: 5,
   protectPreview: false,
+  nativeAlerts: false,
+  remPremarket: false,
+  remPremarketTime: '07:30',
+  remWeekdaysOnly: true,
+  remEvents: false,
+  remEventLead: 15,
+  quietOn: false,
+  quietFrom: '22:00',
+  quietTo: '06:00',
+  voiceOn: false,
+  voiceLang: 'en-US',
 };
 
 const pick = <T extends string>(v: unknown, ok: readonly T[], d: T): T => (ok.includes(v as T) ? (v as T) : d);
 const bool = (v: unknown, d: boolean): boolean => (typeof v === 'boolean' ? v : d);
+const hhmm = (v: unknown, d: string): string => (typeof v === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(v) ? v : d);
 const num = (v: unknown, lo: number, hi: number, d: number): number =>
   typeof v === 'number' && Number.isFinite(v) ? Math.max(lo, Math.min(hi, Math.round(v))) : d;
 
@@ -49,6 +72,17 @@ const store = createPersisted<SmartSettings>('yk.smart.v1', () => ({ ...DEFAULT_
     idlePrivacy: bool(r.idlePrivacy, d.idlePrivacy),
     idleMinutes: num(r.idleMinutes, 1, 30, d.idleMinutes),
     protectPreview: bool(r.protectPreview, d.protectPreview),
+    nativeAlerts: bool(r.nativeAlerts, d.nativeAlerts),
+    remPremarket: bool(r.remPremarket, d.remPremarket),
+    remPremarketTime: hhmm(r.remPremarketTime, d.remPremarketTime),
+    remWeekdaysOnly: bool(r.remWeekdaysOnly, d.remWeekdaysOnly),
+    remEvents: bool(r.remEvents, d.remEvents),
+    remEventLead: [5, 15, 30, 60].includes(r.remEventLead as number) ? (r.remEventLead as number) : d.remEventLead,
+    quietOn: bool(r.quietOn, d.quietOn),
+    quietFrom: hhmm(r.quietFrom, d.quietFrom),
+    quietTo: hhmm(r.quietTo, d.quietTo),
+    voiceOn: bool(r.voiceOn, d.voiceOn),
+    voiceLang: pick(r.voiceLang, ['en-US', 'en-GB', 'en-NG'] as const, d.voiceLang),
   };
 });
 

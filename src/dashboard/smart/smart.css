@@ -15,4 +15,10 @@
 .sm-range{width:100%;accent-color:#7544A8;min-height:32px}
 .sm-sub{display:grid;gap:10px;padding:2px 0 8px 12px;border-left:2px solid rgba(117,68,168,.35);margin:2px 0 8px}
 .sm-msg{padding:10px 12px;border-radius:12px;font-size:13px;margin-top:8px;border:1px solid rgba(200,25,46,.4);background:rgba(200,25,46,.08)}
+.sm-listening{background:#C8192E;color:#fff;animation:sm-pulse 1s ease-in-out infinite}
+@keyframes sm-pulse{50%{box-shadow:0 0 0 8px rgba(200,25,46,.22)}}
+[data-motion="reduced"] .sm-listening{animation:none}
+.sm-time{max-width:140px}
+.sm-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:8px 0}
+.sm-ex{margin:6px 0 0;padding-left:18px;font-size:13px;opacity:.8;line-height:1.6}
 /* yk-eof */

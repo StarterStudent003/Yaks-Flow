@@ -2,5 +2,13 @@
   "appId": "ng.com.yalerima.yaksflow",
   "appName": "Yaks Trading Flow",
   "webDir": "dist",
-  "android": { "allowMixedContent": false }
+  "android": {
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_yaks",
+      "iconColor": "#C8192E"
+    }
+  }
 }

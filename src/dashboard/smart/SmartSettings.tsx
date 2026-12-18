@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Pill, Seg, Switch } from '../kit';
 import { usePrefs } from '../prefs';
 import { DEFAULT_SMART, resetSmart, setSmart, useSmart } from './core/store';
@@ -7,6 +7,10 @@ import { KIND_LABEL, useDevice } from './core/device';
 import { detectCaps } from './core/caps';
 import { hasNative, isNative } from './core/native';
 import { engage } from './privacy/engine';
+import { notifPermission, pendingCount, requestNotifPermission, testIn } from './notifications/native';
+import type { PermState } from './notifications/native';
+import { micState, requestMic, voiceSupported } from './voice/listen';
+import type { MicState } from './voice/listen';
 import { ensureMotionPermission, useSensorStatus } from './runtime';
 import type { SensorStatus } from './runtime';
 
@@ -24,6 +28,9 @@ function Row({ k, children }: { k: string; children: React.ReactNode }) {
   return <div className="yk-kv"><span>{k}</span><strong>{children}</strong></div>;
 }
 
+const permTone = (p: PermState | MicState): 'ok' | 'warn' | 'bad' => (p === 'granted' ? 'ok' : p === 'prompt' ? 'warn' : 'bad');
+const permText = (p: PermState | MicState): string => (p === 'granted' ? 'Allowed' : p === 'denied' ? 'Blocked' : p === 'prompt' ? 'Not asked yet' : 'Not supported here');
+
 export default function SmartSettings() {
   const s = useSmart();
   const prefs = usePrefs();
@@ -34,6 +41,38 @@ export default function SmartSettings() {
   const [confirm, setConfirm] = useState<boolean>(false);
   const native = isNative();
   const plug = hasNative();
+  const [np, setNp] = useState<PermState>('prompt');
+  const [mp, setMp] = useState<MicState>('prompt');
+  const [vOk, setVOk] = useState<boolean>(true);
+  const [waiting, setWaiting] = useState<number>(0);
+  const [note, setNote] = useState<string>('');
+  const refresh = useCallback(async () => { setNp(await notifPermission()); setMp(await micState()); setVOk(await voiceSupported()); setWaiting(await pendingCount()); }, []);
+  useEffect(() => { void refresh(); }, [refresh]);
+  useEffect(() => { const t = window.setTimeout(() => { void pendingCount().then(setWaiting); }, 1800); return () => window.clearTimeout(t); },
+    [s.remPremarket, s.remPremarketTime, s.remWeekdaysOnly, s.remEvents, s.remEventLead, s.quietOn, s.quietFrom, s.quietTo, np]);
+
+  const allowNotifs = async () => {
+    setNote('');
+    const r = await requestNotifPermission();
+    setNp(r);
+    if (r === 'granted') setSmart({ nativeAlerts: true });
+    else if (r === 'denied') setNote(native ? 'Notifications are blocked. Open Android Settings, Apps, Yaks Trading Flow, Notifications and allow them.' : 'Notifications are blocked for this site in the browser settings.');
+  };
+  const sendTest = async () => {
+    setNote('');
+    const sent = await testIn(5);
+    setNote(sent ? 'A test notification will arrive in 5 seconds. Leave the app to see it.' : 'Allow notifications first.');
+  };
+  const voiceToggle = async (on: boolean) => {
+    setNote('');
+    if (on) {
+      if (!(await voiceSupported())) { setNote('This device has no speech recognition service.'); return; }
+      const m = await requestMic();
+      setMp(m);
+      if (m !== 'granted') { setNote('The microphone was not allowed, so voice commands stay off.'); return; }
+    }
+    setSmart({ voiceOn: on });
+  };
 
   const motionToggle = async (key: 'flipPrivacy' | 'shakePrivacy', on: boolean) => {
     setMsg('');
@@ -128,8 +167,67 @@ export default function SmartSettings() {
       <Row k="Now using">{modes}</Row>
       <p className="sm-note">Theme, AMOLED, liquid glass, density and motion are under Appearance.</p>
 
+      <h3 className="sm-h">Notifications</h3>
+      <p className="sm-note">{native ? 'System notifications on your phone.' : 'Browser notifications. Install the Android app for system notifications.'} You are always asked first, and you can turn each kind off here.</p>
+      <div className="sm-row">
+        <Pill tone={permTone(np)}>{permText(np)}</Pill>
+        {np !== 'granted' && np !== 'unsupported' && <button type="button" className="yk-btn" onClick={() => { void allowNotifs(); }}>Allow notifications</button>}
+        {np === 'granted' && <button type="button" className="yk-btn" onClick={() => { void sendTest(); }}>Send a test in 5 seconds</button>}
+      </div>
+      <Switch checked={s.nativeAlerts} onChange={(v) => setSmart({ nativeAlerts: v })} label="Alerts when the app is in the background"
+        hint="Limit alerts, warnings, forum messages and mentions. Alerts that happen while the app is fully closed need push, which is the next update." />
+      <Switch checked={s.remPremarket} onChange={(v) => setSmart({ remPremarket: v })} label="Pre-market routine reminder" hint="A reminder at the same time each day, even when the app is closed." />
+      {s.remPremarket && (
+        <div className="sm-sub">
+          <label className="yk-field"><span className="yk-flabel">Reminder time</span>
+            <input className="yk-in sm-time" type="time" value={s.remPremarketTime} onChange={(e) => { if (e.target.value) setSmart({ remPremarketTime: e.target.value }); }} /></label>
+          <Switch checked={s.remWeekdaysOnly} onChange={(v) => setSmart({ remWeekdaysOnly: v })} label="Weekdays only" />
+        </div>
+      )}
+      <Switch checked={s.remEvents} onChange={(v) => setSmart({ remEvents: v })} label="Remind me before my market events" hint="Uses the events you add in Market Intelligence, for the next 14 days." />
+      {s.remEvents && (
+        <div className="sm-sub">
+          <span className="yk-flabel">Remind me</span>
+          <Seg<string> label="Event reminder lead" value={String(s.remEventLead)} onChange={(v) => setSmart({ remEventLead: Number(v) })}
+            options={[{ value: '5', label: '5 min before' }, { value: '15', label: '15 min' }, { value: '30', label: '30 min' }, { value: '60', label: '1 hour' }]} />
+        </div>
+      )}
+      <Switch checked={s.quietOn} onChange={(v) => setSmart({ quietOn: v })} label="Quiet hours" hint="No system notifications and no reminders in this window. Alerts still appear in the bell." />
+      {s.quietOn && (
+        <div className="sm-sub">
+          <div className="sm-row">
+            <label className="yk-field"><span className="yk-flabel">From</span><input className="yk-in sm-time" type="time" value={s.quietFrom} onChange={(e) => { if (e.target.value) setSmart({ quietFrom: e.target.value }); }} /></label>
+            <label className="yk-field"><span className="yk-flabel">Until</span><input className="yk-in sm-time" type="time" value={s.quietTo} onChange={(e) => { if (e.target.value) setSmart({ quietTo: e.target.value }); }} /></label>
+          </div>
+        </div>
+      )}
+      {native && <p className="sm-note">{waiting} reminder{waiting === 1 ? '' : 's'} scheduled on this phone.</p>}
+
+      <h3 className="sm-h">Voice</h3>
+      <p className="sm-note">The microphone is used for voice commands here and for voice notes in the forum. It only listens when you tap.</p>
+      <div className="sm-row">
+        <Pill tone={permTone(mp)}>Microphone: {permText(mp)}</Pill>
+        {mp !== 'granted' && <button type="button" className="yk-btn" onClick={() => { void requestMic().then((m) => { setMp(m); if (m === 'denied') setNote(native ? 'The microphone is blocked. Open Android Settings, Apps, Yaks Trading Flow, Permissions and allow it.' : 'The microphone is blocked for this site in the browser settings.'); }); }}>Allow microphone</button>}
+      </div>
+      <Switch checked={s.voiceOn} onChange={(v) => { void voiceToggle(v); }} label="Voice commands"
+        hint={vOk ? 'Adds a microphone button at the top. Tap it and say a command.' : 'Speech recognition is not available on this device.'} />
+      {s.voiceOn && (
+        <div className="sm-sub">
+          <span className="yk-flabel">Language</span>
+          <Seg<'en-US' | 'en-GB' | 'en-NG'> label="Voice language" value={s.voiceLang} onChange={(v) => setSmart({ voiceLang: v })}
+            options={[{ value: 'en-US', label: 'English (US)' }, { value: 'en-GB', label: 'English (UK)' }, { value: 'en-NG', label: 'English (Nigeria)' }]} />
+          <ul className="sm-ex">
+            <li>"Open Daily Setup", "Open Analysis Perfecta", "Open my journal"</li>
+            <li>"Show my trading accounts", "Open Finance", "Show today's economic calendar"</li>
+            <li>"Hide my balances", "Hide the screen"</li>
+          </ul>
+          <p className="sm-note">Voice only opens pages and hides things. It cannot reveal balances, save, send, move or delete anything.</p>
+        </div>
+      )}
+      {note && <div className="sm-msg" role="status">{note}</div>}
+
       <h3 className="sm-h">More on the way</h3>
-      <p className="sm-note">Keep screen awake, pocket protection, one-handed mode, gestures, voice commands, the notification centre and the large-screen workspace arrive in the next Smart Experience updates. They will appear here when they work.</p>
+      <p className="sm-note">Keep screen awake, pocket protection, one-handed mode, gestures, push notifications for a closed app and the large-screen workspace arrive in the next Smart Experience updates. They will appear here when they work.</p>
 
       <h3 className="sm-h">Reset</h3>
       {!confirm ? (

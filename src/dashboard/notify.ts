@@ -87,8 +87,14 @@ export function onToast(fn: ToastFn): () => void { listeners.add(fn); return () 
 
 let seq = 0;
 /** Sound and on-screen toast only (nothing is saved in the bell). */
+type NativeHook = (kind: SoundKind, title: string, body: string, to?: string) => void;
+let nativeHook: NativeHook | null = null;
+/** The Smart Experience system-notification bridge registers itself here. */
+export function setNativeHook(fn: NativeHook | null): void { nativeHook = fn; }
+
 export function signal(kind: SoundKind, title: string, body = '', tone?: Tone, to?: string): void {
   playSound(kind);
+  nativeHook?.(kind, title, body, to);
   const t: Toast = { id: ++seq, title, body, tone: tone ?? SOUNDS.find((s) => s.kind === kind)?.tone ?? 'purple', to };
   listeners.forEach((fn) => fn(t));
 }

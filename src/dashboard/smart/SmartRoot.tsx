@@ -5,6 +5,8 @@ import { useSmart } from './core/store';
 import { useDevice } from './core/device';
 import { engage, release, revealAll, usePrivacy } from './privacy/engine';
 import { useIdlePrivacy, useMotionPrivacy, useSecureScreen } from './runtime';
+import { useNativeNotifications } from './notifications/use';
+import VoiceButton from './voice/VoiceButton';
 import './smart.css';
 
 const LOGO = '/yaks-logo-sm.png';
@@ -15,10 +17,13 @@ export const useHideBalances = (): boolean => useSmart().hideBalances;
 export function PrivacyButton() {
   const p = usePrivacy();
   return (
+    <>
+    <VoiceButton />
     <button type="button" className="yk-iconbtn" aria-pressed={p.active} aria-label={p.active ? 'Show the screen' : 'Hide the screen now'}
       title={p.active ? 'Show the screen' : 'Privacy: hide the screen'} onClick={() => { if (p.active) revealAll(); else engage('manual'); }}>
       {p.active ? <EyeOff size={20} aria-hidden="true" /> : <Eye size={20} aria-hidden="true" />}
     </button>
+    </>
   );
 }
 
@@ -51,6 +56,7 @@ export function SmartRoot() {
   useMotionPrivacy(s);
   useIdlePrivacy(s);
   useSecureScreen(s);
+  useNativeNotifications(s);
   useEffect(() => { if (!s.flipPrivacy) release('flip'); }, [s.flipPrivacy]);
   useEffect(() => {
     const root = document.documentElement;
