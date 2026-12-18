@@ -1,0 +1,28 @@
+.lo-wrap{display:flex;flex-direction:column;gap:14px}
+.lo-bar{align-items:flex-end}
+.lo-drop{display:flex;align-items:center;justify-content:center;width:100%;min-height:150px;max-height:340px;padding:0;border:2px dashed rgba(23,23,29,.22);border-radius:18px;background:rgba(255,255,255,.55);cursor:pointer;overflow:hidden;color:var(--ink)}
+.lo-drop:active{transform:scale(.99)}
+.lo-drop span{display:flex;flex-direction:column;align-items:center;gap:6px;padding:26px 16px;text-align:center}
+.lo-drop small{color:var(--muted);font-size:12.5px}
+.lo-drop img{display:block;width:100%;max-height:340px;object-fit:contain}
+.lo-spin{animation:lo-rot 1s linear infinite}
+@keyframes lo-rot{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.lo-spin{animation:none}}
+.lo-left{color:var(--muted);font-size:12.5px}
+.lo-note{padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.7);border:1px solid rgba(23,23,29,.1);font-size:13.5px;line-height:1.4}
+.lo-note.is-bad{border-color:rgba(200,25,46,.4);background:rgba(200,25,46,.07);color:#8E1021}
+.lo-guide{padding:12px 14px;border-radius:14px;background:rgba(117,68,168,.08);border:1px solid rgba(117,68,168,.25);font-size:13.5px}
+.lo-guide-h{display:flex;align-items:center;gap:6px;border:0;background:none;font-weight:700;padding:0 0 6px;color:var(--ink)}
+.lo-guide ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.lo-guide code{font-size:12.5px;background:rgba(23,23,29,.07);padding:1px 5px;border-radius:6px;word-break:break-all}
+.lo-card{display:flex;flex-direction:column;gap:12px;padding:16px;border-radius:18px;background:rgba(255,255,255,.8);border:1px solid rgba(0,229,255,.45)}
+.lo-card.is-off{border-color:rgba(23,23,29,.14)}
+.lo-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.lo-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:0}
+.lo-grid div{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:12px;background:rgba(23,23,29,.05)}
+.lo-grid dt{font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.lo-grid dd{margin:0;font-size:17px;font-weight:800;font-variant-numeric:tabular-nums}
+.lo-why{margin:0;font-size:14px;line-height:1.45}
+.lo-apply{align-self:flex-start;min-height:48px}
+.lo-foot{color:var(--muted);font-size:12px;line-height:1.4}
+/* yk-eof */

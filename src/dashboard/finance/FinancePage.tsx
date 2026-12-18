@@ -1,11 +1,12 @@
 import { useSearchParams } from 'react-router-dom';
-import { ArrowLeftRight, FileText, Landmark, LayoutGrid, TrendingUp, UserRound } from 'lucide-react';
+import { AppWindow, ArrowLeftRight, FileText, Landmark, LayoutGrid, TrendingUp, UserRound } from 'lucide-react';
 import OverviewTab from './OverviewTab';
 import InternalTab from './InternalTab';
 import ExternalTab from './ExternalTab';
 import TransactionsTab from './TransactionsTab';
 import StatementsTab from './StatementsTab';
 import BanksTab from './BanksTab';
+import AppsTab from '../apps/AppsTab';
 import '../perfecta/perfecta.css';
 import './finance.css';
 
@@ -15,6 +16,7 @@ const TABS = [
   { id: 'external', label: 'External', icon: UserRound },
   { id: 'transactions', label: 'Entries', icon: ArrowLeftRight },
   { id: 'banks', label: 'Banks', icon: Landmark },
+  { id: 'apps', label: 'Apps', icon: AppWindow },
   { id: 'statements', label: 'Statements', icon: FileText },
 ] as const;
 type TabId = typeof TABS[number]['id'];
@@ -46,6 +48,7 @@ export default function FinancePage() {
         {tab === 'external' && <ExternalTab />}
         {tab === 'transactions' && <TransactionsTab />}
         {tab === 'banks' && <BanksTab />}
+        {tab === 'apps' && <AppsTab />}
         {tab === 'statements' && <StatementsTab />}
       </section>
     </div>

@@ -4,6 +4,16 @@ import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.content.Context;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.drawable.Drawable;
+import android.util.Base64;
+import java.io.ByteArrayOutputStream;
+import java.util.List;
+import com.getcapacitor.JSArray;
 import android.graphics.Color;
 import android.hardware.Sensor;
 import android.hardware.SensorEvent;
@@ -135,6 +145,72 @@ public class YaksNativePlugin extends Plugin implements SensorEventListener {
         if (registered && manager != null) {
             manager.unregisterListener(this);
             registered = false;
+        }
+    }
+
+    /**
+     * Lists the apps that have a launcher icon (name, package, small icon).
+     * Uses a launcher query declared in the manifest, not the all-packages permission.
+     * Nothing leaves the phone from here; the page decides what to keep.
+     */
+    @PluginMethod
+    public void listApps(PluginCall call) {
+        try {
+            PackageManager pm = getContext().getPackageManager();
+            Intent main = new Intent(Intent.ACTION_MAIN, null);
+            main.addCategory(Intent.CATEGORY_LAUNCHER);
+            List<ResolveInfo> list = pm.queryIntentActivities(main, 0);
+            JSArray arr = new JSArray();
+            String self = getContext().getPackageName();
+            java.util.HashSet<String> seen = new java.util.HashSet<String>();
+            for (ResolveInfo ri : list) {
+                String pkg = ri.activityInfo.packageName;
+                if (pkg == null || pkg.equals(self) || !seen.add(pkg)) continue;
+                JSObject o = new JSObject();
+                o.put("package", pkg);
+                o.put("label", String.valueOf(ri.loadLabel(pm)));
+                o.put("icon", iconOf(ri.loadIcon(pm)));
+                arr.put(o);
+            }
+            JSObject out = new JSObject();
+            out.put("apps", arr);
+            call.resolve(out);
+        } catch (Exception e) {
+            call.reject("Could not read the app list.");
+        }
+    }
+
+    private String iconOf(Drawable d) {
+        try {
+            int size = 56;
+            Bitmap b = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
+            Canvas c = new Canvas(b);
+            d.setBounds(0, 0, size, size);
+            d.draw(c);
+            ByteArrayOutputStream bos = new ByteArrayOutputStream();
+            b.compress(Bitmap.CompressFormat.PNG, 90, bos);
+            b.recycle();
+            return "data:image/png;base64," + Base64.encodeToString(bos.toByteArray(), Base64.NO_WRAP);
+        } catch (Exception e) {
+            return "";
+        }
+    }
+
+    /** Opens an installed app by its package name. */
+    @PluginMethod
+    public void launchApp(PluginCall call) {
+        String pkg = call.getString("package", "");
+        JSObject out = new JSObject();
+        try {
+            Intent i = pkg == null || pkg.isEmpty() ? null : getContext().getPackageManager().getLaunchIntentForPackage(pkg);
+            if (i == null) { out.put("opened", false); call.resolve(out); return; }
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            getContext().startActivity(i);
+            out.put("opened", true);
+            call.resolve(out);
+        } catch (Exception e) {
+            out.put("opened", false);
+            call.resolve(out);
         }
     }
 

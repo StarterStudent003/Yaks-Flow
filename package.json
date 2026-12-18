@@ -1,7 +1,7 @@
 {
   "name": "yaks-trading-flow",
   "private": true,
-  "version": "1.0.8",
+  "version": "1.0.9",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -12,6 +12,7 @@
   "dependencies": {
     "@capacitor-community/speech-recognition": "^7.0.1",
     "@capacitor/android": "^7.6.11",
+    "@capacitor/browser": "^7.0.5",
     "@capacitor/core": "^7.6.11",
     "@capacitor/local-notifications": "^7.0.7",
     "@supabase/supabase-js": "^2.120.0",

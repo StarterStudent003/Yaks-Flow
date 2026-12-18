@@ -5,6 +5,7 @@ import { fmt } from './money';
 import { TxForm } from './forms';
 import { deleteTx, useFinance } from './store';
 import { Field } from '../kit';
+import RepeatChips from './RepeatChips';
 
 export default function TransactionsTab() {
   const { accounts, txs } = useFinance();
@@ -27,6 +28,7 @@ export default function TransactionsTab() {
         <span className="yk-grow" />
         <button type="button" className="yk-btn" onClick={() => setAdding(!adding)}><Plus size={17} aria-hidden="true" /> Add entry</button>
       </div>
+      <RepeatChips accountId={acc} />
       {adding && <TxForm accounts={accounts} all={accounts} defaultId={acc || undefined} onDone={() => setAdding(false)} />}
       {rows.length === 0 ? <div className="yk-empty pf-empty"><span>No entries yet.</span></div> : (
         <ul className="fin-rows">

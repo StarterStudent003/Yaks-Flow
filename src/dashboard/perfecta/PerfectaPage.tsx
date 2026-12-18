@@ -1,14 +1,16 @@
 import { useSearchParams } from 'react-router-dom';
-import { Building2, FileText, Landmark, ListChecks, ShieldCheck } from 'lucide-react';
+import { Building2, FileText, Landmark, ListChecks, ScanSearch, ShieldCheck } from 'lucide-react';
 import ValidateTab from './ValidateTab';
 import ReportsTab from './ReportsTab';
 import BrokersTab from './BrokersTab';
 import PropTab from './PropTab';
 import RulesTab from './RulesTab';
+import LastOptionTab from '../lastoption/LastOptionTab';
 import './perfecta.css';
 
 const TABS = [
   { id: 'validate', label: 'Validate', icon: ShieldCheck },
+  { id: 'last', label: 'Last option', icon: ScanSearch },
   { id: 'reports', label: 'Reports', icon: FileText },
   { id: 'brokers', label: 'Brokers', icon: Landmark },
   { id: 'prop', label: 'Prop firms', icon: Building2 },
@@ -39,6 +41,7 @@ export default function PerfectaPage() {
       </div>
       <section className="yk-panel yk-t-aqua pf-panel" role="tabpanel">
         {tab === 'validate' && <ValidateTab />}
+        {tab === 'last' && <LastOptionTab />}
         {tab === 'reports' && <ReportsTab />}
         {tab === 'brokers' && <BrokersTab />}
         {tab === 'prop' && <PropTab />}
