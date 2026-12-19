@@ -17,6 +17,7 @@ interface Ctx {
   pinned: FMessage[];
   members: FProfile[]; byId: (id: string | null) => FProfile | undefined;
   online: Set<string>; typingNames: string[];
+  reads: Record<string, string>;
   open: (channelId: string) => void; close: () => void;
   loadOlder: () => Promise<void>;
   send: (a: { body: string; replyTo: string | null; files: { kind: PostArgs['kind']; items: UploadedFile[] }[]; mentions: string[] }) => Promise<boolean>;
@@ -54,6 +55,7 @@ export function ForumProvider({ children, initialSlug, onSlug }: { children: Rea
   const [room, setRoom] = useState<RoomState>({ online: [], typing: [] });
   const [initialUnread, setInitialUnread] = useState<number>(0);
   const [flashId, setFlashId] = useState<string>('');
+  const [reads, setReads] = useState<Record<string, string>>({});
 
   const meId = me?.user_id ?? '';
   const ref = useRef({ activeId: '', channels: [] as FChannel[], store: {} as Record<string, FMessage[]>, meId: '', members: [] as FProfile[], me: null as FProfile | null });
@@ -326,6 +328,25 @@ export function ForumProvider({ children, initialSlug, onSlug }: { children: Rea
     return false;
   }, [open]);
 
+  // Read receipts: ask who has read the open chat, now and every few seconds while it is on screen.
+  useEffect(() => {
+    setReads({});
+    if (activeId === '') return;
+    let gone = false;
+    const pull = () => {
+      if (document.hidden) return;
+      void api.reads(activeId).then((rows) => {
+        if (gone) return;
+        const next: Record<string, string> = {};
+        for (const r of rows) next[r.user_id] = r.last_read_at;
+        setReads((old) => (JSON.stringify(old) === JSON.stringify(next) ? old : next));
+      });
+    };
+    pull();
+    const t = window.setInterval(pull, 5000);
+    return () => { gone = true; window.clearInterval(t); };
+  }, [activeId]);
+
   const online = useMemo(() => new Set(room.online), [room.online]);
   const typingNames = useMemo(
     () => room.typing.filter((t) => t.channelId === activeId).map((t) => byIdMemo(t.userId)?.display_name ?? 'Someone'),
@@ -333,7 +354,7 @@ export function ForumProvider({ children, initialSlug, onSlug }: { children: Rea
 
   const value: Ctx = {
     status, error, me, meId, channels, active, activeId, messages, hasMore: more[activeId] ?? false, loadingMore, initialUnread, pinned,
-    members, byId: byIdMemo, online, typingNames, open, close, loadOlder, send, retry, discard, patch, act,
+    members, byId: byIdMemo, online, typingNames, reads, open, close, loadOlder, send, retry, discard, patch, act,
     refreshChannels, refreshMembers, refreshPinned, setTyping, saveMe, openDm, jumpTo, flashId,
   };
   return <C.Provider value={value}>{children}</C.Provider>;

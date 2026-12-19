@@ -7,6 +7,7 @@ import { AdminPanel, ChannelInfo, MemberCard, MembersPanel, ProfileEditor, Searc
 import { ForumProvider, useForum } from './store';
 import type { FMessage } from './types';
 import './forum.css';
+import './forum-wa.css';
 
 type Modal = null | 'profile' | 'members' | 'info' | 'search' | 'poll' | 'event' | 'new' | 'admin';
 

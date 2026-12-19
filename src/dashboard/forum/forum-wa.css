@@ -1,0 +1,23 @@
+/* WhatsApp-style chat look: wallpaper, bubble tails, ticks, swipe to reply. Layered on top of forum.css. */
+.fm-scroll{background-color:#EFE9F6;background-image:radial-gradient(rgba(117,68,168,.10) 1.3px,transparent 1.5px),radial-gradient(rgba(0,180,200,.09) 1px,transparent 1.2px);background-size:28px 28px,42px 42px;background-position:0 0,14px 19px}
+.yk-dash[data-theme="dark"] .fm-scroll{background-color:#0D0D13;background-image:radial-gradient(rgba(160,120,220,.10) 1.3px,transparent 1.5px),radial-gradient(rgba(0,229,255,.07) 1px,transparent 1.2px)}
+.fm-row{position:relative;touch-action:pan-y}
+.fm-row::before{content:'\21A9';position:absolute;left:-26px;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:50%;background:rgba(0,229,255,.9);color:#06303A;font-weight:800;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .1s;pointer-events:none}
+.fm-row.is-swipe::before{opacity:1}
+.fm-row.is-swipe .fm-bub{box-shadow:0 0 0 2px rgba(0,229,255,.8)}
+/* the little corner at the start of each group, like WhatsApp */
+.fm-row .fm-bub.is-top:not(.is-bare){border-top-left-radius:5px}
+.fm-row.is-mine .fm-bub.is-top:not(.is-bare){border-top-left-radius:20px;border-top-right-radius:5px}
+.fm-row .fm-bub.is-top:not(.is-bare)::before{content:'';position:absolute;top:0;left:-7px;width:10px;height:14px;background:#fff;clip-path:polygon(100% 0,0 0,100% 100%)}
+.fm-row.is-mine .fm-bub.is-top:not(.is-bare)::before{left:auto;right:-7px;background:#6A3A9C;clip-path:polygon(0 0,100% 0,0 100%)}
+.yk-dash[data-theme="dark"] .fm-row .fm-bub.is-top:not(.is-bare)::before{background:#1E1E2A}
+.yk-dash[data-theme="dark"] .fm-row.is-mine .fm-bub.is-top:not(.is-bare)::before{background:#5A2F8C}
+/* delivery ticks inside your own bubbles */
+.fm-tick{margin-left:3px;vertical-align:-3px;opacity:.7}
+.fm-tick.is-read{color:#00E5FF;opacity:1}
+/* date chips and the unread line */
+.fm-day span,.fm-new span{background:rgba(255,255,255,.92);color:#4A4560;border-radius:10px;padding:4px 12px;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;box-shadow:0 2px 6px -3px rgba(40,30,80,.4)}
+.fm-new span{background:rgba(0,229,255,.9);color:#06303A}
+.yk-dash[data-theme="dark"] .fm-day span{background:rgba(30,30,42,.95);color:#C9C4DA}
+@media (prefers-reduced-motion:reduce){.fm-row::before{transition:none}}
+/* yk-eof */

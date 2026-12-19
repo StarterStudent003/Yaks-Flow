@@ -1,5 +1,5 @@
 import { memo, useEffect, useRef, useState } from 'react';
-import { Calendar, Check, Download, File as FileIcon, MapPin, Pause, Pin, Play, RotateCcw, X } from 'lucide-react';
+import { Calendar, Check, CheckCheck, Download, File as FileIcon, MapPin, Pause, Pin, Play, RotateCcw, X } from 'lucide-react';
 import { api } from './backend';
 import Avatar from './Avatar';
 import { QUICK_REACTIONS } from './emoji';
@@ -131,6 +131,7 @@ interface Props {
   first: boolean; last: boolean; flash: boolean; canMod: boolean; showName: boolean;
   onMenu: (m: FMessage, at: { x: number; y: number }) => void; onReact: (m: FMessage, e: string) => void; onOpenMedia: (a: FAttachment, url: string) => void;
   onJump: (id: string) => void; onProfile: (id: string) => void; onChange: (m: FMessage) => void; onRetry: (t: string) => void; onDiscard: (t: string) => void;
+  receipt: 'sent' | 'delivered' | 'read'; onReply: (m: FMessage) => void;
 }
 
 function MessageItemBase(p: Props) {
@@ -138,6 +139,8 @@ function MessageItemBase(p: Props) {
   const mine = m.user_id === p.me;
   const timer = useRef<number>(0);
   const start = useRef<{ x: number; y: number } | null>(null);
+  const row = useRef<HTMLDivElement | null>(null);
+  const dx = useRef<number>(0);
   useEffect(() => () => window.clearTimeout(timer.current), []);
   if (m.kind === 'system') return <div className="fm-sys">{m.body}</div>;
   const down = (e: React.PointerEvent) => {
@@ -145,12 +148,29 @@ function MessageItemBase(p: Props) {
     start.current = { x: e.clientX, y: e.clientY };
     timer.current = window.setTimeout(() => { if (start.current) p.onMenu(m, { x: start.current.x, y: start.current.y }); }, 450);
   };
-  const move = (e: React.PointerEvent) => { const s = start.current; if (s && Math.hypot(e.clientX - s.x, e.clientY - s.y) > 10) { window.clearTimeout(timer.current); start.current = null; } };
-  const up = () => { window.clearTimeout(timer.current); start.current = null; };
+  // Swipe right on a message to reply to it (touch only), like WhatsApp.
+  const move = (e: React.PointerEvent) => {
+    const s = start.current;
+    if (!s) return;
+    const ddx = e.clientX - s.x; const ddy = e.clientY - s.y;
+    if (e.pointerType === 'touch' && ddx > 12 && Math.abs(ddy) < 24 && !m.pending && m.deleted_at === null) {
+      window.clearTimeout(timer.current);
+      dx.current = Math.min(ddx, 84);
+      if (row.current) { row.current.style.transition = 'none'; row.current.style.transform = 'translateX(' + dx.current + 'px)'; row.current.classList.toggle('is-swipe', dx.current > 60); }
+      return;
+    }
+    if (dx.current === 0 && (Math.abs(ddy) >= 24 || ddx < -10 || (e.pointerType !== "touch" && Math.hypot(ddx, ddy) > 10))) { window.clearTimeout(timer.current); start.current = null; }
+  };
+  const up = () => {
+    window.clearTimeout(timer.current); start.current = null;
+    if (dx.current > 60) p.onReply(m);
+    dx.current = 0;
+    if (row.current) { row.current.style.transition = 'transform .18s ease'; row.current.style.transform = ''; row.current.classList.remove('is-swipe'); }
+  };
   const deleted = m.deleted_at !== null;
   const reply = m.reply;
   return (
-    <div id={'m-' + m.id} className={'fm-row' + (mine ? ' is-mine' : '') + (p.first ? ' is-first' : '') + (p.flash ? ' is-flash' : '')}>
+    <div ref={row} id={'m-' + m.id} className={'fm-row' + (mine ? ' is-mine' : '') + (p.first ? ' is-first' : '') + (p.flash ? ' is-flash' : '')}>
       <div className="fm-avc">{!mine && p.last ? <button type="button" className="fm-avbtn" onClick={() => m.user_id && p.onProfile(m.user_id)} aria-label={'Open profile of ' + (p.author?.display_name ?? 'member')}><Avatar p={p.author} size={36} /></button> : null}</div>
       <div className={'fm-bub' + (p.first ? ' is-top' : '') + (p.last ? ' is-end' : '') + (m.kind !== 'text' && m.kind !== 'poll' && m.kind !== 'event' && m.body === '' ? ' is-bare' : '') + (m.pinned_at ? ' is-pin' : '')}
         onContextMenu={(e) => { e.preventDefault(); p.onMenu(m, { x: e.clientX, y: e.clientY }); }} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onPointerLeave={up}>
@@ -169,7 +189,7 @@ function MessageItemBase(p: Props) {
             {m.body !== '' && m.kind !== 'poll' && m.kind !== 'event' && <p className="fm-text"><Body text={m.body} byName={p.byName} meName={p.meName} /></p>}
           </>
         )}
-        <span className="fm-meta">{m.pinned_at && <Pin size={11} />}{m.edited_at && !deleted ? 'edited · ' : ''}{hhmm(m.created_at)}{mine && !deleted && (m.pending ? <small> …</small> : <Check size={13} />)}</span>
+        <span className="fm-meta">{m.pinned_at && <Pin size={11} />}{m.edited_at && !deleted ? 'edited · ' : ''}{hhmm(m.created_at)}{mine && !deleted && (m.pending ? <small> …</small> : p.receipt === 'sent' ? <Check size={14} className="fm-tick" aria-label="Sent" /> : <CheckCheck size={15} className={'fm-tick' + (p.receipt === 'read' ? ' is-read' : '')} aria-label={p.receipt === 'read' ? 'Read' : 'Delivered'} />)}</span>
         {m.failed && <span className="fm-fail" role="alert">Not sent. <button type="button" onClick={() => p.onRetry(m.temp ?? m.id)}><RotateCcw size={12} /> Retry</button> <button type="button" onClick={() => p.onDiscard(m.temp ?? m.id)}><X size={12} /> Remove</button></span>}
         {!deleted && !m.pending && (
           <div className="fm-hover" role="toolbar" aria-label="Message actions">

@@ -83,6 +83,17 @@ export default function ChatView(p: Props) {
   const jump = useCallback((id: string) => { const m = f.messages.find((x) => x.id === id); if (m) void f.jumpTo(m); else void api.message(id).then((x) => { if (x) void f.jumpTo(x); }); }, [f]);
   const openMedia = useCallback((a: FAttachment, url: string) => setLight({ a, url }), []);
 
+  // WhatsApp-style ticks. Sent: saved on the server. Delivered: the other person is online (or has read). Read: they have opened the chat after it was sent.
+  const peers = active ? (active.kind === 'dm' ? active.members.filter((x) => x !== f.meId) : active.members.filter((x) => x !== f.meId)) : [];
+  const receiptOf = (m: FMessage): 'sent' | 'delivered' | 'read' => {
+    const ts = Date.parse(m.created_at);
+    const readers = Object.entries(f.reads).filter(([, at]) => Date.parse(at) >= ts).length;
+    const total = peers.length > 0 ? peers.length : Object.keys(f.reads).length;
+    if (total > 0 && readers >= total) return 'read';
+    if (readers > 0) return 'delivered';
+    if (active?.kind === 'dm' && peers.some((x) => f.online.has(x))) return 'delivered';
+    return 'sent';
+  };
   const items: ReactElement[] = [];
   let divided = f.initialUnread === 0;
   const firstUnread = f.initialUnread > 0 ? messages.length - f.initialUnread : -1;
@@ -96,7 +107,8 @@ export default function ChatView(p: Props) {
       <MessageItem key={m.temp ?? m.id} m={m} author={f.byId(m.user_id)} me={f.meId} meName={(me?.username ?? '').toLowerCase()} byName={byName} byId={f.byId}
         first={first} last={last} showName={first && active?.kind !== 'dm'} flash={f.flashId === m.id} canMod={isStaff}
         onMenu={openMenu} onReact={(x, e) => void react(x, e)} onOpenMedia={openMedia} onJump={jump} onProfile={p.onProfile}
-        onChange={f.patch} onRetry={f.retry} onDiscard={f.discard} />);
+        onChange={f.patch} onRetry={f.retry} onDiscard={f.discard} receipt={m.user_id === f.meId ? receiptOf(m) : 'sent'}
+        onReply={(x) => { if (canPost) { setReplyTo(x); setEditing(null); } }} />);
   });
 
   if (!active) return <div className="fm-empty"><Users size={34} /><b>Pick a channel</b><span>Choose a channel on the left to start talking.</span></div>;

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { Maximize2, Plus } from 'lucide-react';
 import { usePrefs, useResolvedTheme } from '../prefs';
 import type { Setup, Settings, Bias } from './types';
@@ -63,6 +64,18 @@ export default function ChartWorkspace({ pair, tf, style, onPair, onTf, onStyle,
     const st = window.history.state as { ykchart?: number } | null;
     if (st && st.ykchart) { try { window.history.back(); } catch { /* ignore */ } }
   }, []);
+
+  // ykvoice: opens the chart at once when asked by voice or by a link (?chart=1, optional &pair=XAUUSD)
+  const loc = useLocation();
+  useEffect(() => {
+    const q = new URLSearchParams(loc.search);
+    if (q.get("chart") !== "1") return;
+    const p = (q.get("pair") ?? "").toUpperCase();
+    if (/^[A-Z]{6}$/.test(p)) onPair(p);
+    setFull(true);
+    try { window.history.pushState({ ...(window.history.state ?? {}), ykchart: 1 }, ""); } catch { /* ignore */ }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loc.search]);
 
   const enter = () => {
     setFull(true);

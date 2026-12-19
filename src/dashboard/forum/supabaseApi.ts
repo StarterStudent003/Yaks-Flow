@@ -71,6 +71,10 @@ export const supabaseApi: ForumApi = {
   pin: (id, on) => rpc<FMessage>('forum_pin', { p_message: id, p_pinned: on }),
   async report(id, reason) { await rpc<null>('forum_report', { p_message: id, p_reason: reason }); },
   async markRead(channelId) { await rpc<null>('forum_mark_read', { p_channel: channelId }); },
+  // Who has read this chat up to when. Returns nothing (no ticks beyond Sent) until yaks-supabase-v115.sql has been run.
+  async reads(channelId) {
+    try { return (await rpc<{ user_id: string; last_read_at: string }[] | null>('forum_channel_reads', { p_channel: channelId })) ?? []; } catch { return []; }
+  },
   reports: () => rpc<FReport[]>('forum_reports_list'),
   async resolveReport(id) { await rpc<null>('forum_resolve_report', { p_id: id }); },
   audit: () => rpc<FAudit[]>('forum_audit_list', { p_limit: 80 }),

@@ -70,6 +70,7 @@ export interface ForumApi {
   pin(id: string, on: boolean): Promise<FMessage>;
   report(id: string, reason: string): Promise<void>;
   markRead(channelId: string): Promise<void>;
+  reads(channelId: string): Promise<{ user_id: string; last_read_at: string }[]>;
   reports(): Promise<FReport[]>;
   resolveReport(id: string): Promise<void>;
   audit(): Promise<FAudit[]>;
