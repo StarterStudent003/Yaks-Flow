@@ -10,7 +10,7 @@ export interface Series {
   ph: (number | null)[]; pl: (number | null)[];
   ms: number;
 }
-export interface Cfg { tf: '5m' | '15m' | '30m' | '1h'; rr: number; strict: boolean }
+export interface Cfg { tf: '5m' | '15m' | '30m' | '1h'; rr: number; strict: boolean; strong: boolean }
 export interface Sig { side: 'buy' | 'sell'; entry: number; sl: number; tp: number; atr: number; bar: number; time: number; reasons: string[] }
 
 export const PIVOT_K = 3;
@@ -63,7 +63,7 @@ export function inSession(tMs: number): boolean {
 /**
  * The rule set, written out plainly:
  *  1. The 1 hour trend decides the side. With "strict" the 4 hour trend must agree; otherwise it must not disagree.
- *  2. On the entry timeframe the trend must agree too.
+ *  2. On the entry timeframe the trend must agree too (and with "strong", be clearly trending).
  *  3. Price pulls back to the fast average, then closes back above (or below) it with a candle in the trend direction.
  *  4. RSI turns the right way and still has room (not stretched).
  *  5. The stop sits behind the recent swing, sized by ATR. The target is a fixed multiple of the risk.
@@ -78,6 +78,8 @@ export function signalAt(E: Series, i: number, h1: Series, h4: Series, cfg: Cfg,
   if (b1 === 0) return null;
   if (cfg.strict ? b4 !== b1 : b4 === -b1) return null;
   if (trendAt(E, i) !== b1) return null;
+  // "Strong" keeps only clear trends: the two averages must be well apart, not tangled together.
+  if (cfg.strong && Math.abs(E.e20[i] - E.e50[i]) < 0.6 * E.atr[i]) return null;
   const long = b1 === 1;
   const { c, h, l, o } = E.c;
   const a = E.atr[i];

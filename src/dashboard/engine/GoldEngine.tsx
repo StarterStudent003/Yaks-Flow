@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { createPersisted } from '../persist';
+import { uid } from '../setup/store';
 import { useNavigate } from 'react-router-dom';
 import { CheckCircle2, Loader2, Radar, Wand2 } from 'lucide-react';
 import { Pill, Seg } from '../kit';
@@ -10,12 +12,20 @@ import { priceText } from '../lastoption/check';
 import { analyse } from './analyse';
 import type { Analysis } from './analyse';
 import { FeedError, loadGold } from './feed';
+import { record, settle } from './live';
+import type { LiveRec } from './live';
 import { pipsBetween } from '../setup/calc';
 import '../lastoption/lastoption.css';
 
 const TF_LABEL: Record<string, string> = { '5m': 'M5', '15m': 'M15', '30m': 'M30', '1h': 'H1' };
 const SPREAD = 0.3;
-type Win = '0.55' | '0.6' | '0.65';
+type Win = '0.55' | '0.6' | '0.65' | '0.7';
+
+const logStore = createPersisted<{ v: 1; log: LiveRec[] }>('yk.engine.log.v1', () => ({ v: 1, log: [] }), (raw) => {
+  if (typeof raw !== 'object' || raw === null || !Array.isArray((raw as { log?: unknown }).log)) return null;
+  const log = ((raw as { log: unknown[] }).log).filter((x): x is LiveRec => typeof x === 'object' && x !== null && typeof (x as LiveRec).id === 'string' && typeof (x as LiveRec).entry === 'number' && typeof (x as LiveRec).sl === 'number' && typeof (x as LiveRec).tp === 'number' && typeof (x as LiveRec).time === 'number' && ['open', 'win', 'loss', 'expired'].includes((x as LiveRec).status));
+  return { v: 1, log: log.slice(-200) };
+});
 const pct = (v: number): string => Math.round(v * 100) + '%';
 const px = (v: number | null): string => (v === null ? '-' : v.toFixed(2));
 
@@ -30,6 +40,7 @@ export default function GoldEngine() {
   const [a, setA] = useState<Analysis | null>(null);
   const [src, setSrc] = useState<string>('');
   const [done, setDone] = useState<boolean>(false);
+  const live = record(logStore.use().log);
 
   const run = async () => {
     setBusy('Starting...'); setErr(''); setGuide(false); setA(null); setDone(false);
@@ -38,6 +49,16 @@ export default function GoldEngine() {
       setBusy('Testing the rules on history...');
       await new Promise((r) => setTimeout(r, 30));
       const res = analyse(raw, news.events.map((e) => ({ title: e.title, currency: e.currency, at: e.at, impact: e.impact })), Date.now(), { minWin: Number(minWin), spread: SPREAD });
+      // Count the engine's own past signals using the real prices that came after them.
+      const now = Date.now();
+      logStore.set((st) => {
+        let log = st.log.map((r) => settle(r, raw.m5, now, SPREAD));
+        const sg = res.ok ? res.signal : null;
+        if (sg && !log.some((r) => r.side === sg.side && Math.abs(r.entry - sg.entry) < 1.5 && now - r.time < 3600000)) {
+          log = [...log, { id: uid(), time: now, side: sg.side, entry: sg.entry, sl: sg.sl, tp: sg.tp, tf: res.best?.cfg.tf ?? '', status: 'open' as const }];
+        }
+        return { v: 1, log: log.slice(-200) };
+      });
       setA(res); setSrc(source);
     } catch (e) {
       const code = e instanceof FeedError ? e.code : 'offline';
@@ -77,7 +98,7 @@ export default function GoldEngine() {
       <div className="yk-bar lo-bar">
         <div className="lo-minwin">
           <span className="yk-flabel">Minimum win rate</span>
-          <Seg<Win> label="Minimum win rate" value={minWin} onChange={setMinWin} options={[{ value: '0.55', label: '55%' }, { value: '0.6', label: '60%' }, { value: '0.65', label: '65%' }]} />
+          <Seg<Win> label="Minimum win rate" value={minWin} onChange={setMinWin} options={[{ value: '0.55', label: '55%' }, { value: '0.6', label: '60%' }, { value: '0.65', label: '65%' }, { value: '0.7', label: '70%' }]} />
         </div>
         <button type="button" className="yk-btn" disabled={busy !== ''} onClick={() => void run()}>
           {busy ? <><Loader2 size={17} className="lo-spin" aria-hidden="true" /> {busy}</> : <><Radar size={17} aria-hidden="true" /> Analyse gold now</>}
@@ -135,6 +156,18 @@ export default function GoldEngine() {
               <small className="lo-left">Few trades means the number can be luck. The engine says so and stays out when the sample is too small.</small>
             </div>
           )}
+
+          <div className="lo-edge">
+            <strong>Live record (signals this app really gave you)</strong>
+            {live.wins + live.losses + live.open === 0
+              ? <small className="lo-left">Nothing yet. Each trade idea is saved here and settled later using the real prices that followed.</small>
+              : <dl className="lo-grid">
+                <div><dt>Won</dt><dd>{live.wins}</dd></div>
+                <div><dt>Lost</dt><dd>{live.losses}</dd></div>
+                <div><dt>Still open</dt><dd>{live.open}</dd></div>
+                <div><dt>Live win rate</dt><dd>{live.wins + live.losses > 0 ? pct(live.rate) : '-'}</dd></div>
+              </dl>}
+          </div>
 
           <div className="lo-tf" role="table" aria-label="Timeframes">
             <div className="lo-tf-r lo-tf-h" role="row"><span>Chart</span><span>Trend</span><span>RSI</span><span>Support</span><span>Resistance</span></div>

@@ -25,7 +25,7 @@ export interface Analysis {
 export interface Opts { minWin: number; spread: number }
 
 const CFG_TFS: Cfg['tf'][] = ['5m', '15m', '30m', '1h'];
-const RRS = [1, 1.5, 2];
+const RRS = [0.75, 1, 1.5, 2];
 export const MIN_TRAIN = 12;
 export const MIN_TEST = 8;
 
@@ -67,8 +67,8 @@ export function analyse(raw: RawData, news: NewsLite[], now: number, o: Opts): A
     const t0 = E.c.t[60];
     const t1 = E.c.t[E.c.t.length - 1] + 1;
     const cut = t0 + 0.7 * (t1 - t0);
-    for (const rr of RRS) for (const strict of [true, false]) {
-      const cfg: Cfg = { tf, rr, strict };
+    for (const rr of RRS) for (const strict of [true, false]) for (const strong of [true, false]) {
+      const cfg: Cfg = { tf, rr, strict, strong };
       out.candidates.push({
         cfg,
         train: summarize(backtest(E, S['1h'], S['4h'], cfg, o.spread, t0, cut)),
@@ -76,7 +76,9 @@ export function analyse(raw: RawData, news: NewsLite[], now: number, o: Opts): A
       });
     }
   }
-  const pool = out.candidates.filter((c) => c.train.trades >= MIN_TRAIN).sort((a, b) => b.train.avgR - a.train.avgR || b.train.winRate - a.train.winRate);
+  // Choose only among rule sets that already earned the win rate AND made money on the practice period.
+  const hit = (c: Candidate): boolean => c.train.winRate >= o.minWin - 0.03 && c.train.avgR > 0;
+  const pool = out.candidates.filter((c) => c.train.trades >= MIN_TRAIN).sort((a, b) => Number(hit(b)) - Number(hit(a)) || b.train.avgR - a.train.avgR || b.train.winRate - a.train.winRate);
   out.best = pool.length > 0 ? pool[0] : null;
   out.candidates.sort((a, b) => b.test.avgR - a.test.avgR);
   out.candidates = out.candidates.slice(0, 6);
@@ -96,6 +98,7 @@ export function analyse(raw: RawData, news: NewsLite[], now: number, o: Opts): A
   if (t.trades < MIN_TEST) why.push('Only ' + t.trades + ' test trades: too few to trust the rules right now.');
   else if (t.winRate < o.minWin) why.push('On history the rules won ' + Math.round(t.winRate * 100) + '% of ' + t.trades + ' unseen trades, below your ' + Math.round(o.minWin * 100) + '% minimum.');
   if (t.avgR <= 0) why.push('On history the rules did not make money after the spread.');
+  if (out.best.train.winRate < o.minWin - 0.05) why.push('The rules did not reach your win rate in the practice period either.');
   if (out.news.block) why.push(out.news.text);
 
   // Is there a setup in the last 3 closed bars that price has not yet run away from?
@@ -111,7 +114,7 @@ export function analyse(raw: RawData, news: NewsLite[], now: number, o: Opts): A
     const gone = s.side === 'buy' ? out.price <= s.sl || out.price - s.entry > 0.5 * (s.tp - s.entry) : out.price >= s.sl || s.entry - out.price > 0.5 * (s.entry - s.tp);
     if (gone || run > 1.5 * s.atr) { why.push('The signal has already moved away from price. Chasing it would break the risk plan.'); out.signal = null; }
   }
-  out.ok = out.signal !== null && t.trades >= MIN_TEST && t.winRate >= o.minWin && t.avgR > 0 && !out.news.block;
+  out.ok = out.signal !== null && t.trades >= MIN_TEST && t.winRate >= o.minWin && t.avgR > 0 && out.best.train.winRate >= o.minWin - 0.05 && !out.news.block;
   if (out.ok) why.length = 0;
   return out;
 }
