@@ -1,7 +1,8 @@
 import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Camera, CheckCircle2, ChevronDown, Loader2, ScanSearch, Wand2 } from 'lucide-react';
-import { Field, Pill } from '../kit';
+import { Field, Pill, Seg } from '../kit';
+import GoldEngine from '../engine/GoldEngine';
 import { supabase } from '../../lib/supabase';
 import { TIMEFRAMES } from '../setup/config';
 import { lotSize, num, pipValuePerLot } from '../setup/calc';
@@ -60,6 +61,7 @@ export default function LastOptionTab() {
   const [verdict, setVerdict] = useState<Verdict | null>(null);
   const [left, setLeft] = useState<number | null>(null);
   const [applied, setApplied] = useState<boolean>(false);
+  const [mode, setMode] = useState<'engine' | 'shot'>('engine');
   const blobRef = useRef<Blob | null>(null);
   const input = useRef<HTMLInputElement>(null);
 
@@ -134,8 +136,14 @@ export default function LastOptionTab() {
   const ok = phase === 'done' && read !== null && verdict !== null && verdict.problems.length === 0;
   const mism = read && read.pair && read.pair !== pair && read.pair.length === 6;
 
+  const switcher = (
+    <Seg<'engine' | 'shot'> label="Method" value={mode} onChange={setMode}
+      options={[{ value: 'engine', label: 'Gold engine (free)' }, { value: 'shot', label: 'Read a screenshot' }]} />
+  );
+  if (mode === 'engine') return <div className="lo-wrap yk-stack">{switcher}<GoldEngine /></div>;
   return (
     <div className="lo-wrap yk-stack">
+      {switcher}
       <p className="yk-lead">Woke up late and did no analysis? Take a clean screenshot of the chart, add it here, and get an entry, stop loss and target to review.</p>
       <div className="yk-bar lo-bar">
         <Field label="Pair"><select className="yk-in" value={pair} onChange={(e) => setPair(e.target.value)}>{pairs.map((p) => <option key={p} value={p}>{p}</option>)}</select></Field>
