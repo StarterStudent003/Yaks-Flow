@@ -1,10 +1,9 @@
 import type { ReactElement } from 'react';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { ArrowDown, ChevronLeft, Copy, Flag, Info, Pencil, Pin, PinOff, Reply, Search, Smile, Trash2, Users, X } from 'lucide-react';
+import { ArrowDown, ChevronLeft, Copy, Flag, Info, Pencil, Pin, PinOff, MessageCircle, Reply, Search, Trash2, Users, X } from 'lucide-react';
 import { api } from './backend';
 import Avatar from './Avatar';
 import Composer from './Composer';
-import EmojiPicker from './EmojiPicker';
 import MessageItem from './MessageItem';
 import { QUICK_REACTIONS } from './emoji';
 import { useForum } from './store';
@@ -143,7 +142,7 @@ export default function ChatView(p: Props) {
       <div className="fm-scroll" ref={box} onScroll={onScroll} role="log" aria-live="polite" aria-relevant="additions">
         {f.loadingMore && <div className="fm-loadmore">Loading earlier messages…</div>}
         {!f.hasMore && messages.length > 0 && <div className="fm-start">This is the start of {active.kind === 'dm' ? 'your conversation' : '#' + active.name}.</div>}
-        {messages.length === 0 && <div className="fm-empty is-in"><Smile size={30} /><b>No messages yet</b><span>{canPost ? 'Say hello. Be the first.' : 'Nothing here yet.'}</span></div>}
+        {messages.length === 0 && <div className="fm-empty is-in"><MessageCircle size={30} /><b>No messages yet</b><span>{canPost ? 'Say hello. Be the first.' : 'Nothing here yet.'}</span></div>}
         {items}
       </div>
       {away > 0 || far ? (
@@ -155,12 +154,11 @@ export default function ChatView(p: Props) {
       {menu && m && (
         <>
           <div className="fm-scrim" onClick={() => setMenu(null)} />
-          <div className="fm-menu" role="menu" style={{ left: Math.max(8, Math.min(menu.x, window.innerWidth - 268)), top: Math.max(8, Math.min(menu.y, window.innerHeight - (menu.more ? 420 : 330))) }}>
-            {menu.more ? <EmojiPicker onPick={(e) => { setMenu(null); void react(m, e); }} onClose={() => setMenu(null)} /> : (
+          <div className="fm-menu" role="menu" style={{ left: Math.max(8, Math.min(menu.x, window.innerWidth - 268)), top: Math.max(8, Math.min(menu.y, window.innerHeight - 330)) }}>
+            {(
               <>
                 <div className="fm-quick">
                   {QUICK_REACTIONS.map((e) => <button key={e} type="button" onClick={() => { setMenu(null); void react(m, e); }} aria-label={'React ' + e}>{e}</button>)}
-                  <button type="button" onClick={() => setMenu({ ...menu, more: true })} aria-label="More emoji">＋</button>
                 </div>
                 {!m.deleted_at && <button type="button" role="menuitem" onClick={() => { setReplyTo(m); setEditing(null); setMenu(null); }}><Reply size={17} /> Reply</button>}
                 {m.body !== '' && <button type="button" role="menuitem" onClick={() => { void navigator.clipboard?.writeText(m.body).then(() => signal('tick', 'Copied', '', 'silver')).catch(() => signal('warning', 'Could not copy.', '', 'red')); setMenu(null); }}><Copy size={17} /> Copy text</button>}

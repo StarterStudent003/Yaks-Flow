@@ -54,9 +54,9 @@ export async function startRecording(onLevel: (v: number) => void): Promise<Reco
   const t0 = Date.now();
   const timer = window.setInterval(() => {
     an.getByteTimeDomainData(buf);
-    let peak = 0;
-    for (const b of buf) peak = Math.max(peak, Math.abs(b - 128));
-    const v = Math.min(1, peak / 90);
+    let sq = 0;
+    for (const b of buf) { const d = (b - 128) / 128; sq += d * d; }
+    const v = Math.min(1, Math.sqrt(sq / buf.length) * 5);
     levels.push(v);
     onLevel(v);
   }, 66);

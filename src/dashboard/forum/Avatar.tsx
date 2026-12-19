@@ -18,7 +18,6 @@ export default function Avatar({ p, size = 40, online }: { p: Mini | undefined; 
     <span className="fm-av" style={{ width: size, height: size, ['--ac' as string]: ring, fontSize: Math.round(size * 0.42) }} aria-hidden="true">
       <span className="fm-av-in">
         {q.avatar_kind === 'upload' && q.avatar_value !== '' ? <img src={api.avatarUrl(q.avatar_value)} alt="" loading="lazy" decoding="async" draggable={false} />
-          : q.avatar_kind === 'emoji' && q.avatar_value !== '' ? <span className="fm-av-emoji">{q.avatar_value}</span>
           : <span className="fm-av-init">{initialsOf(q.display_name)}</span>}
       </span>
       {online !== undefined && <i className={'fm-dot' + (online ? ' is-on' : '')} />}

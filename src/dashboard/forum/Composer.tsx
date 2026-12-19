@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { BarChart3, CalendarPlus, FileUp, Image as ImageIcon, Mic, Paperclip, Send, Smile, Trash2, X } from 'lucide-react';
+import { BarChart3, CalendarPlus, FileUp, Image as ImageIcon, Mic, Paperclip, Send, Trash2, X } from 'lucide-react';
 import { api } from './backend';
 import Avatar from './Avatar';
-import EmojiPicker from './EmojiPicker';
 import { MAX_FILE, fmtBytes, fmtDur, kindOfFile, mimeBase, shrinkImage, startRecording } from './media';
 import type { Recording } from './media';
 import { useForum } from './store';
@@ -23,10 +22,9 @@ export default function Composer(p: Props) {
   const f = useForum();
   const [text, setText] = useState<string>('');
   const [staged, setStaged] = useState<Staged[]>([]);
-  const [emoji, setEmoji] = useState<boolean>(false);
   const [menu, setMenu] = useState<boolean>(false);
   const [busy, setBusy] = useState<boolean>(false);
-  const [rec, setRec] = useState<{ ms: number; level: number } | null>(null);
+  const [rec, setRec] = useState<{ ms: number; level: number; bars: number[] } | null>(null);
   const [drag, setDrag] = useState<boolean>(false);
   const [mention, setMention] = useState<{ q: string; at: number } | null>(null);
   const ta = useRef<HTMLTextAreaElement | null>(null);
@@ -64,12 +62,6 @@ export default function Composer(p: Props) {
     setText(next); setMention(null);
     window.setTimeout(() => { t?.focus(); const c = mention.at + username.length + 2; t?.setSelectionRange(c, c); }, 0);
   };
-  const insertEmoji = (e: string) => {
-    const t = ta.current; const a = t?.selectionStart ?? text.length; const b = t?.selectionEnd ?? text.length;
-    setText(text.slice(0, a) + e + text.slice(b));
-    window.setTimeout(() => { t?.focus(); t?.setSelectionRange(a + e.length, a + e.length); }, 0);
-  };
-
   const addFiles = (list: FileList | File[], only?: 'media') => {
     const arr = Array.from(list);
     const next: Staged[] = [];
@@ -115,7 +107,7 @@ export default function Composer(p: Props) {
         }
       }
       const ok = await f.send({ body, replyTo: p.replyTo?.id ?? null, files: groups, mentions: ids });
-      if (ok) { staged.forEach((s) => s.preview && URL.revokeObjectURL(s.preview)); setStaged([]); setText(''); p.onClearReply(); setEmoji(false); }
+      if (ok) { staged.forEach((s) => s.preview && URL.revokeObjectURL(s.preview)); setStaged([]); setText(''); p.onClearReply(); }
     } catch (e) {
       signal('warning', e instanceof Error ? e.message : 'The upload failed. Try again.', '', 'red');
     } finally { setBusy(false); }
@@ -124,10 +116,10 @@ export default function Composer(p: Props) {
   const startVoice = async () => {
     if (rec || !p.canPost) return;
     try {
-      const r = await startRecording((level) => setRec((x) => (x ? { ...x, level } : x)));
+      const r = await startRecording((level) => setRec((x) => (x ? { ...x, level, bars: [...x.bars.slice(-47), level] } : x)));
       recRef.current = r;
       const t0 = Date.now();
-      setRec({ ms: 0, level: 0 });
+      setRec({ ms: 0, level: 0, bars: [] });
       recTimer.current = window.setInterval(() => setRec((x) => (x ? { ...x, ms: Date.now() - t0 } : x)), 200);
     } catch { signal('warning', 'The microphone is not available. Allow it in your browser, then try again.', '', 'red'); }
   };
@@ -171,7 +163,6 @@ export default function Composer(p: Props) {
           ))}
         </div>
       )}
-      {emoji && <div className="fm-pop-emoji"><EmojiPicker onPick={insertEmoji} onClose={() => setEmoji(false)} /></div>}
       {menu && (
         <div className="fm-attach" role="menu">
           <button type="button" role="menuitem" onClick={() => { setMenu(false); photoIn.current?.click(); }}><ImageIcon size={18} /> Photos & videos</button>
@@ -191,12 +182,12 @@ export default function Composer(p: Props) {
         <div className="fm-rec">
           <button type="button" className="fm-ic is-danger" onClick={() => void stopVoice(false)} aria-label="Cancel recording"><Trash2 size={20} /></button>
           <span className="fm-rec-dot" /><b>{fmtDur(rec.ms)}</b>
-          <span className="fm-rec-lvl" aria-hidden="true"><i style={{ transform: 'scaleX(' + Math.min(1, 0.08 + rec.level) + ')' }} /></span>
+          <span className="fm-rec-live" aria-hidden="true">{Array.from({ length: 48 }, (_, i) => { const v = rec.bars[rec.bars.length - 48 + i]; return <i key={i} style={{ height: Math.round(10 + (v ?? 0) * 90) + '%', opacity: v === undefined ? 0.25 : 1 }} />; })}</span>
           <button type="button" className="fm-send" onClick={() => void stopVoice(true)} aria-label="Send voice note"><Send size={20} /></button>
         </div>
       ) : (
         <div className="fm-bar">
-          <button type="button" className="fm-ic" onClick={() => { setMenu((x) => !x); setEmoji(false); }} aria-label="Attach" aria-expanded={menu}><Paperclip size={21} /></button>
+          <button type="button" className="fm-ic" onClick={() => { setMenu((x) => !x); }} aria-label="Attach" aria-expanded={menu}><Paperclip size={21} /></button>
           <div className="fm-field">
             <textarea ref={ta} rows={1} value={text} placeholder={p.editing ? 'Edit message' : 'Write a message'} aria-label="Message" enterKeyHint="send" maxLength={4000}
               onChange={(e) => onText(e.target.value, e.target.selectionStart)}
@@ -204,9 +195,8 @@ export default function Composer(p: Props) {
               onKeyDown={(e) => {
                 if (mention && cands.length > 0 && (e.key === 'Tab' || (e.key === 'Enter' && !e.shiftKey))) { e.preventDefault(); insertMention(cands[0].username); return; }
                 if (e.key === 'Enter' && !e.shiftKey && window.matchMedia('(hover: hover)').matches) { e.preventDefault(); void submit(); }
-                if (e.key === 'Escape') { setMention(null); setEmoji(false); setMenu(false); if (p.editing) p.onDoneEdit(); }
+                if (e.key === 'Escape') { setMention(null); setMenu(false); if (p.editing) p.onDoneEdit(); }
               }} />
-            <button type="button" className="fm-ic is-in" onClick={() => { setEmoji((x) => !x); setMenu(false); }} aria-label="Emoji" aria-expanded={emoji}><Smile size={21} /></button>
           </div>
           {text.trim() === '' && staged.length === 0 && !p.editing
             ? <button type="button" className="fm-send is-mic" onClick={() => void startVoice()} disabled={busy} aria-label="Record a voice note"><Mic size={21} /></button>

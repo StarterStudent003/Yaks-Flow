@@ -88,7 +88,7 @@ export function NewChannelDialog({ onClose }: { onClose: () => void }) {
   const [tab, setTab] = useState<'dm' | 'channel'>('dm');
   const [name, setName] = useState<string>('');
   const [topic, setTopic] = useState<string>('');
-  const [icon, setIcon] = useState<string>('💬');
+  const icon = 'chat';
   const [kind, setKind] = useState<'public' | 'announcement' | 'private'>('public');
   const [slow, setSlow] = useState<number>(0);
   const [pick, setPick] = useState<string[]>([]);
@@ -105,20 +105,19 @@ export function NewChannelDialog({ onClose }: { onClose: () => void }) {
         <>
           <input className="yk-in" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find a member" aria-label="Find a member" />
           <div className="fm-people">{people.length === 0 ? <p className="fm-muted">No members found.</p> : people.map((m) => (
-            <button key={m.user_id} type="button" onClick={() => { void f.openDm(m.user_id).then(onClose); }}><span className="fm-chicon">{m.avatar_kind === 'emoji' ? m.avatar_value : m.display_name.slice(0, 1).toUpperCase()}</span><span><b>{m.display_name}</b><small>@{m.username}</small></span></button>
+            <button key={m.user_id} type="button" onClick={() => { void f.openDm(m.user_id).then(onClose); }}><span className="fm-chicon">{m.display_name.slice(0, 1).toUpperCase()}</span><span><b>{m.display_name}</b><small>@{m.username}</small></span></button>
           ))}</div>
         </>
       ) : (
         <>
           <label className="fm-lab">Name<input className="yk-in" value={name} maxLength={40} onChange={(e) => setName(e.target.value)} placeholder="gold-room" /></label>
           <label className="fm-lab">Topic<input className="yk-in" value={topic} maxLength={200} onChange={(e) => setTopic(e.target.value)} /></label>
-          <label className="fm-lab">Icon (emoji)<input className="yk-in" value={icon} maxLength={4} onChange={(e) => setIcon(e.target.value)} /></label>
           <div className="yk-seg" role="group" aria-label="Type">{(['public', 'announcement', 'private'] as const).map((k) => <button key={k} type="button" className={kind === k ? 'is-on' : ''} onClick={() => setKind(k)}>{k === 'public' ? 'Open' : k === 'announcement' ? 'Announcements' : 'Private'}</button>)}</div>
           <label className="fm-lab">Slow mode (seconds between messages, 0 = off)<input className="yk-in" type="number" min={0} max={3600} value={slow} onChange={(e) => setSlow(Math.max(0, Math.min(3600, Number(e.target.value) || 0)))} /></label>
           {kind === 'private' && <div className="fm-people">{f.members.filter((m) => m.user_id !== f.meId).map((m) => (
             <label key={m.user_id} className="fm-check"><input type="checkbox" checked={pick.includes(m.user_id)} onChange={(e) => setPick(e.target.checked ? [...pick, m.user_id] : pick.filter((x) => x !== m.user_id))} /> {m.display_name} <small>@{m.username}</small></label>
           ))}</div>}
-          <button type="button" className="yk-btn" disabled={name.trim() === '' || icon.trim() === ''} onClick={() => void make()}>Create channel</button>
+          <button type="button" className="yk-btn" disabled={name.trim() === ''} onClick={() => void make()}>Create channel</button>
         </>
       )}
     </Sheet>

@@ -1,9 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Ban, Camera, MessageCircle, Search, ShieldCheck, VolumeX } from 'lucide-react';
 import { api } from './backend';
-import Avatar, { ACCENTS } from './Avatar';
-import EmojiPicker from './EmojiPicker';
-import { AVATAR_EMOJI } from './emoji';
+import Avatar from './Avatar';
 import { shrinkImage } from './media';
 import Sheet from './Sheet';
 import { useForum } from './store';
@@ -19,10 +17,9 @@ export function ProfileEditor({ onClose }: { onClose: () => void }) {
   const [username, setUsername] = useState<string>(me.username);
   const [kind, setKind] = useState<FProfile['avatar_kind']>(me.avatar_kind);
   const [value, setValue] = useState<string>(me.avatar_value);
-  const [accent, setAccent] = useState<string>(me.accent);
-  const [bio, setBio] = useState<string>(me.bio);
+  const [accent] = useState<string>(me.accent);
+  const [bio] = useState<string>(me.bio);
   const [status, setStatus] = useState<string>(me.status_text);
-  const [more, setMore] = useState<boolean>(false);
   const [busy, setBusy] = useState<boolean>(false);
   const file = useRef<HTMLInputElement | null>(null);
   const preview = { display_name: display || '?', avatar_kind: kind, avatar_value: value, accent };
@@ -47,23 +44,12 @@ export function ProfileEditor({ onClose }: { onClose: () => void }) {
       <p className="fm-sec">Picture</p>
       <div className="yk-seg" role="group" aria-label="Picture type">
         <button type="button" className={kind === 'initials' ? 'is-on' : ''} onClick={() => { setKind('initials'); setValue(''); }}>Letters</button>
-        <button type="button" className={kind === 'emoji' ? 'is-on' : ''} onClick={() => { setKind('emoji'); if (value === '' || kind !== 'emoji') setValue(AVATAR_EMOJI[0]); }}>Emoji</button>
-        <button type="button" className={kind === 'upload' ? 'is-on' : ''} onClick={() => file.current?.click()}><Camera size={15} /> Photo</button>
+        <button type="button" className={kind === 'upload' ? 'is-on' : ''} onClick={() => file.current?.click()} disabled={busy}><Camera size={15} /> {kind === 'upload' ? 'Change photo' : 'Upload photo'}</button>
       </div>
       <input ref={file} type="file" accept="image/*" hidden onChange={(e) => { void pickPhoto(e.target.files?.[0]); e.target.value = ''; }} />
-      {kind === 'emoji' && (
-        <>
-          <div className="fm-avgrid">{AVATAR_EMOJI.map((e) => <button key={e} type="button" className={value === e ? 'is-on' : ''} onClick={() => setValue(e)} aria-label={'Use ' + e}>{e}</button>)}
-            <button type="button" onClick={() => setMore((x) => !x)} aria-label="More emoji">＋</button></div>
-          {more && <EmojiPicker onPick={(e) => { setValue(e); setMore(false); }} onClose={() => setMore(false)} />}
-        </>
-      )}
-      <p className="fm-sec">Colour ring</p>
-      <div className="fm-accents">{ACCENTS.map((c) => <button key={c} type="button" style={{ background: c }} className={accent === c ? 'is-on' : ''} onClick={() => setAccent(c)} aria-label={'Colour ' + c} aria-pressed={accent === c} />)}</div>
       <label className="fm-lab">Display name<input className="yk-in" value={display} maxLength={40} onChange={(e) => setDisplay(e.target.value)} /></label>
       <label className="fm-lab">Username<input className="yk-in" value={username} maxLength={24} onChange={(e) => setUsername(e.target.value)} aria-invalid={!okUn} /><small className="fm-muted">3 to 24 letters, numbers or _. Used for @mentions.</small></label>
-      <label className="fm-lab">Status<input className="yk-in" value={status} maxLength={80} onChange={(e) => setStatus(e.target.value)} placeholder="Watching gold" /></label>
-      <label className="fm-lab">About you<textarea className="yk-in" value={bio} maxLength={300} onChange={(e) => setBio(e.target.value)} /></label>
+      <label className="fm-lab">About<input className="yk-in" value={status} maxLength={80} onChange={(e) => setStatus(e.target.value)} placeholder="Watching gold" /></label>
       <button type="button" className="yk-btn" disabled={busy || display.trim() === '' || !okUn} onClick={() => void save()}>Save profile</button>
     </Sheet>
   );
@@ -83,7 +69,7 @@ export function MemberCard({ id, onClose }: { id: string; onClose: () => void })
   return (
     <Sheet title="Member" onClose={onClose}>
       <div className="fm-prev"><Avatar p={p} size={104} online={f.online.has(p.user_id)} /><b>{p.display_name}</b><small>@{p.username} · {roleName(p.rank)}</small>
-        {p.status_text !== '' && <em>{p.status_text}</em>}{p.bio !== '' && <p>{p.bio}</p>}<small className="fm-muted">Joined {new Date(p.created_at).toLocaleDateString([], { month: 'long', year: 'numeric' })}</small></div>
+        {p.status_text !== '' && <em>{p.status_text}</em>}</div>
       {!isMe && <button type="button" className="yk-btn" onClick={() => { onClose(); void f.openDm(p.user_id); }}><MessageCircle size={17} /> Send a private message</button>}
       {canMod && (
         <>

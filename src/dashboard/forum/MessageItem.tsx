@@ -1,29 +1,72 @@
-import { memo, useEffect, useRef, useState } from 'react';
+import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { Calendar, Check, CheckCheck, Download, File as FileIcon, MapPin, Pause, Pin, Play, RotateCcw, X } from 'lucide-react';
 import { api } from './backend';
 import Avatar from './Avatar';
-import { QUICK_REACTIONS } from './emoji';
 import { fmtBytes, fmtDur } from './media';
 import { useUrls } from './useUrls';
 import type { FAttachment, FMessage, FProfile } from './types';
 
 export const hhmm = (iso: string): string => new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
+const RATES = [1, 1.5, 2];
+const BAR_COUNT = 34;
+
+/** Turns the saved levels (0..9 whole numbers, or 0..1 decimals) into BAR_COUNT heights from 14 to 100 percent. */
+export function waveHeights(raw: number[] | null | undefined): number[] {
+  const src = raw && raw.length > 0 ? raw.map((v) => Math.max(0, Number(v) || 0)) : Array.from({ length: BAR_COUNT }, (_, i) => 3 + ((i * 7) % 5));
+  const out: number[] = [];
+  for (let i = 0; i < BAR_COUNT; i++) {
+    const a = Math.floor((i / BAR_COUNT) * src.length);
+    const b = Math.max(a + 1, Math.floor(((i + 1) / BAR_COUNT) * src.length));
+    let m = 0, n = 0;
+    for (let j = a; j < b && j < src.length; j++) { m = Math.max(m, src[j]); n += src[j]; }
+    out.push(0.6 * m + 0.4 * (n / Math.max(1, Math.min(b, src.length) - a)));
+  }
+  const top = Math.max(...out, 0.0001);
+  return out.map((v) => Math.round(14 + 86 * Math.sqrt(v / top)));
+}
+
 function Voice({ a, url }: { a: FAttachment; url: string | undefined }) {
   const el = useRef<HTMLAudioElement | null>(null);
   const [on, setOn] = useState<boolean>(false);
   const [pos, setPos] = useState<number>(0);
-  const bars = a.waveform && a.waveform.length > 0 ? a.waveform : Array.from({ length: 40 }, (_, i) => 0.25 + ((i * 7) % 5) / 8);
-  const toggle = () => { const x = el.current; if (!x || !url) return; if (x.paused) void x.play().catch(() => setOn(false)); else x.pause(); };
+  const [now, setNow] = useState<number>(0);
+  const [rate, setRate] = useState<number>(1);
+  const bars = useMemo(() => waveHeights(a.waveform), [a.waveform]);
+  const total = (a.duration_ms ?? 0) / 1000;
+  const lenOf = (x: HTMLAudioElement | null): number => (x && Number.isFinite(x.duration) && x.duration > 0 ? x.duration : total);
+  const toggle = () => {
+    const x = el.current; if (!x || !url) return;
+    if (x.paused) { x.playbackRate = rate; void x.play().catch(() => setOn(false)); } else x.pause();
+  };
+  const cycle = () => {
+    const next = RATES[(RATES.indexOf(rate) + 1) % RATES.length];
+    setRate(next);
+    if (el.current) el.current.playbackRate = next;
+  };
+  const seek = (clientX: number, box: DOMRect) => {
+    const x = el.current; if (!x || !url || box.width <= 0) return;
+    const r = Math.min(1, Math.max(0, (clientX - box.left) / box.width));
+    const len = lenOf(x); if (len <= 0) return;
+    try { x.currentTime = r * len; } catch { /* not loaded yet */ }
+    setPos(r); setNow(r * len);
+  };
+  const shown = on || pos > 0 ? now * 1000 : (a.duration_ms ?? 0);
   return (
-    <div className="fm-voice">
-      <button type="button" className="fm-play" onClick={toggle} disabled={!url} aria-label={on ? 'Pause voice note' : 'Play voice note'}>{on ? <Pause size={18} /> : <Play size={18} />}</button>
-      <div className="fm-wave" aria-hidden="true">
-        {bars.map((v, i) => <i key={i} className={i / bars.length <= pos ? 'is-done' : ''} style={{ height: Math.max(12, Math.round((v > 1 ? v / 9 : v) * 100)) + '%' }} />)}
+    <div className={'fm-voice' + (on ? ' is-playing' : '')}>
+      <button type="button" className="fm-play" onClick={toggle} disabled={!url} aria-label={on ? 'Pause voice message' : 'Play voice message'}>{on ? <Pause size={20} /> : <Play size={20} />}</button>
+      <div className="fm-vmid">
+        <div className="fm-wave" role="slider" aria-label="Voice message position" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(pos * 100)} tabIndex={0}
+          onPointerDown={(e) => seek(e.clientX, e.currentTarget.getBoundingClientRect())}
+          onKeyDown={(e) => { const x = el.current; if (!x) return; if (e.key === 'ArrowRight') x.currentTime = Math.min(lenOf(x), x.currentTime + 5); if (e.key === 'ArrowLeft') x.currentTime = Math.max(0, x.currentTime - 5); }}>
+          {bars.map((h, i) => <i key={i} className={(i + 0.5) / bars.length <= pos ? 'is-done' : ''} style={{ height: h + '%' }} />)}
+          <b className="fm-knob" style={{ left: pos * 100 + '%' }} />
+        </div>
+        <span className="fm-dur">{fmtDur(shown)}</span>
       </div>
-      <span className="fm-dur">{fmtDur(a.duration_ms ?? 0)}</span>
-      {url && <audio ref={el} src={url} preload="none" onPlay={() => setOn(true)} onPause={() => setOn(false)} onEnded={() => { setOn(false); setPos(0); }}
-        onTimeUpdate={(e) => { const d = e.currentTarget.duration; setPos(d > 0 ? e.currentTarget.currentTime / d : 0); }} />}
+      <button type="button" className="fm-rate" onClick={cycle} aria-label={'Playback speed ' + rate + ' times, tap to change'}>{rate === 1.5 ? '1.5x' : rate + 'x'}</button>
+      {url && <audio ref={el} src={url} preload="metadata" onPlay={() => setOn(true)} onPause={() => setOn(false)} onEnded={() => { setOn(false); setPos(0); setNow(0); }}
+        onTimeUpdate={(e) => { const x = e.currentTarget; const len = lenOf(x); setNow(x.currentTime); setPos(len > 0 ? Math.min(1, x.currentTime / len) : 0); }} />}
     </div>
   );
 }
@@ -159,7 +202,7 @@ function MessageItemBase(p: Props) {
       if (row.current) { row.current.style.transition = 'none'; row.current.style.transform = 'translateX(' + dx.current + 'px)'; row.current.classList.toggle('is-swipe', dx.current > 60); }
       return;
     }
-    if (dx.current === 0 && (Math.abs(ddy) >= 24 || ddx < -10 || (e.pointerType !== "touch" && Math.hypot(ddx, ddy) > 10))) { window.clearTimeout(timer.current); start.current = null; }
+    if (Math.hypot(ddx, ddy) > 10 && dx.current === 0) { window.clearTimeout(timer.current); start.current = null; }
   };
   const up = () => {
     window.clearTimeout(timer.current); start.current = null;
@@ -172,7 +215,7 @@ function MessageItemBase(p: Props) {
   return (
     <div ref={row} id={'m-' + m.id} className={'fm-row' + (mine ? ' is-mine' : '') + (p.first ? ' is-first' : '') + (p.flash ? ' is-flash' : '')}>
       <div className="fm-avc">{!mine && p.last ? <button type="button" className="fm-avbtn" onClick={() => m.user_id && p.onProfile(m.user_id)} aria-label={'Open profile of ' + (p.author?.display_name ?? 'member')}><Avatar p={p.author} size={36} /></button> : null}</div>
-      <div className={'fm-bub' + (p.first ? ' is-top' : '') + (p.last ? ' is-end' : '') + (m.kind !== 'text' && m.kind !== 'poll' && m.kind !== 'event' && m.body === '' ? ' is-bare' : '') + (m.pinned_at ? ' is-pin' : '')}
+      <div className={'fm-bub' + (p.first ? ' is-top' : '') + (p.last ? ' is-end' : '') + (m.kind !== 'text' && m.kind !== 'poll' && m.kind !== 'event' && m.kind !== 'audio' && m.body === '' ? ' is-bare' : '') + (m.pinned_at ? ' is-pin' : '')}
         onContextMenu={(e) => { e.preventDefault(); p.onMenu(m, { x: e.clientX, y: e.clientY }); }} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onPointerLeave={up}>
         {!mine && p.showName && <button type="button" className="fm-name" style={{ color: p.author?.accent }} onClick={() => m.user_id && p.onProfile(m.user_id)}>
           {p.author?.display_name ?? 'Former member'}{p.author && p.author.rank >= 1 && <em className={'fm-role r' + p.author.rank}>{p.author.rank === 3 ? 'Owner' : p.author.rank === 2 ? 'Admin' : 'Mod'}</em>}
@@ -181,7 +224,7 @@ function MessageItemBase(p: Props) {
           <>
             {reply && <button type="button" className="fm-quote" onClick={() => p.onJump(reply.id)}>
               <b>{p.byId(reply.user_id)?.display_name ?? 'Member'}</b>
-              <span>{reply.deleted ? 'Deleted message' : reply.snippet !== '' ? reply.snippet : reply.kind === 'image' ? '📷 Photo' : reply.kind === 'video' ? '🎬 Video' : reply.kind === 'audio' ? '🎤 Voice note' : '📎 File'}</span>
+              <span>{reply.deleted ? 'Deleted message' : reply.snippet !== '' ? reply.snippet : reply.kind === 'image' ? 'Photo' : reply.kind === 'video' ? 'Video' : reply.kind === 'audio' ? 'Voice message' : 'File'}</span>
             </button>}
             {m.attachments.length > 0 && <Media m={m} onOpen={p.onOpenMedia} />}
             {m.poll && <Poll m={m} onChange={p.onChange} />}
@@ -193,7 +236,6 @@ function MessageItemBase(p: Props) {
         {m.failed && <span className="fm-fail" role="alert">Not sent. <button type="button" onClick={() => p.onRetry(m.temp ?? m.id)}><RotateCcw size={12} /> Retry</button> <button type="button" onClick={() => p.onDiscard(m.temp ?? m.id)}><X size={12} /> Remove</button></span>}
         {!deleted && !m.pending && (
           <div className="fm-hover" role="toolbar" aria-label="Message actions">
-            {QUICK_REACTIONS.slice(0, 3).map((e) => <button key={e} type="button" onClick={() => p.onReact(m, e)} aria-label={'React ' + e}>{e}</button>)}
             <button type="button" onClick={(ev) => { const r = ev.currentTarget.getBoundingClientRect(); p.onMenu(m, { x: r.left, y: r.bottom }); }} aria-label="More actions">⋯</button>
           </div>
         )}
