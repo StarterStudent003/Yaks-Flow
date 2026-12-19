@@ -8,6 +8,7 @@ interface YaksNativePlugin {
   startMotion(o: { hz: number }): Promise<{ available: boolean }>;
   stopMotion(): Promise<void>;
   createNewsChannels(): Promise<void>;
+  createWakeChannels(): Promise<void>;
   listApps(): Promise<{ apps: { package: string; label: string; icon: string }[] }>;
   launchApp(o: { package: string }): Promise<{ opened: boolean }>;
   addListener(ev: 'motion', fn: (s: MotionSample) => void): Promise<PluginListenerHandle>;

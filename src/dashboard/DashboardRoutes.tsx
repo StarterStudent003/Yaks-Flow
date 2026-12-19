@@ -17,6 +17,7 @@ const RiskPage = lazy(() => import('./risk/RiskPage'));
 const MarketPage = lazy(() => import('./market/MarketPage'));
 const TasksPage = lazy(() => import('./tasks/TasksPage'));
 const NewsPage = lazy(() => import('./news/NewsPage'));
+const WakePage = lazy(() => import('./wake/WakePage'));
 
 export default function DashboardRoutes() {
   return (
@@ -35,6 +36,7 @@ export default function DashboardRoutes() {
         <Route path="market-intelligence" element={<Suspense fallback={<SectionSkeleton />}><MarketPage /></Suspense>} />
         <Route path="tasks" element={<Suspense fallback={<SectionSkeleton />}><TasksPage /></Suspense>} />
         <Route path="news" element={<Suspense fallback={<SectionSkeleton />}><NewsPage /></Suspense>} />
+        <Route path="wake-up" element={<Suspense fallback={<SectionSkeleton />}><WakePage /></Suspense>} />
         <Route path=":section" element={<SectionPage />} />
       </Route>
     </Routes>

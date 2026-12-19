@@ -54,6 +54,7 @@ export function useNativeNotifications(s: SmartSettings): void {
     let h: { remove: () => Promise<void> } | null = null;
     let gone = false;
     void onReceive((title, body, channel) => {
+      if (channel.startsWith('yk-wake')) return;
       const isNews = channel === 'yk-news-alarm' || channel === 'yk-news-soft';
       if (isNews) { try { navigator.vibrate?.([800, 300, 800, 300, 1200]); } catch { /* not supported */ } }
       if (!speakOn || (isNews && !speakNews)) return;

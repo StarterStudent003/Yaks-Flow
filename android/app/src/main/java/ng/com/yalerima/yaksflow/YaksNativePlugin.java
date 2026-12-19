@@ -246,4 +246,49 @@ public class YaksNativePlugin extends Plugin implements SensorEventListener {
         wanted = false;
         unregister();
     }
+
+    /**
+     * Wake Up for Trading: three loud alarm channels (each with its own vibration) and one soft one for the early reminders.
+     */
+    @PluginMethod
+    public void createWakeChannels(PluginCall call) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            NotificationManager nm = (NotificationManager) getContext().getSystemService(Context.NOTIFICATION_SERVICE);
+            if (nm != null) {
+                Uri tone = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM);
+                if (tone == null) tone = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION);
+                AudioAttributes alarm = new AudioAttributes.Builder()
+                        .setUsage(AudioAttributes.USAGE_ALARM)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                        .build();
+                String[] ids = {"yk-wake-1", "yk-wake-2", "yk-wake-3"};
+                String[] names = {"Wake up: early morning", "Wake up: midday", "Wake up: New York open"};
+                long[][] pat = {
+                        {0, 700, 300, 700, 300, 1200},
+                        {0, 400, 200, 400, 200, 400, 200, 900},
+                        {0, 1200, 300, 300, 300, 1200}
+                };
+                int[] colors = {Color.rgb(117, 68, 168), Color.rgb(0, 163, 184), Color.rgb(200, 25, 46)};
+                for (int i = 0; i < ids.length; i++) {
+                    NotificationChannel c = new NotificationChannel(ids[i], names[i], NotificationManager.IMPORTANCE_HIGH);
+                    c.setDescription("Countdown, analysis, entry and closing alarms");
+                    c.setSound(tone, alarm);
+                    c.enableVibration(true);
+                    c.setVibrationPattern(pat[i]);
+                    c.enableLights(true);
+                    c.setLightColor(colors[i]);
+                    c.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
+                    c.setBypassDnd(true);
+                    nm.createNotificationChannel(c);
+                }
+                NotificationChannel soft = new NotificationChannel("yk-wake-soft", "Wake up: early reminders", NotificationManager.IMPORTANCE_HIGH);
+                soft.setDescription("Gentle reminders hours before a trading session");
+                soft.enableVibration(true);
+                soft.setVibrationPattern(new long[]{0, 500, 250, 500});
+                soft.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
+                nm.createNotificationChannel(soft);
+            }
+        }
+        call.resolve();
+    }
 }
