@@ -61,8 +61,10 @@ async function twelve(key: string, iv: string): Promise<Bars | null> {
   } catch { return null; }
 }
 
-Deno.serve(async (req: Request) => {
+async function handle(req: Request): Promise<Response> {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
+  // Opening the function address in a browser shows this, so you can check it is deployed.
+  if (req.method === 'GET') return json({ ok: true, fn: 'gold-candles' });
   if (req.method !== 'POST') return json({ error: 'method' }, 405);
   const auth = req.headers.get('Authorization') ?? '';
   if (!auth.startsWith('Bearer ')) return json({ error: 'signin' }, 401);
@@ -84,4 +86,14 @@ Deno.serve(async (req: Request) => {
   if (!bars && tdKey) { bars = await twelve(tdKey, plan.td); source = 'twelvedata'; }
   if (!bars) return json({ error: 'no-data' }, 502);
   return json({ ...bars, source, tf: body.tf });
+}
+
+// Answers every browser pre-check by allowing whatever headers it asks about, so newer app versions are never blocked.
+Deno.serve(async (req: Request) => {
+  const res = await handle(req);
+  const h = new Headers(res.headers);
+  h.set('Access-Control-Allow-Origin', '*');
+  h.set('Access-Control-Allow-Headers', req.headers.get('access-control-request-headers') ?? CORS['Access-Control-Allow-Headers']);
+  h.set('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+  return new Response(res.body, { status: res.status, headers: h });
 });

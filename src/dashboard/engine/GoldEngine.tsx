@@ -62,10 +62,12 @@ export default function GoldEngine() {
       setA(res); setSrc(source);
     } catch (e) {
       const code = e instanceof FeedError ? e.code : 'offline';
+      const detail = e instanceof FeedError ? e.detail : '';
       if (code === 'not-deployed') { setErr('The gold price service is not switched on yet. It needs one function added in Supabase (about 3 minutes).'); setGuide(true); }
-      else if (code === 'not-allowed') setErr('This needs the administrator account with two-factor done. Sign in again and complete the code.');
+      else if (code === 'not-allowed') setErr('Details: ' + detail + '. This needs the administrator account with two-factor done. Sign in again and complete the code.');
       else if (code === 'no-data') setErr('No gold prices came back from the free sources. Try again in a few minutes. If the market is closed (weekend) this is normal.');
-      else setErr('Could not reach the price service. Check your internet and try again.');
+      else if (code === 'blocked') { setErr('The app reached Supabase but the function refused or could not be called. Details: ' + detail + '. Fix: in Supabase open the function gold-candles, then Settings, and switch OFF "Verify JWT" (the function checks you itself). Also check the name is exactly gold-candles.'); }
+      else setErr('Could not reach the price service. Check your internet and try again. Details: ' + detail);
     }
     setBusy('');
   };

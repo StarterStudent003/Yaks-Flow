@@ -25,8 +25,10 @@ Rules:
 - axisMin and axisMax are the lowest and highest prices printed on the price scale.
 - Numbers must be plain numbers, not strings. Use null for anything you cannot read.`;
 
-Deno.serve(async (req: Request) => {
+async function handle(req: Request): Promise<Response> {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
+  // Opening the function address in a browser shows this, so you can check it is deployed.
+  if (req.method === 'GET') return json({ ok: true, fn: 'last-option' });
   if (req.method !== 'POST') return json({ error: 'method' }, 405);
 
   const auth = req.headers.get('Authorization') ?? '';
@@ -123,4 +125,14 @@ Deno.serve(async (req: Request) => {
   text = Array.isArray(data?.content) ? data.content.filter((b: { type: string }) => b.type === 'text').map((b: { text: string }) => b.text).join('\n') : '';
   if (!text) { await refund(); return json({ error: 'empty' }, 502); }
   return json({ text, left: take.data.left ?? null });
+}
+
+// Answers every browser pre-check by allowing whatever headers it asks about, so newer app versions are never blocked.
+Deno.serve(async (req: Request) => {
+  const res = await handle(req);
+  const h = new Headers(res.headers);
+  h.set('Access-Control-Allow-Origin', '*');
+  h.set('Access-Control-Allow-Headers', req.headers.get('access-control-request-headers') ?? CORS['Access-Control-Allow-Headers']);
+  h.set('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+  return new Response(res.body, { status: res.status, headers: h });
 });
