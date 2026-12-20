@@ -48,7 +48,22 @@
 .ac-tabs button.is-on{background:var(--ac);border-color:var(--ac);color:#fff}
 .ac-tab{display:flex;flex-direction:column;gap:12px}
 .ac-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
-.ac-chart{height:min(70vh,640px);min-height:380px;border-radius:18px;overflow:hidden;border:1px solid var(--glass-brd)}
+.ac-chart{position:relative;height:clamp(520px,80vh,900px);height:clamp(520px,80dvh,900px);border-radius:18px;overflow:hidden;border:1px solid var(--glass-brd);background:#fff;contain:layout paint;overscroll-behavior:contain}
+.ac-chart .ds-tv{position:relative;width:100%;height:100%;background:#fff}
+.ac-chart .ds-tv-host{position:absolute;inset:0}
+.ac-chart .ds-tv-host .tradingview-widget-container{width:100%;height:100%}
+.ac-chart .ds-tv-host .tradingview-widget-copyright{height:22px;display:flex;align-items:center;justify-content:flex-end;padding:0 8px;font-size:11px;opacity:.75}
+.ac-chart .ds-tv-host .tradingview-widget-copyright a{color:inherit!important;text-decoration:none}
+.ac-chart .ds-tv-state{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;text-align:center;font-size:13.5px;background:rgba(255,255,255,.9);color:#4A4560;pointer-events:none}
+.ac-chart .ds-tv-state.is-failed{pointer-events:auto}.ac-chart .ds-tv-state strong{font-size:15px;color:#17171D}
+.ac-chartbox.is-full{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;background:#fff;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.ac-chartbox.is-full .ac-fsbar{display:flex}
+.ac-chartbox.is-full .ac-chart{flex:1 1 auto;height:auto;min-height:0;border-radius:0;border:0}
+.ac-fsbar{display:none;align-items:center;gap:10px;min-height:50px;padding:4px 12px;border-bottom:1px solid rgba(23,23,29,.1)}
+.ac-fsbar strong{flex:1;font-size:15px}
+@media (max-width:760px){.ac-chart{height:min(78dvh,720px);min-height:480px}}
+.yk-dash[data-theme="dark"] .ac-chart,.yk-dash[data-theme="dark"] .ac-chart .ds-tv,.yk-dash[data-theme="dark"] .ac-chartbox.is-full{background:#0D0D13}
+.yk-dash[data-theme="dark"] .ac-chart .ds-tv-state{background:rgba(13,13,19,.9);color:#C9C4DA}.yk-dash[data-theme="dark"] .ac-chart .ds-tv-state strong{color:#fff}
 .ac-box{display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:18px;border:1px solid var(--glass-brd);background:rgba(255,255,255,.7)}
 .ac-box h3{margin:0;font-size:16px;display:flex;gap:8px;align-items:baseline}.ac-box h3 small{opacity:.6;font-weight:700}
 .ac-levels{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}

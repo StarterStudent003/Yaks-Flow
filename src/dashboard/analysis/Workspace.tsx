@@ -1,6 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, Camera, Check, FileText, Image as ImageIcon, Plus, Send, Share2, Star, Trash2, Download, X } from 'lucide-react';
+import { ArrowLeft, Camera, Check, FileText, Image as ImageIcon, Plus, Send, Share2, Star, Trash2, Download, X, Maximize2, Minimize2 } from 'lucide-react';
 import { Seg } from '../kit';
 import { openSite } from '../apps/native';
 import { signal } from '../notify';
@@ -29,6 +29,13 @@ const uid = (): string => Math.random().toString(36).slice(2, 9);
 
 function ChartTab({ a, up }: Ctx) {
   const pairs = usePairs();
+  const [full, setFull] = useState<boolean>(false);
+  useEffect(() => {
+    if (!full) return;
+    const k = (e: KeyboardEvent) => { if (e.key === 'Escape') setFull(false); };
+    window.addEventListener('keydown', k);
+    return () => window.removeEventListener('keydown', k);
+  }, [full]);
   const dark = typeof document !== 'undefined' && document.documentElement.getAttribute('data-yk-theme') === 'dark';
   const tv = TIMEFRAMES.find((t) => t.label === a.timeframe)?.tv ?? '60';
   const config = useMemo(() => ({ autosize: true, symbol: tvSymbol(a.pair), interval: tv, timezone: 'Africa/Lagos', theme: dark ? 'dark' : 'light', style: '1', locale: 'en', allow_symbol_change: false, hide_side_toolbar: false, hide_top_toolbar: false, enable_publishing: false, withdateranges: true, save_image: true, support_host: 'https://www.tradingview.com' }), [a.pair, tv, dark]);
@@ -36,9 +43,13 @@ function ChartTab({ a, up }: Ctx) {
     <div className="ac-tab">
       <div className="ac-bar">
         <label className="ac-lab">Pair<select className="yk-in" value={a.pair} onChange={(e) => up({ pair: e.target.value })}>{(pairs.includes(a.pair) ? pairs : [a.pair, ...pairs]).map((p) => <option key={p} value={p}>{pairLabel(p)}</option>)}</select></label>
+        <button type="button" className="yk-ghost" onClick={() => setFull(true)}><Maximize2 size={16} aria-hidden="true" /> Full screen</button>
         <div className="ac-lab">Timeframe<Seg label="Timeframe" value={a.timeframe} onChange={(v) => up({ timeframe: v })} options={TIMEFRAMES.filter((t) => ['M5', 'M15', 'M30', 'H1', 'H4', 'D1'].includes(t.label)).map((t) => ({ value: t.label, label: t.label }))} /></div>
       </div>
-      <div className="ac-chart"><TradingViewWidget src="https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js" config={config} title="Chart" linkLabel={a.pair + ' chart'} linkHref={'https://www.tradingview.com/symbols/' + a.pair + '/'} /></div>
+      <div className={'ac-chartbox' + (full ? ' is-full' : '')}>
+        <div className="ac-fsbar"><strong>{pairLabel(a.pair)} · {a.timeframe}</strong><button type="button" className="yk-ghost" onClick={() => setFull(false)}><Minimize2 size={16} aria-hidden="true" /> Close full screen</button></div>
+        <div className="ac-chart"><TradingViewWidget src="https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js" config={config} title="Chart" linkLabel={a.pair + ' chart'} linkHref={'https://www.tradingview.com/symbols/' + a.pair + '/'} /></div>
+      </div>
       <p className="ac-muted">The chart's own tools are on its left side: lines, rays, channels, Fibonacci, shapes and text. To keep a picture, take a screenshot of the chart and add it in the <b>Markup</b> tab, where you can draw on it and save it with this analysis.</p>
     </div>
   );
