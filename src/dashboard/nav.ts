@@ -1,6 +1,6 @@
 import {
   LayoutDashboard, CalendarDays, ShieldCheck, Wallet, MessageSquare, BookOpen,
-  Globe, Gauge, BarChart3, ListChecks, Bell, Settings, Newspaper, AlarmClock,
+  Globe, Gauge, BarChart3, ListChecks, Bell, Settings, Newspaper, AlarmClock, Layers,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
@@ -43,6 +43,9 @@ export const NAV: NavSection[] = [
   { slug: 'wake-up', label: 'Wake Up for Trading', short: 'Wake Up', icon: AlarmClock, tone: 'red',
     purpose: 'Reminders from 2 hours before each trading session until it closes.',
     subs: ['Sessions', 'Alarms'] },
+  { slug: 'analysis-center', label: 'Analysis Center', short: 'Center', icon: Layers, tone: 'aqua',
+    purpose: 'Chart, drawings, levels, checklist, news and files for each analysis.',
+    subs: ['Library', 'Workspace', 'Card'] },
   { slug: 'risk-management', label: 'Risk Management', short: 'Risk', icon: Gauge, tone: 'red',
     purpose: 'Position sizing and risk rules.',
     subs: ['Position size calculator', 'Risk rules', 'Exposure'] },
