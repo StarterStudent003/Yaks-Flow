@@ -10,7 +10,9 @@ import {
 } from './config';
 import type { Announcement, Values } from './config';
 import { BY_KEY } from './registry';
+import { installTilt } from './tilt';
 import './cfg.css';
+import './login3d.css';
 
 const MAINT_PATH = /^\/maintainer(\/|$)/;
 const AUTH_PATHS = ['/login', '/forgot-password', '/verify-2fa'];
@@ -109,6 +111,7 @@ export default function AppConfig({ children }: { children: ReactNode }) {
   const [dismissed, setDismissed] = useState<string[]>(readDismissed);
 
   useEffect(() => { applyConfig(cfg); }, [cfg]);
+  useEffect(() => installTilt(), []);
 
   useEffect(() => {
     const name = String(cfg['brand.name'] || '').trim();

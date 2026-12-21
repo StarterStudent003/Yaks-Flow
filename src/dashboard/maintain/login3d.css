@@ -1,0 +1,67 @@
+/* 3D sign-in card. Settings from the maintainer console (size, colours, glow) still win over these defaults. */
+@keyframes ykFloat { 0%, 100% { translate: 0 0; } 50% { translate: 0 -6px; } }
+
+html body .auth-viewport:not(.mt-login) { perspective: 1200px; }
+
+html body .auth-viewport:not(.mt-login) > .auth-card.auth-card {
+  transform: perspective(1100px) rotateX(calc(var(--ty, 0) * -6deg)) rotateY(calc(var(--tx, 0) * 6deg)) !important;
+  transition: transform .18s ease-out, box-shadow .3s ease !important;
+  will-change: transform;
+  animation: ykFloat 7s ease-in-out infinite;
+  background:
+    radial-gradient(420px circle at var(--gx, 28%) var(--gy, 0%), rgba(255, 255, 255, .17), rgba(255, 255, 255, 0) 55%),
+    linear-gradient(148deg, rgba(255, 255, 255, .10) 0%, rgba(255, 255, 255, 0) 28%),
+    linear-gradient(165deg, #282B3E 0%, #191B28 52%, #0F1018 100%) !important;
+  border: 1px solid rgba(255, 255, 255, .16) !important;
+  border-top-color: rgba(255, 255, 255, .45) !important;
+  border-bottom-color: rgba(0, 0, 0, .7) !important;
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, .42),
+    inset 0 -3px 10px rgba(0, 0, 0, .6),
+    inset 0 0 44px rgba(117, 68, 168, .12),
+    0 7px 0 -2px #161723,
+    0 13px 0 -5px #0A0B11,
+    0 40px 72px -18px rgba(0, 0, 0, .93),
+    0 18px 30px -12px rgba(0, 0, 0, .7),
+    0 0 70px -12px rgba(117, 68, 168, .5),
+    0 0 100px -34px rgba(200, 25, 46, .45) !important;
+}
+
+/* Layers inside the card drift a little against the tilt, which reads as depth. */
+html body .auth-viewport:not(.mt-login) .auth-header-logo {
+  transform: translate(calc(var(--tx, 0) * 7px), calc(var(--ty, 0) * 6px));
+  transition: transform .18s ease-out;
+}
+html body .auth-viewport:not(.mt-login) .auth-heading {
+  transform: translate(calc(var(--tx, 0) * 3px), calc(var(--ty, 0) * 3px));
+  transition: transform .18s ease-out;
+}
+
+/* Fields look pressed into the card. */
+html body .auth-viewport:not(.mt-login) .auth-input:not(:focus) {
+  box-shadow: inset 0 3px 8px rgba(0, 0, 0, .7), inset 0 0 0 1px rgba(255, 255, 255, .04), 0 1px 0 rgba(255, 255, 255, .12);
+}
+
+/* The button looks like a real key you can press. */
+html body .auth-viewport:not(.mt-login) .btn-auth-primary {
+  background: linear-gradient(180deg, #EB2C43 0%, #C8192E 55%, #A31224 100%);
+  border: 1px solid rgba(255, 255, 255, .3);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, .4),
+    inset 0 -3px 6px rgba(0, 0, 0, .3),
+    0 5px 0 #760C1A,
+    0 16px 24px -6px rgba(200, 25, 46, .6);
+  transition: transform .1s ease, box-shadow .1s ease, filter .2s;
+}
+html body .auth-viewport:not(.mt-login) .btn-auth-primary:active:not(:disabled) {
+  transform: translateY(4px);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .3), 0 1px 0 #760C1A, 0 6px 10px -4px rgba(200, 25, 46, .5);
+}
+
+/* The wordmark never breaks letter by letter. */
+.brand-logo-container, .brand-logo-container * { overflow-wrap: normal !important; word-break: keep-all !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  html body .auth-viewport:not(.mt-login) > .auth-card.auth-card { animation: none; transform: none !important; }
+}
+/* yk-eof */

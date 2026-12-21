@@ -106,7 +106,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
           <div
             style={{
               fontFamily: '"Times New Roman", Times, "Playfair Display", Georgia, serif',
-              fontSize: dimensions.title,
+              fontSize: `min(${dimensions.title}, 6.7vw)`, whiteSpace: "nowrap",
               fontWeight: 700,
               letterSpacing: '0.12em',
               color: 'var(--color-white)',
@@ -132,7 +132,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
           <span
             style={{
               fontFamily: 'var(--font-sans)',
-              fontSize: dimensions.sub,
+              fontSize: `min(${dimensions.sub}, 3.4vw)`, whiteSpace: "nowrap",
               fontWeight: 700,
               letterSpacing: '0.38em',
               color: 'var(--color-silver)',
