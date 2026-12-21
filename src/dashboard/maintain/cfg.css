@@ -1,0 +1,126 @@
+/* Maintainer console settings. Every rule here is inert until the matching setting is changed from its default. */
+
+/* ---- Login card ---- */
+html[data-yk-set~="login-width"] body .auth-viewport:not(.mt-login) > .auth-card.auth-card{width:min(100%,var(--yk-login-width))!important;max-width:min(100%,var(--yk-login-width))!important}
+html[data-yk-set~="login-pad"] body .auth-viewport:not(.mt-login) > .auth-card.auth-card{padding:var(--yk-login-pad) calc(var(--yk-login-pad) * .9) calc(var(--yk-login-pad) * .9)!important}
+html[data-yk-set~="login-radius"] body .auth-viewport:not(.mt-login) > .auth-card.auth-card{border-radius:var(--yk-login-radius)!important}
+html[data-yk-set~="login-minh"] body .auth-viewport:not(.mt-login) > .auth-card.auth-card{min-height:var(--yk-login-minh)!important}
+html:is([data-yk-set~="login-card-bg"],[data-yk-set~="login-opacity"]) body .auth-viewport:not(.mt-login) > .auth-card.auth-card{background:color-mix(in srgb,var(--yk-login-card-bg,#1B1D28) calc(var(--yk-login-opacity,100) * 1%),transparent)!important}
+html[data-yk-set~="login-border"] body .auth-viewport:not(.mt-login) > .auth-card.auth-card{border:1.5px solid var(--yk-login-border)!important}
+html[data-yk-login-glow="none"] body .auth-viewport:not(.mt-login) > .auth-card.auth-card{box-shadow:none!important}
+html[data-yk-login-glow="crimson"] body .auth-viewport:not(.mt-login) > .auth-card.auth-card{box-shadow:0 0 70px -8px rgba(200,25,46,.65),0 28px 60px -20px rgba(0,0,0,.8)!important}
+html[data-yk-login-glow="blue"] body .auth-viewport:not(.mt-login) > .auth-card.auth-card{box-shadow:0 0 70px -8px rgba(0,229,255,.55),0 28px 60px -20px rgba(0,0,0,.8)!important}
+html[data-yk-login-glow="purple"] body .auth-viewport:not(.mt-login) > .auth-card.auth-card{box-shadow:0 0 70px -8px rgba(117,68,168,.7),0 28px 60px -20px rgba(0,0,0,.8)!important}
+html[data-yk-set~="login-dim"] .auth-viewport:not(.mt-login){box-shadow:inset 0 0 0 200vmax rgba(0,0,0,calc(var(--yk-login-dim) / 100))}
+html[data-yk-login-align="top"] .auth-viewport:not(.mt-login)::before{flex:0 0 0!important}
+html[data-yk-login-show-logo="off"] .auth-viewport:not(.mt-login) .auth-header-logo{display:none!important}
+html[data-yk-set~="login-logo"] .auth-viewport:not(.mt-login) .auth-header-logo{zoom:calc(var(--yk-login-logo) / 100)}
+html[data-yk-login-show-title="off"] .auth-viewport:not(.mt-login) .auth-heading{display:none!important}
+html[data-yk-set~="login-title-size"] .auth-viewport:not(.mt-login) .auth-heading{font-size:var(--yk-login-title-size)!important}
+html[data-yk-set~="login-title-color"] .auth-viewport:not(.mt-login) .auth-heading{color:var(--yk-login-title-color)!important}
+html[data-yk-login-title-font="serif"] .auth-viewport:not(.mt-login) .auth-heading{font-family:Georgia,"Times New Roman",serif!important}
+html[data-yk-login-title-font="sans"] .auth-viewport:not(.mt-login) .auth-heading{font-family:"Plus Jakarta Sans",system-ui,sans-serif!important}
+html[data-yk-login-title-font="mono"] .auth-viewport:not(.mt-login) .auth-heading{font-family:ui-monospace,"JetBrains Mono",monospace!important}
+html[data-yk-login-show-subtitle="off"] .auth-viewport:not(.mt-login) .auth-subheading{display:none!important}
+html[data-yk-set~="login-sub-size"] .auth-viewport:not(.mt-login) .auth-subheading{font-size:var(--yk-login-sub-size)!important}
+html[data-yk-set~="login-sub-color"] .auth-viewport:not(.mt-login) .auth-subheading{color:var(--yk-login-sub-color)!important}
+html[data-yk-login-show-remember="off"] .auth-viewport:not(.mt-login) .remember-checkbox-label{display:none!important}
+html[data-yk-login-show-forgot="off"] .auth-viewport:not(.mt-login) .forgot-password-link{display:none!important}
+html[data-yk-set~="login-gap"] .auth-viewport:not(.mt-login) .auth-form{gap:var(--yk-login-gap)!important}
+html[data-yk-set~="login-input-h"] .auth-viewport:not(.mt-login) .auth-input{height:var(--yk-login-input-h)!important}
+html[data-yk-set~="login-input-r"] .auth-viewport:not(.mt-login) .auth-input{border-radius:var(--yk-login-input-r)!important}
+html[data-yk-set~="login-input-bg"] .auth-viewport:not(.mt-login) .auth-input{background-color:var(--yk-login-input-bg)!important}
+html[data-yk-set~="login-label"] .auth-viewport:not(.mt-login) .field-label{color:var(--yk-login-label)!important}
+html[data-yk-set~="login-link"] .auth-viewport:not(.mt-login) .forgot-password-link{color:var(--yk-login-link)!important}
+html[data-yk-set~="login-btn-h"] .auth-viewport:not(.mt-login) .btn-auth-primary{height:var(--yk-login-btn-h)!important}
+html[data-yk-set~="login-btn-r"] .auth-viewport:not(.mt-login) .btn-auth-primary{border-radius:var(--yk-login-btn-r)!important}
+html[data-yk-set~="login-btn"] .auth-viewport:not(.mt-login) .btn-auth-primary{background:var(--yk-login-btn)!important}
+html[data-yk-login-show-footer="off"] .auth-viewport:not(.mt-login) .auth-footer{display:none!important}
+
+/* ---- Colours ---- */
+html[data-yk-set~="c-primary"]{--color-crimson:var(--yk-c-primary);--color-crimson-hover:var(--yk-c-primary)}
+html[data-yk-set~="c-primary"] .yk-dash.yk-dash{--red:var(--yk-c-primary);--red-dark:var(--yk-c-primary)}
+html[data-yk-set~="c-primary"] .btn-auth-primary{background:var(--yk-c-primary)!important}
+html[data-yk-set~="c-accent"]{--color-electric-blue:var(--yk-c-accent)}
+html[data-yk-set~="c-accent"] .yk-dash .yk-t-aqua{--tone:var(--yk-c-accent);--tone-ink:var(--yk-c-accent)}
+html[data-yk-set~="c-purple"]{--color-purple:var(--yk-c-purple)}
+html[data-yk-set~="c-purple"] .yk-dash .yk-t-purple{--tone:var(--yk-c-purple);--tone-ink:var(--yk-c-purple)}
+html[data-yk-set~="c-silver"]{--color-silver:var(--yk-c-silver)}
+html[data-yk-set~="c-bg"]{--color-bg-deep:var(--yk-c-bg)}
+html[data-yk-set~="c-success"]{--color-success:var(--yk-c-success)}
+html[data-yk-set~="c-error"]{--color-error:var(--yk-c-error)}
+
+/* ---- Typography ---- */
+html[data-yk-set~="font-scale"]{font-size:calc(var(--yk-font-scale) * 1%)}
+html[data-yk-font-body="serif"]{--yk-ff:Georgia,"Times New Roman",serif}
+html[data-yk-font-body="mono"]{--yk-ff:ui-monospace,"JetBrains Mono","Fira Code",monospace}
+html[data-yk-font-body="system"]{--yk-ff:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+html[data-yk-font-heading="serif"]{--yk-hf:Georgia,"Times New Roman",serif}
+html[data-yk-font-heading="sans"]{--yk-hf:"Plus Jakarta Sans",system-ui,sans-serif}
+html[data-yk-font-heading="mono"]{--yk-hf:ui-monospace,"JetBrains Mono",monospace}
+html[data-yk-font-body] body,html[data-yk-font-body] button,html[data-yk-font-body] input,html[data-yk-font-body] select,html[data-yk-font-body] textarea{font-family:var(--yk-ff)!important}
+html[data-yk-font-heading] :is(h1,h2,h3,.auth-heading,.yk-top-title){font-family:var(--yk-hf)!important}
+html[data-yk-font-heading-weight="600"] :is(h1,h2,h3,.auth-heading,.yk-top-title){font-weight:600!important}
+html[data-yk-font-heading-weight="700"] :is(h1,h2,h3,.auth-heading,.yk-top-title){font-weight:700!important}
+html[data-yk-font-heading-weight="800"] :is(h1,h2,h3,.auth-heading,.yk-top-title){font-weight:800!important}
+html[data-yk-set~="font-track"] :is(h1,h2,h3,.auth-heading,.yk-top-title){letter-spacing:var(--yk-font-track)!important}
+
+/* ---- Dashboard look ---- */
+html[data-yk-set~="ui-radius"] .yk-dash.yk-dash{--radius:var(--yk-ui-radius)}
+html[data-yk-set~="ui-side"] .yk-dash:not(.is-collapsed) .yk-side{width:var(--yk-ui-side)!important}
+html[data-yk-ui-wide-pages="on"] .yk-dash .yk-page{max-width:min(100%,1800px)!important}
+html[data-yk-ui-blur="off"] *,html[data-yk-ui-blur="off"] *::before,html[data-yk-ui-blur="off"] *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html[data-yk-ui-animations="off"] *,html[data-yk-ui-animations="off"] *::before,html[data-yk-ui-animations="off"] *::after{animation:none!important;transition:none!important}
+html[data-yk-ui-shadows="off"] .yk-dash *{box-shadow:none!important}
+html[data-yk-ui-focus-ring="on"] :focus-visible{outline:3px solid var(--color-electric-blue,#00E5FF)!important;outline-offset:2px!important}
+html[data-yk-ui-smooth-scroll="on"]{scroll-behavior:smooth}
+html[data-yk-ui-show-top-title="off"] .yk-top-title{display:none!important}
+html[data-yk-ui-show-new-setup="off"] .yk-top > a.yk-btn{display:none!important}
+html[data-yk-ui-show-bell="off"] .yk-bellwrap{display:none!important}
+html[data-yk-ui-show-footer="off"] .yk-foot{display:none!important}
+
+/* ---- Modules switched off ---- */
+html[data-yk-off~="daily-setup"] a[href$="/dashboard/daily-setup"]{display:none!important}
+html[data-yk-off~="analysis-perfecta"] a[href$="/dashboard/analysis-perfecta"]{display:none!important}
+html[data-yk-off~="finance"] a[href$="/dashboard/finance"]{display:none!important}
+html[data-yk-off~="forum"] a[href$="/dashboard/forum"]{display:none!important}
+html[data-yk-off~="trade-journal"] a[href$="/dashboard/trade-journal"]{display:none!important}
+html[data-yk-off~="market-intelligence"] a[href$="/dashboard/market-intelligence"]{display:none!important}
+html[data-yk-off~="news"] a[href$="/dashboard/news"]{display:none!important}
+html[data-yk-off~="wake-up"] a[href$="/dashboard/wake-up"]{display:none!important}
+html[data-yk-off~="analysis-center"] a[href$="/dashboard/analysis-center"]{display:none!important}
+html[data-yk-off~="risk-management"] a[href$="/dashboard/risk-management"]{display:none!important}
+html[data-yk-off~="reports"] a[href$="/dashboard/reports"]{display:none!important}
+html[data-yk-off~="tasks"] a[href$="/dashboard/tasks"]{display:none!important}
+html[data-yk-off~="notifications"] a[href$="/dashboard/notifications"]{display:none!important}
+
+/* ---- Forum ---- */
+html[data-yk-forum-voice="off"] button[aria-label="Record a voice note"]{display:none!important}
+html[data-yk-forum-attach="off"] .fm-bar button[aria-label="Attach"]{display:none!important}
+html[data-yk-forum-reactions="off"] .fm-reacts{display:none!important}
+
+/* ---- Full screens: maintenance, blocked, module closed ---- */
+.yk-screen{min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:24px 16px;background:var(--yk-screen-bg,#0D0E13);color:#fff;font-family:var(--font-sans,system-ui,sans-serif)}
+.yk-screen-card{width:min(100%,460px);text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px;padding:30px 22px;border-radius:18px;border:1px solid rgba(191,195,204,.28);background:rgba(255,255,255,.05)}
+.yk-screen-card h1{margin:0;font-size:1.55rem;line-height:1.25;color:#fff}
+.yk-screen-card p{margin:0;color:#C9CDD8;line-height:1.55;font-size:.98rem;white-space:pre-line}
+.yk-screen-tag{font-size:.82rem;color:#9AA0B0}
+.yk-screen-bar{width:56px;height:4px;border-radius:4px;background:var(--yk-screen-accent,#C8192E)}
+.yk-screen-count{font-family:var(--font-mono,monospace);font-size:1.5rem;font-weight:700;letter-spacing:.04em;color:#fff}
+.yk-screen-links{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.yk-screen-links a,.yk-screen-btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid rgba(191,195,204,.35);background:rgba(255,255,255,.06);color:#fff;text-decoration:none;font:inherit;font-size:.92rem;font-weight:600;cursor:pointer}
+.yk-screen-small{font-size:.8rem;color:#9AA0B0;text-decoration:underline}
+
+/* ---- Announcement bar ---- */
+.yk-ann{display:flex;align-items:flex-start;gap:12px;padding:10px 14px;font-size:.9rem;line-height:1.45;color:#fff;background:#2B3A67;border-bottom:1px solid rgba(255,255,255,.18)}
+.yk-ann strong{display:block}
+.yk-ann span{display:block;opacity:.92;white-space:pre-line}
+.yk-ann.is-success{background:#14633B}
+.yk-ann.is-warning{background:#8A5A00}
+.yk-ann.is-critical{background:#9A1226}
+.yk-ann-body{flex:1;min-width:0}
+.yk-ann button{flex:0 0 auto;min-width:36px;min-height:36px;border:0;border-radius:10px;background:rgba(255,255,255,.14);color:#fff;font:inherit;font-size:1.1rem;cursor:pointer}
+.yk-ann-stack{display:flex;flex-direction:column}
+.yk-ann-stack.is-float{position:fixed;left:12px;right:12px;bottom:92px;z-index:80;gap:8px;pointer-events:none}
+.yk-ann-stack.is-float .yk-ann{border-radius:14px;border:1px solid rgba(255,255,255,.2);box-shadow:0 10px 30px rgba(0,0,0,.35);pointer-events:auto}
+/* yk-eof */

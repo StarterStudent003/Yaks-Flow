@@ -5,6 +5,7 @@ import FormInput from '../components/FormInput';
 import LoadingDots from '../components/LoadingDots';
 import { useAuth } from '../contexts/AuthContext';
 import { supabase } from '../lib/supabase';
+import { useCfg } from '../dashboard/maintain/config';
 import {
   Mail,
   Lock,
@@ -24,6 +25,7 @@ const REMEMBERED_EMAIL_KEY = 'yaks_workstation_email';
 export const Login: React.FC = () => {
   const navigate = useNavigate();
   const { isLoading, isAuthenticated, mfaRequired, refreshAuthState } = useAuth();
+  const cfg = useCfg();
 
   const [email, setEmail] = useState(() => localStorage.getItem(REMEMBERED_EMAIL_KEY) ?? '');
   const [password, setPassword] = useState('');
@@ -206,9 +208,9 @@ export const Login: React.FC = () => {
           <div className="auth-header-logo">
             <BrandLogo size="lg" />
           </div>
-          <h1 className="auth-heading">Institutional Access</h1>
-          <p className="auth-subheading">
-            Algorithmic trading flow, liquidity execution &amp; risk terminal.
+          <h1 className="auth-heading">{String(cfg['login.title'])}</h1>
+          <p className="auth-subheading" key={String(cfg['login.subtitle'])}>
+            {String(cfg['login.subtitle'] || 'Algorithmic trading flow, liquidity execution & risk terminal.')}
           </p>
           <div
             style={{
@@ -289,7 +291,7 @@ export const Login: React.FC = () => {
           <FormInput
             id="email"
             type="email"
-            label="Institutional Email"
+            label={String(cfg['login.email_label'])}
             placeholder="admin@yaks.com"
             value={email}
             error={emailError}
@@ -307,7 +309,7 @@ export const Login: React.FC = () => {
           <FormInput
             id="password"
             type={showPassword ? 'text' : 'password'}
-            label="Security Key / Password"
+            label={String(cfg['login.password_label'])}
             placeholder="••••••••••••"
             value={password}
             error={passwordError}
@@ -342,10 +344,10 @@ export const Login: React.FC = () => {
                 onChange={(e) => setRememberMe(e.target.checked)}
                 disabled={isSubmitting}
               />
-              <span>Remember workstation</span>
+              <span>{String(cfg['login.remember_label'])}</span>
             </label>
             <Link to="/forgot-password" className="forgot-password-link">
-              Forgot password?
+              {String(cfg['login.forgot_label'])}
             </Link>
           </div>
 
@@ -359,7 +361,7 @@ export const Login: React.FC = () => {
               <LoadingDots label="AUTHENTICATING" />
             ) : (
               <>
-                <span>Sign In Terminal</span>
+                <span>{String(cfg['login.button_text'])}</span>
                 <ArrowRight size={18} />
               </>
             )}
@@ -476,7 +478,7 @@ export const Login: React.FC = () => {
       )}
 
       <footer className="auth-footer">
-        <p>&copy; {new Date().getFullYear()} Yaks Trading Flow. All rights reserved.</p>
+        <p>{String(cfg['login.footer']) || <>&copy; {new Date().getFullYear()} {String(cfg['brand.copyright'])}. All rights reserved.</>}</p>
       </footer>
     </div>
   );
