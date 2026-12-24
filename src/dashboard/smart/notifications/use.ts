@@ -10,9 +10,11 @@ import { setNativeHook } from '../../notify';
 import type { SoundKind } from '../../notify';
 import type { SmartSettings } from '../core/store';
 import { isNative } from '../core/native';
-import { applyPlan, notifPermission, onReceive, onTap, showNow } from './native';
+import { notifPermission, onReceive, onTap, showNow } from './native';
 import { speak, spokenText } from '../voice/speak';
 import { buildPlan, quietNow } from './plan';
+import { buildReminderPlan, useReminders } from '../../hub/reminders';
+import { applyTracked } from '../../hub/health';
 
 const timers: number[] = [];
 const LIVE: SoundKind[] = ['danger', 'warning', 'message', 'mention', 'win'];
@@ -24,6 +26,7 @@ export function useNativeNotifications(s: SmartSettings): void {
   const news = useNewsSettings();
   const cache = useNewsCache();
   const pairs = usePairs();
+  const remList = useReminders();
 
   useEffect(() => {
     let h: { remove: () => Promise<void> } | null = null;
@@ -70,8 +73,8 @@ export function useNativeNotifications(s: SmartSettings): void {
       void (async () => {
         if (dead || (await notifPermission()) !== 'granted') return;
         const now = Date.now();
-        const plan = [...buildPlan(s, market.events, now), ...buildNewsPlan(cache.events, news, currenciesOfPairs(pairs), { on: s.quietOn, from: s.quietFrom, to: s.quietTo }, now)];
-        await applyPlan(plan).catch(() => 0);
+        const plan = [...buildPlan(s, market.events, now), ...buildReminderPlan(remList, now), ...buildNewsPlan(cache.events, news, currenciesOfPairs(pairs), { on: s.quietOn, from: s.quietFrom, to: s.quietTo }, now)];
+        await applyTracked(plan);
         if (!isNative()) {
           timers.forEach((id) => window.clearTimeout(id));
           timers.length = 0;
@@ -83,7 +86,7 @@ export function useNativeNotifications(s: SmartSettings): void {
     }, 600);
     return () => { dead = true; window.clearTimeout(t); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [remPremarket, remPremarketTime, remWeekdaysOnly, remEvents, remEventLead, quietOn, quietFrom, quietTo, market.events, news, cache.fetchedAt, pairs]);
+  }, [remPremarket, remPremarketTime, remWeekdaysOnly, remEvents, remEventLead, quietOn, quietFrom, quietTo, market.events, news, cache.fetchedAt, pairs, remList]);
 
 }
 // yk-eof

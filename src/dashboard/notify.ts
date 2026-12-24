@@ -103,15 +103,20 @@ type Sink = (a: { id: string; title: string; body: string; tone: Tone; to?: stri
 let sink: Sink | null = null;
 /** alerts.ts registers itself here, so stores can notify without importing it (no import cycle). */
 export function setSink(fn: Sink): void { sink = fn; }
+type Gate = (kind: SoundKind) => boolean;
+let gate: Gate | null = null;
+/** The notification preferences register themselves here so a switched-off category stays silent. */
+export function setGate(fn: Gate | null): void { gate = fn; }
 
 export interface Note { kind: SoundKind; title: string; body?: string; tone?: Tone; to?: string; log?: boolean; }
 
 /** The one call every action uses: its sound, a toast, and (unless log is false) an entry in the bell. */
 export function notify(n: Note): void {
+  if (!(gate === null || gate(n.kind))) return;
   const tone = n.tone ?? SOUNDS.find((s) => s.kind === n.kind)?.tone ?? 'purple';
   signal(n.kind, n.title, n.body ?? '', tone, n.to);
   if (n.log !== false && getPrefs().alertActions && sink) {
-    sink({ id: 'act:' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), title: n.title, body: n.body ?? '', tone, to: n.to });
+    sink({ id: 'act:' + n.kind + ':' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), title: n.title, body: n.body ?? '', tone, to: n.to });
   }
 }
 // yk-eof

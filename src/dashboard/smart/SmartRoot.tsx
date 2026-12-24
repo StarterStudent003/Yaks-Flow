@@ -7,6 +7,7 @@ import { engage, release, revealAll, usePrivacy } from './privacy/engine';
 import { useIdlePrivacy, useMotionPrivacy, useSecureScreen } from './runtime';
 import { useNativeNotifications } from './notifications/use';
 import { useWakeScheduler } from '../wake/use';
+import { useHubCapture } from '../hub/feed';
 import VoiceButton from './voice/VoiceButton';
 import { refreshNews } from '../news/feed';
 import { useNewsSettings } from '../news/store';
@@ -61,6 +62,7 @@ export function SmartRoot() {
   useSecureScreen(s);
   useNativeNotifications(s);
   useWakeScheduler();
+  useHubCapture();
   const newsOn = useNewsSettings().alarms;
   useEffect(() => {
     if (!newsOn) return;
