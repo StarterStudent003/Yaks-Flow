@@ -19,8 +19,8 @@
   inset: 0;
   background:
     radial-gradient(ellipse 110% 70% at 50% -12%, rgba(255, 255, 255, 0.24) 0%, rgba(0, 229, 255, 0.18) 35%, rgba(191, 195, 204, 0.12) 65%, transparent 80%),
-    radial-gradient(circle at 15% 85%, rgba(200, 25, 46, 0.18) 0%, transparent 55%),
-    radial-gradient(circle at 85% 85%, rgba(117, 68, 168, 0.20) 0%, transparent 55%);
+    radial-gradient(circle at 15% 85%, rgba(27, 108, 255, 0.18) 0%, transparent 55%),
+    radial-gradient(circle at 85% 85%, rgba(34, 184, 240, 0.20) 0%, transparent 55%);
 }
 
 /* Layer 1: Real Silver & Electric Blue Geometric Waves */
@@ -65,7 +65,7 @@
   left: -8%;
   width: 55vmin;
   height: 55vmin;
-  background: radial-gradient(circle, rgba(200, 25, 46, 0.28) 0%, transparent 68%);
+  background: radial-gradient(circle, rgba(27, 108, 255, 0.28) 0%, transparent 68%);
   filter: blur(45px);
 }
 
@@ -76,7 +76,7 @@
   right: -10%;
   width: 60vmin;
   height: 60vmin;
-  background: radial-gradient(circle, rgba(117, 68, 168, 0.28) 0%, transparent 68%);
+  background: radial-gradient(circle, rgba(34, 184, 240, 0.28) 0%, transparent 68%);
   filter: blur(50px);
 }
 

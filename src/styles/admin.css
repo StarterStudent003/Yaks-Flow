@@ -56,7 +56,7 @@
   gap: var(--space-2);
   padding: 0.625rem 1.125rem;
   background: linear-gradient(135deg, #1f2230 0%, #151722 100%);
-  border: 1px solid rgba(200, 25, 46, 0.4);
+  border: 1px solid rgba(27, 108, 255, 0.4);
   border-radius: var(--radius-md);
   color: #ffccd3;
   font-size: 0.8125rem;
@@ -71,7 +71,7 @@
   background: linear-gradient(135deg, #2a141a 0%, #1c0c10 100%);
   border-color: var(--color-crimson);
   color: var(--color-white);
-  box-shadow: 0 4px 14px rgba(200, 25, 46, 0.35);
+  box-shadow: 0 4px 14px rgba(27, 108, 255, 0.35);
   transform: translateY(-1px);
 }
 
@@ -202,8 +202,8 @@
 }
 
 .admin-stat-role.role-admin {
-  background: rgba(200, 25, 46, 0.2);
-  border: 1px solid rgba(200, 25, 46, 0.5);
+  background: rgba(27, 108, 255, 0.2);
+  border: 1px solid rgba(27, 108, 255, 0.5);
   color: #ff8595;
 }
 
@@ -219,8 +219,8 @@
   align-items: flex-start;
   gap: var(--space-3);
   padding: var(--space-4) var(--space-5);
-  background: linear-gradient(135deg, rgba(117, 68, 168, 0.12) 0%, rgba(0, 229, 255, 0.08) 100%);
-  border: 1px solid rgba(117, 68, 168, 0.35);
+  background: linear-gradient(135deg, rgba(34, 184, 240, 0.12) 0%, rgba(0, 229, 255, 0.08) 100%);
+  border: 1px solid rgba(34, 184, 240, 0.35);
   border-radius: var(--radius-lg);
   color: var(--color-silver-bright);
   font-size: 0.875rem;

@@ -15,6 +15,7 @@ import './dashboard.css';
 import './theme.css';
 import './stable.css';
 import './liquid.css';
+import './design/blue.css';
 
 const KEY = 'yk.sidebar.collapsed';
 const LOGO = '/yaks-logo-sm.png';

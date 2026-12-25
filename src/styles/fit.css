@@ -95,7 +95,7 @@ html .yk-dash .yk-table td {
   padding: 10px 8px;
   text-align: left;
   vertical-align: top;
-  border-bottom: 1px solid rgba(23, 23, 29, .08);
+  border-bottom: 1px solid rgba(11, 27, 58, .08);
 }
 html .yk-dash .yk-table th { white-space: nowrap; }
 html .yk-dash .yk-table td { overflow-wrap: break-word; word-break: normal; }

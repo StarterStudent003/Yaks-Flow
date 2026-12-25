@@ -1,25 +1,25 @@
 .cs-wrap{position:relative;display:inline-block}
 .cs-btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--glass-brd);background:rgba(255,255,255,.75);color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
-.cs-pop{position:fixed;z-index:260;width:min(340px,calc(100vw - 16px));max-height:min(70vh,560px);overflow:auto;padding:14px;border-radius:18px;background:rgba(255,255,255,.98);color:#17171D;border:1px solid rgba(23,23,29,.1);box-shadow:0 22px 50px -18px rgba(40,20,90,.55)}
+.cs-pop{position:fixed;z-index:260;width:min(340px,calc(100vw - 16px));max-height:min(70vh,560px);overflow:auto;padding:14px;border-radius:18px;background:rgba(255,255,255,.98);color:#0B1B3A;border:1px solid rgba(11, 27, 58,.1);box-shadow:0 22px 50px -18px rgba(40,20,90,.55)}
 .cs-pop h3{margin:12px 0 8px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#6a6a78}
 .cs-pop h3:first-child{margin-top:0}
 .cs-sw{display:flex;flex-wrap:wrap;gap:8px}
-.cs-chip{position:relative;width:34px;height:34px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(23,23,29,.25);cursor:pointer;padding:0}
-.cs-chip.is-on{box-shadow:0 0 0 2px #7544A8}
-.cs-chip.is-auto{background:linear-gradient(135deg,#fff 50%,#17171D 50%)}
-.cs-custom{background:conic-gradient(#C8192E,#F5B301,#2EC27E,#00B8D4,#7544A8,#C8192E);overflow:hidden}
+.cs-chip{position:relative;width:34px;height:34px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(11, 27, 58,.25);cursor:pointer;padding:0}
+.cs-chip.is-on{box-shadow:0 0 0 2px #22B8F0}
+.cs-chip.is-auto{background:linear-gradient(135deg,#fff 50%,#0B1B3A 50%)}
+.cs-custom{background:conic-gradient(#1B6CFF,#F5B301,#2EC27E,#00B8D4,#22B8F0,#1B6CFF);overflow:hidden}
 .cs-custom input{position:absolute;inset:-6px;width:60px;height:60px;opacity:0;cursor:pointer}
-.cs-seg{display:flex;gap:4px;padding:3px;border-radius:12px;background:rgba(23,23,29,.06)}
+.cs-seg{display:flex;gap:4px;padding:3px;border-radius:12px;background:rgba(11, 27, 58,.06)}
 .cs-seg button{flex:1;min-height:38px;border:0;border-radius:10px;background:transparent;font:inherit;font-size:13px;font-weight:600;color:#6a6a78;cursor:pointer}
-.cs-seg button.is-on{background:#fff;color:#17171D;box-shadow:0 3px 8px -5px rgba(60,40,120,.6)}
+.cs-seg button.is-on{background:#fff;color:#0B1B3A;box-shadow:0 3px 8px -5px rgba(60,40,120,.6)}
 .cs-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.cs-tog{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:42px;padding:0 10px;border:1px solid rgba(23,23,29,.1);border-radius:12px;background:transparent;font:inherit;font-size:13px;font-weight:600;color:inherit;cursor:pointer;text-align:left}
-.cs-tog i{flex:0 0 auto;width:30px;height:18px;border-radius:99px;background:rgba(23,23,29,.2);position:relative;transition:background .2s}
+.cs-tog{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:42px;padding:0 10px;border:1px solid rgba(11, 27, 58,.1);border-radius:12px;background:transparent;font:inherit;font-size:13px;font-weight:600;color:inherit;cursor:pointer;text-align:left}
+.cs-tog i{flex:0 0 auto;width:30px;height:18px;border-radius:99px;background:rgba(11, 27, 58,.2);position:relative;transition:background .2s}
 .cs-tog i::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;transition:transform .2s}
-.cs-tog.is-on i{background:linear-gradient(135deg,#7544A8,#3DDCF5)}
+.cs-tog.is-on i{background:linear-gradient(135deg,#22B8F0,#3DDCF5)}
 .cs-tog.is-on i::after{transform:translateX(12px)}
 .cs-note{margin:12px 0 8px;font-size:12px;color:#6a6a78}
-.cs-reset{min-height:40px;padding:0 14px;border-radius:12px;border:1px solid rgba(23,23,29,.14);background:transparent;font:inherit;font-weight:600;color:inherit;cursor:pointer}
+.cs-reset{min-height:40px;padding:0 14px;border-radius:12px;border:1px solid rgba(11, 27, 58,.14);background:transparent;font:inherit;font-weight:600;color:inherit;cursor:pointer}
 .yk-dash[data-theme="dark"] .cs-btn{background:rgba(255,255,255,.07);box-shadow:none}
 .yk-dash[data-theme="dark"] .cs-pop{background:rgba(24,24,34,.99);color:#F2F2F6;border-color:rgba(255,255,255,.12)}
 .yk-dash[data-theme="dark"] .cs-pop h3,.yk-dash[data-theme="dark"] .cs-note{color:#A9A9B8}

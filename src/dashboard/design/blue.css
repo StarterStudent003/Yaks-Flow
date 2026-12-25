@@ -1,0 +1,77 @@
+/* ==========================================================================
+   YAKS TRADING FLOW - PREMIUM GLOSSY BLUE: the one place colours, depth and motion are defined.
+   Change a value here and every screen follows. Dark theme stays optional (data-yk-theme="dark").
+   ========================================================================== */
+:root {
+  /* Blues */
+  --yk-blue: #1B6CFF;          /* primary, electric */
+  --yk-royal: #0B4FD6;
+  --yk-royal-deep: #0A3EA8;
+  --yk-navy: #0A2A66;
+  --yk-navy-deep: #071A3F;
+  --yk-sky: #4DB6FF;
+  --yk-cyan: #22D3EE;
+  --yk-aqua: #5EE6F5;
+  /* Icy surfaces */
+  --yk-ice-50: #F6FAFF;
+  --yk-ice-100: #EAF4FF;
+  --yk-ice-200: #DCEBFF;
+  --yk-ice-300: #C7DDFB;
+  --yk-surface: rgba(255, 255, 255, .72);
+  --yk-surface-solid: #FFFFFF;
+  /* Text and lines */
+  --yk-text: #0B1B3A;
+  --yk-text-soft: #4A5F80;
+  --yk-line: rgba(27, 108, 255, .16);
+  --yk-line-strong: rgba(10, 42, 102, .28);
+  /* Meaning colours (never blue): loss and errors, gains, caution */
+  --danger: #D92D4A;
+  --yk-danger: #D92D4A;
+  --yk-success: #0A8F63;
+  --yk-warn: #B45309;
+  /* Gradients */
+  --yk-grad-primary: linear-gradient(135deg, #4DB6FF 0%, #1B6CFF 55%, #0B4FD6 100%);
+  --yk-grad-gloss: linear-gradient(180deg, #5BB8FF 0%, #1B6CFF 52%, #0B4FD6 100%);
+  --yk-grad-cyan: linear-gradient(135deg, #5EE6F5 0%, #22B8F0 45%, #1B6CFF 100%);
+  --yk-grad-ice: linear-gradient(180deg, #F6FAFF 0%, #E3F0FF 100%);
+  /* Glass */
+  --yk-glass: linear-gradient(160deg, rgba(255, 255, 255, .88), rgba(255, 255, 255, .54));
+  --yk-glass-edge: rgba(255, 255, 255, .95);
+  --yk-blur: blur(18px) saturate(160%);
+  /* Depth */
+  --yk-shadow-sm: 0 6px 14px -8px rgba(10, 42, 102, .35);
+  --yk-shadow-md: 0 18px 38px -22px rgba(10, 42, 102, .5);
+  --yk-shadow-lg: 0 30px 60px -30px rgba(10, 42, 102, .6);
+  --yk-glow: 0 10px 28px -10px rgba(27, 108, 255, .7);
+  --yk-highlight: inset 0 1px 0 rgba(255, 255, 255, .95);
+  /* Shape, type, space, motion */
+  --yk-r-sm: 10px; --yk-r-md: 14px; --yk-r-lg: 20px; --yk-r-xl: 28px; --yk-r-pill: 999px;
+  --yk-font: 'Plus Jakarta Sans', Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --yk-s1: 4px; --yk-s2: 8px; --yk-s3: 12px; --yk-s4: 16px; --yk-s5: 24px; --yk-s6: 32px;
+  --yk-fast: 150ms cubic-bezier(.4, 0, .2, 1);
+  --yk-base: 250ms cubic-bezier(.4, 0, .2, 1);
+  --yk-smooth: 420ms cubic-bezier(.16, 1, .3, 1);
+}
+
+/* ---- Reusable pieces -------------------------------------------------- */
+/* Soft flowing blue wave, used sparingly (hero areas, auth, loader). Add .yk-waves to a positioned parent. */
+.yk-waves { position: relative; isolation: isolate; overflow: hidden; }
+.yk-waves::before, .yk-waves::after { content: ""; position: absolute; z-index: -1; pointer-events: none; border-radius: 50%; }
+.yk-waves::before { width: 130%; height: 70%; left: -30%; top: -22%; background: radial-gradient(closest-side, rgba(77, 182, 255, .55), rgba(27, 108, 255, .0)); transform: rotate(-14deg); }
+.yk-waves::after { width: 120%; height: 60%; right: -40%; bottom: -26%; background: radial-gradient(closest-side, rgba(34, 211, 238, .45), rgba(34, 211, 238, 0)); transform: rotate(18deg); }
+.yk-gloss { background: var(--yk-grad-gloss); color: #fff; box-shadow: var(--yk-glow), var(--yk-highlight); border: 0; }
+.yk-glass { background: var(--yk-glass); border: 1px solid var(--yk-glass-edge); box-shadow: var(--yk-shadow-md), var(--yk-highlight); -webkit-backdrop-filter: var(--yk-blur); backdrop-filter: var(--yk-blur); }
+
+/* ---- Dashboard (light) ------------------------------------------------- */
+html .yk-dash {
+  --red: var(--yk-blue); --red-dark: var(--yk-royal);
+  --ink: var(--yk-text); --muted: var(--yk-text-soft); --silver: var(--yk-ice-300);
+  --glass-brd: rgba(255, 255, 255, .88);
+}
+html.yk-dash-on, html.yk-dash-on body { background: var(--yk-ice-100) !important; }
+html .yk-dash .yk-btn, html .yk-dash button.yk-btn { background-image: linear-gradient(180deg, rgba(255, 255, 255, .34), rgba(255, 255, 255, 0) 46%), var(--yk-grad-gloss); box-shadow: var(--yk-glow), var(--yk-highlight); }
+html .yk-dash .yk-in:focus { border-color: var(--yk-sky); box-shadow: 0 0 0 3px rgba(77, 182, 255, .32); }
+html .yk-dash .yk-seg button.is-on { box-shadow: var(--yk-shadow-sm), var(--yk-highlight); }
+html .yk-dash a:focus-visible, html .yk-dash button:focus-visible { outline: 2px solid var(--yk-blue); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .yk-waves::before, .yk-waves::after { transform: none; } }
+/* yk-eof */

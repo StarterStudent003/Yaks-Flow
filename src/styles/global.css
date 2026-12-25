@@ -4,43 +4,43 @@
 
 :root {
   /* Brand Core Colors */
-  --color-crimson: #C8192E;
-  --color-crimson-hover: #E01D35;
-  --color-crimson-glow: rgba(200, 25, 46, 0.38);
-  --color-crimson-subtle: rgba(200, 25, 46, 0.12);
+  --color-crimson: #1B6CFF;
+  --color-crimson-hover: #3E8BFF;
+  --color-crimson-glow: rgba(27, 108, 255, 0.38);
+  --color-crimson-subtle: rgba(27, 108, 255, 0.12);
 
   /* Electric Blue High-Luminance Illumination */
-  --color-electric-blue: #00E5FF;
+  --color-electric-blue: #1260E8;
   --color-electric-blue-glow: rgba(0, 229, 255, 0.45);
   --color-electric-blue-subtle: rgba(0, 229, 255, 0.14);
   --color-electric-blue-border: rgba(0, 229, 255, 0.35);
 
   /* Silver High-Reflective Spectrum */
-  --color-silver: #BFC3CC;
-  --color-silver-bright: #E2E6EF;
-  --color-silver-light: #F4F6FB;
-  --color-silver-muted: #9AA0B0;
+  --color-silver: #5B77A3;
+  --color-silver-bright: #2A4A7F;
+  --color-silver-light: #4A5F80;
+  --color-silver-muted: #6B84AB;
   --color-silver-border: rgba(191, 195, 204, 0.32);
   --color-silver-border-focus: rgba(226, 230, 239, 0.65);
 
   /* Purple Ambient Jewel Accent */
-  --color-purple: #7544A8;
-  --color-purple-subtle: rgba(117, 68, 168, 0.22);
-  --color-purple-glow: rgba(117, 68, 168, 0.35);
+  --color-purple: #22B8F0;
+  --color-purple-subtle: rgba(34, 184, 240, 0.22);
+  --color-purple-glow: rgba(34, 184, 240, 0.35);
 
   /* High Contrast Surfaces */
-  --color-white: #FFFFFF;
-  --color-charcoal: #17171D;
+  --color-white: #0B1B3A; /* yk-blue-auth-tokens: text colour on light blue */
+  --color-charcoal: #0B1B3A;
   --color-charcoal-elevated: #1F212B;
   --color-charcoal-hover: #292B38;
-  --color-bg-deep: #0D0E13;
+  --color-bg-deep: #EAF4FF;
 
   /* Feedback States */
-  --color-error: #FF4D5E;
+  --color-error: #D92D4A;
   --color-error-bg: rgba(255, 77, 94, 0.14);
   --color-error-border: rgba(255, 77, 94, 0.45);
 
-  --color-success: #00E676;
+  --color-success: #0A8F63;
   --color-success-bg: rgba(0, 230, 118, 0.14);
   --color-success-border: rgba(0, 230, 118, 0.45);
 

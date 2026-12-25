@@ -19,7 +19,7 @@
 /* AMOLED: true black behind everything, panels float as faint glass */
 .yk-dash[data-amoled="on"]{background:#000;--glass-brd:rgba(255,255,255,.07)}
 .yk-dash[data-amoled="on"]::before{background:
-  radial-gradient(760px 420px at 6% -10%,rgba(117,68,168,.20),transparent 62%),
+  radial-gradient(760px 420px at 6% -10%,rgba(34, 184, 240,.20),transparent 62%),
   radial-gradient(700px 420px at 100% 0%,rgba(0,229,255,.08),transparent 60%),#000}
 html[data-yk-theme="dark"].yk-dash-on,html[data-yk-theme="dark"].yk-dash-on body{background:#0D0D13!important}
 .yk-dash[data-amoled="on"] .yk-side,.yk-dash[data-amoled="on"] .yk-top{background:rgba(6,6,9,.82)}
