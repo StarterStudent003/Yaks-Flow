@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react';
 import { Route, Routes } from 'react-router-dom';
 import DashboardLayout from './DashboardLayout';
+import LockGate from './lock/LockGate';
 import OverviewPage from './OverviewPage';
 import SectionPage from './SectionPage';
 import { SectionSkeleton } from './Skeleton';
@@ -17,13 +18,14 @@ const RiskPage = lazy(() => import('./risk/RiskPage'));
 const MarketPage = lazy(() => import('./market/MarketPage'));
 const TasksPage = lazy(() => import('./tasks/TasksPage'));
 const NewsPage = lazy(() => import('./news/NewsPage'));
+const HeadlinePage = lazy(() => import('./headlines/HeadlinePage'));
 const WakePage = lazy(() => import('./wake/WakePage'));
 const AnalysisPage = lazy(() => import('./analysis/AnalysisPage'));
 
 export default function DashboardRoutes() {
   return (
     <Routes>
-      <Route element={<DashboardLayout />}>
+      <Route element={<LockGate><DashboardLayout /></LockGate>}>
         <Route index element={<OverviewPage />} />
         <Route path="daily-setup" element={<Suspense fallback={<SectionSkeleton />}><DailySetupPage /></Suspense>} />
         <Route path="analysis-perfecta" element={<Suspense fallback={<SectionSkeleton />}><PerfectaPage /></Suspense>} />
@@ -36,6 +38,7 @@ export default function DashboardRoutes() {
         <Route path="risk-management" element={<Suspense fallback={<SectionSkeleton />}><RiskPage /></Suspense>} />
         <Route path="market-intelligence" element={<Suspense fallback={<SectionSkeleton />}><MarketPage /></Suspense>} />
         <Route path="tasks" element={<Suspense fallback={<SectionSkeleton />}><TasksPage /></Suspense>} />
+        <Route path="news/headline/:id" element={<Suspense fallback={<SectionSkeleton />}><HeadlinePage /></Suspense>} />
         <Route path="news" element={<Suspense fallback={<SectionSkeleton />}><NewsPage /></Suspense>} />
         <Route path="wake-up" element={<Suspense fallback={<SectionSkeleton />}><WakePage /></Suspense>} />
         <Route path="analysis-center" element={<Suspense fallback={<SectionSkeleton />}><AnalysisPage /></Suspense>} />

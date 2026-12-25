@@ -17,7 +17,7 @@
 .hb-p.is-ok{color:#047857}
 .hb-act{display:flex;align-items:flex-end;justify-content:space-between;gap:6px;min-height:74px;flex:1 1 100%}
 .hb-act div{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:30px}
-.hb-act i{display:block;width:14px;border-radius:4px;background:linear-gradient(180deg,var(--yk-blue),#22B8F0)}
+.hb-act i{display:block;width:14px;border-radius:4px;background:linear-gradient(180deg,var(--yk-blue),#129DD0)}
 .hb-act b{font-size:11px}
 .hb-act small{font-size:10px;color:var(--muted)}
 .hb-f{display:flex;flex-direction:column;gap:5px;font-size:12.5px;font-weight:600;color:var(--muted)}
@@ -25,7 +25,7 @@
 .hb-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
 .hb-days{display:flex;flex-wrap:wrap;gap:6px}
 .hb-day{min-width:46px;min-height:40px;border-radius:12px;border:1px solid rgba(11, 27, 58,.18);background:#fff;font:inherit;font-weight:600;cursor:pointer}
-.hb-day.is-on{background:#22B8F0;border-color:#22B8F0;color:#fff}
+.hb-day.is-on{background:#129DD0;border-color:#129DD0;color:#fff}
 .hb-err{margin:0;color:var(--danger);font-size:13px;font-weight:600}
 .hb-rlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
 .hb-r{display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:16px;border:1px solid rgba(11, 27, 58,.1);background:rgba(255,255,255,.7)}

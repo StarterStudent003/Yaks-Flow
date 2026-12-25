@@ -22,8 +22,8 @@ export async function alertFor(added: HItem[], now: number): Promise<void> {
   let rang = 0;
   for (const i of hits) {
     const ring = !quiet && rang < MAX_RING;
-    addNews({ id: 'news:' + i.id, title: i.title, body: [i.currency, catLabel(i.cat), IMP_LABEL[i.imp] + ' priority'].join(' · '), at: new Date(now).toISOString(), imp: i.imp, to: '/dashboard/news?tab=headlines' });
-    if (ring) { rang++; await showNow(i.title, i.currency + ' · ' + catLabel(i.cat), '/dashboard/news?tab=headlines').catch(() => undefined); }
+    addNews({ id: 'news:' + i.id, title: i.title, body: [i.currency, catLabel(i.cat), IMP_LABEL[i.imp] + ' priority'].join(' · '), at: new Date(now).toISOString(), imp: i.imp, to: '/dashboard/news/headline/' + encodeURIComponent(i.id) });
+    if (ring) { rang++; await showNow(i.title, i.currency + ' · ' + catLabel(i.cat), '/dashboard/news/headline/' + encodeURIComponent(i.id)).catch(() => undefined); }
   }
   data.set((d) => ({ ...d, alerted: [...d.alerted, ...hits.map((h) => h.id)].slice(-500) }));
 }

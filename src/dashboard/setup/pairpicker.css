@@ -7,7 +7,7 @@
 .ds-pairhits button{display:flex;align-items:center;flex-wrap:wrap;gap:8px;width:100%;min-height:44px;padding:0 12px;border:0;border-radius:12px;background:rgba(11, 27, 58,.05);color:var(--ink);font:inherit;font-weight:600;cursor:pointer;text-align:left}
 .ds-pairhits button small{font-weight:400;color:var(--muted);font-size:12px}
 .ds-pairno{padding:8px 4px;color:var(--muted);font-size:13px}
-.ds-paircip{display:inline-flex;align-items:center;gap:4px;min-height:32px;padding:0 6px 0 12px;border-radius:999px;background:rgba(0,229,255,.16);color:#0A4FB0;font-size:13px;font-weight:600}
+.ds-paircip{display:inline-flex;align-items:center;gap:4px;min-height:32px;padding:0 6px 0 12px;border-radius:999px;background:rgba(0,229,255,.16);color:#083E94;font-size:13px;font-weight:600}
 .ds-paircip button{display:grid;place-items:center;width:24px;height:24px;border:0;border-radius:50%;background:rgba(11, 27, 58,.12);color:inherit;cursor:pointer}
 .yk-dash[data-theme="dark"] .ds-pairbox{background:rgba(255,255,255,.06)}
 .yk-dash[data-theme="dark"] .ds-pairhits button{background:rgba(255,255,255,.08)}

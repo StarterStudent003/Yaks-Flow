@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { Menu } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
+import { useSwipe } from './design/swipe';
 import { useAuth } from '../contexts/AuthContext';
 import { NAV, pathFor } from './nav';
 import { OverviewSkeleton, SectionSkeleton } from './Skeleton';
@@ -99,6 +100,8 @@ export default function DashboardLayout() {
   const tabIndex = tabs.findIndex((n) => n.slug === current.slug);
   const liquidAt = tabIndex === -1 ? 4 : tabIndex;
   const hideBalances = useHideBalances();
+  const dockSwipe = useSwipe({ up: () => setSheet(true) });
+  const sheetSwipe = useSwipe({ down: () => setSheet(false), needTop: true });
   const initial = ((profile?.full_name || user?.email || '?').trim().charAt(0) || '?').toUpperCase();
 
   return (
@@ -152,7 +155,7 @@ export default function DashboardLayout() {
         </footer>
       </div>
 
-      <nav className={'yk-dock yk-mobile-only' + (idle ? ' is-bubble' : '')} aria-label="Primary">
+      <nav className={'yk-dock yk-mobile-only' + (idle ? ' is-bubble' : '')} aria-label="Primary" {...dockSwipe}>
         <div className="yk-dock-tabs" inert={idle}>
           <span className="yk-liquid" aria-hidden="true" style={{ transform: 'translateX(' + liquidAt * 100 + '%)' }} />
           {tabs.map((n) => {
@@ -181,8 +184,9 @@ export default function DashboardLayout() {
       {sheet && (
         <div className="yk-sheet-wrap yk-mobile-only" role="dialog" aria-modal="true" aria-label="All sections">
           <button type="button" className="yk-scrim" aria-label="Close menu" onClick={() => setSheet(false)} />
-          <div className="yk-sheet">
+          <div className="yk-sheet" {...sheetSwipe}>
             <div className="yk-grab" aria-hidden="true" />
+            <div className="yk-sheet-head"><strong>All sections</strong><button type="button" className="yk-iconbtn" aria-label="Close menu" onClick={() => setSheet(false)}><X size={20} aria-hidden="true" /></button></div>
             <div className="yk-sheet-grid">
               {NAV.map((n) => {
                 const Icon = n.icon;

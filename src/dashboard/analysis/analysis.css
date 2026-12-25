@@ -1,8 +1,8 @@
 .ac-page{display:flex;flex-direction:column;gap:14px;max-width:980px}
 .ac-muted{margin:0;font-size:13px;line-height:1.5;opacity:.8}
-.ac-link{background:none;border:0;padding:6px 0;color:var(--purple,#22B8F0);font:inherit;font-weight:700;font-size:13.5px;cursor:pointer;text-decoration:underline}
-.ac-err{padding:10px 14px;border-radius:14px;background:rgba(27, 108, 255,.1);border:1px solid rgba(27, 108, 255,.4);color:#0A3EA8;font-size:13.5px;font-weight:600}
-.ac-bad{margin:0;color:#1B6CFF;font-size:13px;font-weight:600}
+.ac-link{background:none;border:0;padding:6px 0;color:var(--purple,#129DD0);font:inherit;font-weight:700;font-size:13.5px;cursor:pointer;text-decoration:underline}
+.ac-err{padding:10px 14px;border-radius:14px;background:rgba(20, 87, 232,.1);border:1px solid rgba(20, 87, 232,.4);color:#082F94;font-size:13.5px;font-weight:600}
+.ac-bad{margin:0;color:#1457E8;font-size:13px;font-weight:600}
 .ac-lib{display:flex;flex-direction:column;gap:12px}
 .ac-libhead{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .ac-search{flex:1;min-width:200px;display:flex;align-items:center;gap:8px;padding-left:12px;border-radius:14px;border:1px solid var(--glass-brd);background:rgba(255,255,255,.66)}
@@ -16,7 +16,7 @@
 .ac-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:12px}
 .ac-item{position:relative;border-radius:20px;border:1px solid var(--glass-brd);background:rgba(255,255,255,.7);overflow:hidden;box-shadow:0 14px 30px -24px rgba(40,30,80,.6)}
 .ac-itembtn{display:flex;flex-direction:column;width:100%;padding:0;border:0;background:none;text-align:left;cursor:pointer;color:inherit;font:inherit}
-.ac-thumb{display:grid;place-items:center;height:130px;background:linear-gradient(135deg,rgba(34, 184, 240,.14),rgba(0,163,184,.14));overflow:hidden}
+.ac-thumb{display:grid;place-items:center;height:130px;background:linear-gradient(135deg,rgba(18, 157, 208,.14),rgba(0,163,184,.14));overflow:hidden}
 .ac-thumb img{width:100%;height:100%;object-fit:cover;display:block}
 .ac-ph{display:block;width:100%;height:100%;background:linear-gradient(90deg,rgba(0,0,0,.05),rgba(0,0,0,.12),rgba(0,0,0,.05))}
 .ac-itemtxt{display:flex;flex-direction:column;gap:6px;padding:12px 14px 14px}
@@ -76,7 +76,7 @@
 .ac-addrow button{min-height:38px;padding:0 12px;border-radius:999px;border:1px dashed rgba(11, 27, 58,.35);background:transparent;font:inherit;font-weight:700;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;gap:4px;color:inherit}
 .ac-calc{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .ac-calc div{padding:10px;border-radius:14px;background:rgba(11, 27, 58,.05);display:flex;flex-direction:column;gap:2px}.ac-calc small{opacity:.7;font-size:11.5px}.ac-calc b{font-size:16px}
-.ac-calc .is-good{background:rgba(46,158,107,.16)}.ac-calc .is-low{background:rgba(27, 108, 255,.14)}
+.ac-calc .is-good{background:rgba(46,158,107,.16)}.ac-calc .is-low{background:rgba(20, 87, 232,.14)}
 .ac-checks{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
 .ac-checks li{display:flex;align-items:center;gap:6px}.ac-checks label{flex:1;display:flex;gap:10px;align-items:flex-start;min-height:44px;padding:8px 0;font-size:14.5px;line-height:1.4;cursor:pointer}
 .ac-checks input{width:22px;height:22px;margin-top:1px;accent-color:var(--ac);flex:0 0 auto}
@@ -93,7 +93,7 @@
 .ac-tools .ac-sw{width:30px;height:30px;border-radius:50%;border:2px solid rgba(11, 27, 58,.25);padding:0}
 .ac-colors .ac-sw{width:34px;height:34px;border-radius:50%;border:2px solid rgba(11, 27, 58,.25);padding:0}
 .ac-tools2 button:not(.ac-sw){width:34px}
-.ac-sw.is-on{box-shadow:0 0 0 3px #fff,0 0 0 5px var(--ac,#22B8F0)}
+.ac-sw.is-on{box-shadow:0 0 0 3px #fff,0 0 0 5px var(--ac,#129DD0)}
 .ac-tools i{display:block;width:20px;background:currentColor;border-radius:3px}
 .ac-sep{display:none}
 .ac-colors{display:flex;gap:8px;flex-wrap:wrap}

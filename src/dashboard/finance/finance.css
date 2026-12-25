@@ -1,6 +1,6 @@
 .fin-h{margin:0;font-size:15px}
 .fin-big{margin:0;font-family:"Times New Roman",Times,serif;font-size:clamp(26px,3vw,34px);font-weight:700;font-variant-numeric:tabular-nums}
-.fin-pos{color:#0A4FB0}.fin-neg{color:#C8192E}
+.fin-pos{color:#083E94}.fin-neg{color:#C8192E}
 .fin-split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .fin-mini{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
 .fin-mini li{display:flex;justify-content:space-between;gap:10px;padding:9px 2px;border-top:1px solid rgba(11, 27, 58,.07);font-size:14px}

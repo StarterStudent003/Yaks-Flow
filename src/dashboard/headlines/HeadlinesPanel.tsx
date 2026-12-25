@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ExternalLink, RefreshCw } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { Switch } from '../kit';
 import { usePairs } from '../setup/pairs';
 import { useSmart } from '../smart/core/store';
@@ -51,7 +52,8 @@ function Row({ i, now }: { i: HItem; now: number }) {
         <span className="hl-cat">{catLabel(i.cat)}</span>
         {now - i.published <= 30 * 60000 && <span className="hl-new">Breaking</span>}
       </div>
-      <a className="hl-title" href={i.link} target="_blank" rel="noopener noreferrer">{i.title}<ExternalLink size={13} aria-hidden="true" /></a>
+      <Link className="hl-title" to={'/dashboard/news/headline/' + encodeURIComponent(i.id)}>{i.title}</Link>
+      <a className="hl-ext" href={i.link} target="_blank" rel="noopener noreferrer"><ExternalLink size={13} aria-hidden="true" /> Open at the source</a>
       <div className="hl-meta">
         <span>{SOURCES.find((s) => s.id === i.sourceId)?.org ?? i.sourceId}</span>
         <span>Published {clock(i.published)}</span>

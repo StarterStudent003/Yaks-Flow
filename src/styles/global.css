@@ -4,10 +4,10 @@
 
 :root {
   /* Brand Core Colors */
-  --color-crimson: #1B6CFF;
-  --color-crimson-hover: #3E8BFF;
-  --color-crimson-glow: rgba(27, 108, 255, 0.38);
-  --color-crimson-subtle: rgba(27, 108, 255, 0.12);
+  --color-crimson: #1457E8;
+  --color-crimson-hover: #2D74F0;
+  --color-crimson-glow: rgba(20, 87, 232, 0.38);
+  --color-crimson-subtle: rgba(20, 87, 232, 0.12);
 
   /* Electric Blue High-Luminance Illumination */
   --color-electric-blue: #1260E8;
@@ -18,22 +18,22 @@
   /* Silver High-Reflective Spectrum */
   --color-silver: #5B77A3;
   --color-silver-bright: #2A4A7F;
-  --color-silver-light: #4A5F80;
+  --color-silver-light: #3F5578;
   --color-silver-muted: #6B84AB;
   --color-silver-border: rgba(191, 195, 204, 0.32);
   --color-silver-border-focus: rgba(226, 230, 239, 0.65);
 
   /* Purple Ambient Jewel Accent */
-  --color-purple: #22B8F0;
-  --color-purple-subtle: rgba(34, 184, 240, 0.22);
-  --color-purple-glow: rgba(34, 184, 240, 0.35);
+  --color-purple: #129DD0;
+  --color-purple-subtle: rgba(18, 157, 208, 0.22);
+  --color-purple-glow: rgba(18, 157, 208, 0.35);
 
   /* High Contrast Surfaces */
   --color-white: #0B1B3A; /* yk-blue-auth-tokens: text colour on light blue */
   --color-charcoal: #0B1B3A;
   --color-charcoal-elevated: #1F212B;
   --color-charcoal-hover: #292B38;
-  --color-bg-deep: #EAF4FF;
+  --color-bg-deep: #DDEBFD;
 
   /* Feedback States */
   --color-error: #D92D4A;

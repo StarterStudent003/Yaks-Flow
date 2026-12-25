@@ -5,9 +5,9 @@
 .cs-pop h3:first-child{margin-top:0}
 .cs-sw{display:flex;flex-wrap:wrap;gap:8px}
 .cs-chip{position:relative;width:34px;height:34px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(11, 27, 58,.25);cursor:pointer;padding:0}
-.cs-chip.is-on{box-shadow:0 0 0 2px #22B8F0}
+.cs-chip.is-on{box-shadow:0 0 0 2px #129DD0}
 .cs-chip.is-auto{background:linear-gradient(135deg,#fff 50%,#0B1B3A 50%)}
-.cs-custom{background:conic-gradient(#1B6CFF,#F5B301,#2EC27E,#00B8D4,#22B8F0,#1B6CFF);overflow:hidden}
+.cs-custom{background:conic-gradient(#1457E8,#F5B301,#2EC27E,#00B8D4,#129DD0,#1457E8);overflow:hidden}
 .cs-custom input{position:absolute;inset:-6px;width:60px;height:60px;opacity:0;cursor:pointer}
 .cs-seg{display:flex;gap:4px;padding:3px;border-radius:12px;background:rgba(11, 27, 58,.06)}
 .cs-seg button{flex:1;min-height:38px;border:0;border-radius:10px;background:transparent;font:inherit;font-size:13px;font-weight:600;color:#6a6a78;cursor:pointer}
@@ -16,7 +16,7 @@
 .cs-tog{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:42px;padding:0 10px;border:1px solid rgba(11, 27, 58,.1);border-radius:12px;background:transparent;font:inherit;font-size:13px;font-weight:600;color:inherit;cursor:pointer;text-align:left}
 .cs-tog i{flex:0 0 auto;width:30px;height:18px;border-radius:99px;background:rgba(11, 27, 58,.2);position:relative;transition:background .2s}
 .cs-tog i::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;transition:transform .2s}
-.cs-tog.is-on i{background:linear-gradient(135deg,#22B8F0,#3DDCF5)}
+.cs-tog.is-on i{background:linear-gradient(135deg,#129DD0,#3DDCF5)}
 .cs-tog.is-on i::after{transform:translateX(12px)}
 .cs-note{margin:12px 0 8px;font-size:12px;color:#6a6a78}
 .cs-reset{min-height:40px;padding:0 14px;border-radius:12px;border:1px solid rgba(11, 27, 58,.14);background:transparent;font:inherit;font-weight:600;color:inherit;cursor:pointer}

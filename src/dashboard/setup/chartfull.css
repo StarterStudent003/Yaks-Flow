@@ -3,7 +3,7 @@
 .ds-fs:active{transform:scale(.97)}
 .ds-sw{position:relative;display:block;width:46px;height:28px;border-radius:99px;background:rgba(11, 27, 58,.18);transition:background .25s}
 .ds-sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(11, 27, 58,.3);transition:transform .3s cubic-bezier(.34,1.5,.5,1)}
-.ds-fs[aria-checked="true"] .ds-sw{background:linear-gradient(135deg,#22B8F0,#3DDCF5)}
+.ds-fs[aria-checked="true"] .ds-sw{background:linear-gradient(135deg,#129DD0,#3DDCF5)}
 .ds-fs[aria-checked="true"] .ds-sw::after{transform:translateX(18px)}
 .ds-fsbar{display:none}
 .ds-fsgrow{flex:1}

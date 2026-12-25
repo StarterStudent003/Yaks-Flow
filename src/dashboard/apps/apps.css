@@ -5,7 +5,7 @@
 @media (prefers-reduced-motion:reduce){.ap-spin{animation:none}}
 .ap-note{padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.7);border:1px solid rgba(11, 27, 58,.1);font-size:13.5px}
 .ap-sync{color:var(--muted);font-size:12.5px;line-height:1.4}
-.ap-bad{color:#0B4FD6;font-size:12.5px}
+.ap-bad{color:#0A3FBF;font-size:12.5px}
 .ap-pick{display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:16px;background:rgba(255,255,255,.65);border:1px solid rgba(11, 27, 58,.1)}
 .ap-pick-h{display:flex;gap:8px;flex-wrap:wrap}
 .ap-pick-h .yk-in{flex:1 1 180px}
@@ -15,7 +15,7 @@
 .ap-name{flex:1;min-width:0;display:flex;flex-direction:column}
 .ap-name small{color:var(--muted);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ap-ico{width:40px;height:40px;border-radius:10px;flex:0 0 auto;object-fit:cover}
-.ap-letter{display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#22B8F0,#1B6CFF);color:#fff;font-weight:800}
+.ap-letter{display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#129DD0,#1457E8);color:#fff;font-weight:800}
 .ap-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
 .ap-card{display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:16px;background:rgba(255,255,255,.75);border:1px solid rgba(11, 27, 58,.1)}
 .ap-top{display:flex;align-items:center;gap:12px;min-width:0}

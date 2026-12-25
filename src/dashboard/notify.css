@@ -18,5 +18,5 @@
 .yk-sound button{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:12px;border:1px solid var(--glass-brd);background:#fff;font:inherit;font-weight:600;font-size:13px;color:var(--ink);cursor:pointer}
 .yk-dash[data-theme="dark"] .yk-sound{background:rgba(255,255,255,.05)}
 .yk-dash[data-theme="dark"] .yk-sound button{background:rgba(255,255,255,.08)}
-.yk-vol{width:100%;accent-color:#22B8F0;min-height:32px}
+.yk-vol{width:100%;accent-color:#129DD0;min-height:32px}
 /* yk-eof */
