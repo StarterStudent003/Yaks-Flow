@@ -7,6 +7,7 @@ import { Switch } from '../kit';
 import { requestNotifPermission } from '../smart/notifications/native';
 import { openExactAlarmSettings } from '../wake/native';
 import { getNewsCache, SOURCE_NAME } from '../news/feed';
+import { data as headlineData } from '../headlines/store';
 import { probe, useHealth } from './health';
 import type { Probe } from './health';
 import { getReminders } from './reminders';
@@ -53,6 +54,7 @@ export function HealthPanel() {
   useEffect(() => { load(); const t = window.setInterval(load, 8000); return () => window.clearInterval(t); }, [list]);
 
   const news = getNewsCache().fetchedAt;
+  const heads = Math.max(0, ...Object.values(headlineData.use().src).map((x) => x.lastOk));
   const mine = getReminders().filter((r) => r.on).length;
   const delivered = p ? [...p.delivered].length : 0;
   return (
@@ -72,6 +74,7 @@ export function HealthPanel() {
           <Row label="Last scheduling run" tone={h.at === 0 ? 'idle' : h.ok ? 'good' : 'bad'} value={h.at === 0 ? 'Not yet' : h.ok ? 'OK, ' + ago(h.at) : 'Failed, ' + ago(h.at)} note={h.ok ? (h.at ? h.count + ' alarms placed' : undefined) : h.err} />
           <Row label="Last news download" tone={news ? 'good' : 'idle'} value={ago(news)} note={'Source: ' + SOURCE_NAME} />
           <Row label="Connection" tone={p?.online === false ? 'warn' : 'good'} value={p?.online === false ? 'Offline' : 'Online'} />
+          <Row label="Last headlines read" tone={heads ? 'good' : 'idle'} value={ago(heads)} note="Central bank headlines, read only while the app is open." />
           <Row label="Server push (Firebase)" tone="idle" value="Not set up" note="Pushes from a server, such as breaking news while the app is closed, need Firebase and an internet connection. This is a later step." />
           <Row label="Device registration" tone="idle" value="Not needed yet" note="Only needed once server push exists." />
           <Row label="Failed notifications" tone={h.ok ? 'good' : 'bad'} value={h.ok ? '0 known' : '1 scheduling failure'} note="Android does not tell the app when a notification fails to appear, so only scheduling failures can be shown." />

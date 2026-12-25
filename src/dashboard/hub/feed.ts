@@ -35,13 +35,22 @@ const mergeArchive = (cur: Item[], add: Item[]): Item[] => {
 /** Record something that really arrived on this phone while the app was open. */
 export function recordReceived(title: string, body: string, channel: string): void {
   const news = channel === 'yk-news-alarm' || channel === 'yk-news-soft';
-  const minute = Math.floor(Date.now() / 60000);
+  const now = Date.now();
+  const twin = hub.get().archive.find((x) => x.id.startsWith('news:') && x.title === title && Math.abs(Date.parse(x.at) - now) < 120000);
+  if (twin) { hub.set((h) => ({ ...h, archive: h.archive.map((x) => (x.id === twin.id ? { ...x, delivered: true } : x)) })); return; }
+  const minute = Math.floor(now / 60000);
   const item: Item = {
     id: 'rcv:' + minute + ':' + title.slice(0, 40), title, body, at: new Date().toISOString(),
     cat: news ? 'calendar' : 'reminder', pri: channel === 'yk-news-alarm' ? 'high' : 'normal', tone: news ? 'red' : 'purple',
     to: news ? '/dashboard/news' : '/dashboard/notifications', delivered: true,
   };
   hub.set((h) => ({ ...h, archive: mergeArchive(h.archive, [item]) }));
+}
+
+/** A market headline that passed the person's alert rules. It is not marked delivered until the phone confirms it showed one. */
+export function addNews(n: { id: string; title: string; body: string; at: string; imp: Pri; to: string }): void {
+  const item: Item = { id: n.id, title: n.title, body: n.body, at: n.at, cat: 'market', pri: n.imp, tone: n.imp === 'critical' || n.imp === 'high' ? 'red' : 'aqua', to: n.to };
+  hub.set((h) => { const m = mergeArchive(h.archive, [item]); return m === h.archive ? h : { ...h, archive: m }; });
 }
 
 /** Keeps a longer history than the bell does, and notes system notifications that really arrived. Mounted once. */

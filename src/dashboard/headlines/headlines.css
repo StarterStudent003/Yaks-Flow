@@ -1,0 +1,25 @@
+.hl{display:flex;flex-direction:column;gap:12px}
+.hl-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.hl-bar .yk-fhint{flex:1 1 200px}
+.hl-warn{padding:10px 12px;border-radius:12px;background:rgba(180,83,9,.12);color:#B45309;font-size:13px;font-weight:600}
+.hl-chips{display:flex;flex-wrap:wrap;gap:8px}
+.hl-chip{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid rgba(23,23,29,.14);background:rgba(255,255,255,.7);color:var(--ink);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.hl-chip.is-on{background:#7544A8;border-color:#7544A8;color:#fff}
+.hl-more summary{cursor:pointer;font-weight:600;font-size:13.5px;padding:6px 0}
+.hl-rule{display:flex;flex-direction:column;gap:10px;padding-top:8px}
+.hl-sel{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600}
+.hl-list,.hl-src{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.hl-item,.hl-src li{padding:12px;border-radius:14px;border:1px solid rgba(23,23,29,.1);background:rgba(255,255,255,.75);display:flex;flex-direction:column;gap:6px}
+.hl-tags{display:flex;flex-wrap:wrap;gap:6px}
+.hl-cur,.hl-cat,.hl-imp,.hl-new,.hl-st{display:inline-block;padding:2px 8px;border-radius:8px;font-size:11.5px;font-weight:700;background:rgba(23,23,29,.07)}
+.hl-cur{background:rgba(117,68,168,.14);color:#7544A8}
+.hl-imp-critical,.hl-new,.hl-st-outage{background:rgba(200,25,46,.14);color:#C8192E}
+.hl-imp-high,.hl-st-delayed{background:rgba(180,83,9,.14);color:#B45309}
+.hl-st-ok{background:rgba(4,120,87,.14);color:#047857}
+.hl-title{display:flex;gap:6px;align-items:flex-start;font-weight:700;line-height:1.3;color:var(--ink);text-decoration:none;overflow-wrap:anywhere}
+.hl-title:hover{text-decoration:underline}
+.hl-meta{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--muted)}
+.hl-h{margin:12px 0 0;font-size:16px}
+.hl-src li{align-items:flex-start}
+.hl-lbl{font-size:12.5px;color:var(--muted);margin-bottom:-4px}
+/* yk-eof */

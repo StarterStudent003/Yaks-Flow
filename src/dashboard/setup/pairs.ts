@@ -20,3 +20,4 @@ export function removePair(p: string): void {
 }
 export function resetPairs(): void { store.set({ v: 1, list: [...BASIC] }); }
 // yk-eof
+export function getPairs(): string[] { return store.get().list; }

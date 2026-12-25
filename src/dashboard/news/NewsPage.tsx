@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { AlarmClock, Bell, BellOff, BellRing, Building2, CalendarOff, CircleDot, Flame, Home, LineChart, RefreshCw, Smile, Ship, Users } from 'lucide-react';
+import { Newspaper, AlarmClock, Bell, BellOff, BellRing, Building2, CalendarOff, CircleDot, Flame, Home, LineChart, RefreshCw, Smile, Ship, Users } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import Shell, { useTab } from '../shell';
 import { Pill, Seg, Switch } from '../kit';
@@ -16,9 +16,10 @@ import type { NewsEvent } from './feed';
 import { wantsAlarm } from './plan';
 import { PATTERNS, setNews, setOverride, useNewsSettings } from './store';
 import type { PatternId } from './store';
+import HeadlinesPanel from '../headlines/HeadlinesPanel';
 import './news.css';
 
-const TABS = [{ id: 'news', label: 'News', icon: Flame }, { id: 'alarms', label: 'Alarms', icon: AlarmClock }] as const;
+const TABS = [{ id: 'news', label: 'News', icon: Flame }, { id: 'headlines', label: 'Headlines', icon: Newspaper }, { id: 'alarms', label: 'Alarms', icon: AlarmClock }] as const;
 const ICON: Record<CatId, LucideIcon> = { inflation: Flame, jobs: Users, bank: Building2, growth: LineChart, housing: Home, trade: Ship, sentiment: Smile, other: CircleDot, holiday: CalendarOff };
 
 const hm = (t: number): string => new Date(t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
@@ -229,7 +230,7 @@ export default function NewsPage() {
   const [tab, go] = useTab(TABS);
   return (
     <Shell title="Economic News" lead="Every important news release, in plain words, with alarms you can trust." tabs={TABS} tab={tab} onTab={go} tone="red">
-      <div className="nw-page">{tab === 'news' ? <NewsTab /> : <AlarmsTab />}</div>
+      <div className="nw-page">{tab === 'news' ? <NewsTab /> : tab === 'headlines' ? <HeadlinesPanel /> : <AlarmsTab />}</div>
     </Shell>
   );
 }
