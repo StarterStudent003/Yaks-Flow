@@ -122,4 +122,17 @@ html body .admin-stat-value, html body .admin-stat-header { color: var(--yk-navy
 @media (prefers-reduced-motion: reduce) {
   html body .auth-viewport > .brand-logo-container .brand-logo-3d-frame, html body .auth-viewport > .brand-logo-container .brand-logo-3d-frame::after { animation: none !important; }
 }
+
+/* v1.0.26: session loader shows the logo once, with a glossy progress sweep */
+.auth-viewport > div > .yaks-loader-wrapper .yk-tiles { display: none; }
+.auth-viewport > div > .yaks-loader-wrapper::before {
+  content: ""; display: block; width: 168px; height: 6px; border-radius: 6px;
+  background: linear-gradient(90deg, rgba(20, 87, 232, .18), rgba(20, 87, 232, .18)) , rgba(255, 255, 255, .6);
+  box-shadow: inset 0 1px 2px rgba(10, 63, 191, .25), 0 1px 0 rgba(255, 255, 255, .8);
+  background-image: linear-gradient(90deg, transparent 0, #1457E8 40%, #12B5E0 60%, transparent 100%);
+  background-size: 60% 100%; background-repeat: no-repeat; background-position: -60% 0;
+  animation: ykSweep 1.3s ease-in-out infinite;
+}
+@keyframes ykSweep { to { background-position: 160% 0; } }
+@media (prefers-reduced-motion: reduce) { .auth-viewport > div > .yaks-loader-wrapper::before { animation: none; background-position: 20% 0; } }
 /* yk-eof */

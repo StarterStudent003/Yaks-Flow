@@ -35,7 +35,7 @@ export default function ChannelList({ onNew, onProfile, onAdmin }: { onNew: () =
     const name = c.kind === 'dm' ? (peer?.display_name ?? 'Direct message') : c.name;
     return (
       <button key={c.id} type="button" className={'fm-ch' + (c.id === f.activeId ? ' is-on' : '') + (c.unread > 0 ? ' is-unread' : '')} onClick={() => f.open(c.id)} aria-current={c.id === f.activeId ? 'true' : undefined}>
-        {c.kind === 'dm' ? <Avatar p={peer} size={46} online={peer ? f.online.has(peer.user_id) : false} /> : <span className="fm-chicon" aria-hidden="true">{c.name.trim().charAt(0).toUpperCase() || '#'}</span>}
+        {c.kind === 'dm' ? <Avatar p={peer} size={46} online={peer ? f.online.has(peer.user_id) : false} /> : <span className="fm-chicon" aria-hidden="true">{(c.name ?? '').trim().charAt(0).toUpperCase() || '#'}</span>}
         <span className="fm-chtxt">
           <span className="fm-chrow"><b>{c.kind === 'announcement' && <Megaphone size={13} />}{c.kind === 'private' && <Lock size={13} />}{name}</b>{c.last && <time>{when(c.last.created_at)}</time>}</span>
           <span className="fm-chrow"><small>{snippetOf(c)}</small>

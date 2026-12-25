@@ -6,7 +6,7 @@ export const ACCENTS = ['#7544A8', '#C8192E', '#00B8D4', '#E0A100', '#2E9E6B', '
 interface Mini { display_name: string; avatar_kind: FProfile['avatar_kind']; avatar_value: string; accent: string }
 
 export function initialsOf(name: string): string {
-  const parts = name.trim().split(/\s+/).filter((x) => x !== '');
+  const parts = (name ?? '').trim().split(/\s+/).filter((x) => x !== '');
   const s = parts.length >= 2 ? parts[0].charAt(0) + parts[1].charAt(0) : (parts[0] ?? '?').slice(0, 2);
   return s.toUpperCase();
 }

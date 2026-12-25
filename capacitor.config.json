@@ -8,7 +8,7 @@
   "plugins": {
     "LocalNotifications": {
       "smallIcon": "ic_stat_yaks",
-      "iconColor": "#C8192E"
+      "iconColor": "#1457E8"
     }
   }
 }
