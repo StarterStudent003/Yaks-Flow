@@ -1,0 +1,31 @@
+/* Maintainer Console in the light glossy blue identity (1.0.27). Scoped to the console, not the sign-in page. */
+.mt-wrap { background: linear-gradient(180deg, #EAF2FE 0%, #DDEBFD 55%, #CFE2FB 100%); color: #082255; }
+.mt-wrap h1, .mt-wrap h2, .mt-wrap h3, .mt-wrap b, .mt-wrap strong, .mt-wrap label { color: #082255; }
+.mt-wrap .mt-fine, .mt-wrap .mt-ph p, .mt-wrap .mt-stat span, .mt-wrap .mt-plain, .mt-wrap .mt-plain span, .mt-wrap small { color: #3F5578; }
+.mt-wrap .mt-top { background: rgba(255, 255, 255, .78); border-bottom: 1px solid rgba(20, 87, 232, .18); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: 0 6px 20px rgba(10, 63, 191, .1); }
+.mt-wrap .mt-tab { background: rgba(255, 255, 255, .7); border-color: rgba(20, 87, 232, .2); color: #0A3FBF; }
+.mt-wrap .mt-tab.is-on { background: linear-gradient(180deg, #3A7BFF, #1457E8 60%, #0A3FBF); border-color: #0A3FBF; color: #fff; box-shadow: 0 6px 14px rgba(20, 87, 232, .35); }
+.mt-wrap .mt-panel, .mt-wrap .mt-stat, .mt-wrap .mt-user, .mt-wrap .mt-item, .mt-wrap .mt-tool {
+  background: rgba(255, 255, 255, .82); border: 1px solid rgba(20, 87, 232, .16); color: #082255;
+  box-shadow: 0 8px 24px rgba(10, 63, 191, .09), inset 0 1px 0 #fff;
+}
+.mt-wrap .mt-user { border-radius: 14px; padding: 12px; }
+.mt-wrap .mt-in, .mt-wrap select.mt-in { background: #fff; color: #082255; border: 1px solid rgba(20, 87, 232, .3); }
+.mt-wrap .mt-in::placeholder { color: #6F83A3; }
+.mt-wrap .mt-in:focus { border-color: #1457E8; box-shadow: 0 0 0 3px rgba(20, 87, 232, .22); }
+.mt-wrap .mt-btn { background: linear-gradient(180deg, #3A7BFF, #1457E8 60%, #0A3FBF); border-color: #0A3FBF; color: #fff; box-shadow: 0 6px 14px rgba(20, 87, 232, .3), inset 0 1px 0 rgba(255, 255, 255, .35); }
+.mt-wrap .mt-btn.is-ghost { background: rgba(255, 255, 255, .85); border-color: rgba(20, 87, 232, .28); color: #0A3FBF; box-shadow: none; }
+.mt-wrap .mt-btn.is-danger { background: #FDECEE; border-color: rgba(200, 25, 46, .45); color: #B3122A; box-shadow: none; }
+.mt-wrap .mt-btn.is-armed, .mt-wrap .mt-btn.is-danger.is-armed { background: #C8192E; border-color: #9E1020; color: #fff; }
+.mt-wrap .mt-note.is-err { background: #FDECEE; border-color: rgba(20, 87, 232, .4); color: #9E1020; }
+.mt-wrap .mt-note.is-ok { background: #E6F7EE; border-color: rgba(30, 140, 90, .4); color: #14643F; }
+.mt-wrap .mt-pill { background: #E4EEFD; color: #3F5578; border: 1px solid rgba(20, 87, 232, .2); }
+.mt-wrap .mt-pill.is-info { background: #D2E3FA; color: #0A3FBF; }
+.mt-wrap .mt-pill.is-bad { background: #FDECEE; color: #B3122A; border-color: rgba(200, 25, 46, .35); }
+.mt-wrap .mt-chip { background: #fff; color: #0A3FBF; border-color: rgba(20, 87, 232, .25); }
+.mt-wrap .mt-chip.is-on { background: #1457E8; color: #fff; }
+.mt-wrap .mt-audit, .mt-wrap .mt-il, .mt-wrap .mt-num { color: #082255; }
+.mt-wrap hr { border-color: rgba(20, 87, 232, .15); }
+
+.mt-wrap button.mt-btn[type="submit"] { background: linear-gradient(180deg, #3A7BFF, #1457E8 60%, #0A3FBF) !important; border: 1px solid #0A3FBF !important; color: #fff !important; box-shadow: 0 6px 14px rgba(20, 87, 232, .3), inset 0 1px 0 rgba(255, 255, 255, .35) !important; }
+/* yk-eof */

@@ -5,11 +5,13 @@ import LoadingDots from '../../components/LoadingDots';
 import { useAuth } from '../../contexts/AuthContext';
 import { supabase } from '../../lib/supabase';
 import SettingsTab from './SettingsTab';
+import TeamTab from './TeamTab';
 import { AnnouncementsTab, AuditTab, OverviewTab, ToolsTab, UsersTab } from './Tabs';
 import './maintain.css';
+import './console-blue.css';
 
 const TABS = [
-  ['overview', 'Overview'], ['settings', 'Settings'], ['users', 'Users'], ['announce', 'Announcements'], ['audit', 'Audit log'], ['tools', 'Tools'],
+  ['overview', 'Overview'], ['team', 'Team access'], ['settings', 'Settings'], ['users', 'Users'], ['announce', 'Announcements'], ['audit', 'Audit log'], ['tools', 'Tools'],
 ] as const;
 type Tab = typeof TABS[number][0];
 
@@ -17,6 +19,7 @@ export default function MaintainerConsole() {
   const navigate = useNavigate();
   const { isLoading, isAuthenticated, signOut } = useAuth();
   const [ok, setOk] = useState<boolean | null>(null);
+  const [owner, setOwner] = useState(false);
   const [tab, setTab] = useState<Tab>('overview');
   const [key, setKey] = useState(0);
 
@@ -27,6 +30,7 @@ export default function MaintainerConsole() {
       const s = (data ?? {}) as { is_maintainer?: unknown; aal2?: unknown };
       if (live) setOk(!error && s.is_maintainer === true && s.aal2 === true);
     });
+    void supabase.rpc('m_is_owner').then(({ data, error }) => { if (live) setOwner(!error && data === true); });
     return () => { live = false; };
   }, [isLoading, isAuthenticated]);
 
@@ -45,12 +49,13 @@ export default function MaintainerConsole() {
         <button type="button" className="mt-btn is-ghost mt-small" onClick={() => { void signOut().then(() => navigate('/maintainer/login', { replace: true })); }}>Sign out</button>
       </header>
       <nav className="mt-tabs" role="tablist" aria-label="Console sections">
-        {TABS.map(([id, label]) => (
+        {TABS.filter(([id]) => id !== 'team' || owner).map(([id, label]) => (
           <button key={id} type="button" role="tab" aria-selected={tab === id} className={'mt-tab' + (tab === id ? ' is-on' : '')} onClick={() => setTab(id)}>{label}</button>
         ))}
       </nav>
       <main className="mt-main">
         {tab === 'overview' && <OverviewTab refreshKey={key} onChanged={bump} />}
+        {tab === 'team' && owner && <TeamTab />}
         {tab === 'settings' && <SettingsTab onChanged={bump} />}
         {tab === 'users' && <UsersTab />}
         {tab === 'announce' && <AnnouncementsTab />}
