@@ -3,7 +3,8 @@ import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-do
 import { Menu, X } from 'lucide-react';
 import { useSwipe } from './design/swipe';
 import { useAuth } from '../contexts/AuthContext';
-import { NAV, pathFor } from './nav';
+import { NAV, navFor, pathFor } from './nav';
+import { useWho } from './clients/who';
 import { OverviewSkeleton, SectionSkeleton } from './Skeleton';
 import { SKELETON_MS } from './loading';
 import { useIdle } from './useIdle';
@@ -91,8 +92,10 @@ export default function DashboardLayout() {
     try { localStorage.setItem(KEY, next ? '1' : '0'); } catch { /* ignore */ }
   };
 
+  const who = useWho();
+  const navList = navFor(who.role, who.staff);
   const current =
-    NAV.slice(1).find((n) => pathname === pathFor(n.slug) || pathname.startsWith(pathFor(n.slug) + '/')) ?? NAV[0];
+    navList.slice(1).find((n) => pathname === pathFor(n.slug) || pathname.startsWith(pathFor(n.slug) + '/')) ?? NAV[0];
   const isOverview = current.slug === 'overview';
   const CurrentIcon = current.icon;
 
@@ -111,7 +114,7 @@ export default function DashboardLayout() {
           <img className="yk-logo" src={LOGO} alt="Yaks Trading Flow" width={176} height={165} decoding="async" />
         </div>
         <nav className="yk-nav" aria-label="Main navigation">
-          {NAV.map((n) => {
+          {navList.map((n) => {
             const Icon = n.icon;
             return (
               <NavLink key={n.slug} to={pathFor(n.slug)} end={n.slug === 'overview'} title={n.label}
@@ -188,7 +191,7 @@ export default function DashboardLayout() {
             <div className="yk-grab" aria-hidden="true" />
             <div className="yk-sheet-head"><strong>All sections</strong><button type="button" className="yk-iconbtn" aria-label="Close menu" onClick={() => setSheet(false)}><X size={20} aria-hidden="true" /></button></div>
             <div className="yk-sheet-grid">
-              {NAV.map((n) => {
+              {navList.map((n) => {
                 const Icon = n.icon;
                 return (
                   <NavLink key={n.slug} to={pathFor(n.slug)} end={n.slug === 'overview'}

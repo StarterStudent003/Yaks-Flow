@@ -6,12 +6,13 @@ import { useAuth } from '../../contexts/AuthContext';
 import { supabase } from '../../lib/supabase';
 import SettingsTab from './SettingsTab';
 import TeamTab from './TeamTab';
+import ClientsPanel from '../clients/ClientsPanel';
 import { AnnouncementsTab, AuditTab, OverviewTab, ToolsTab, UsersTab } from './Tabs';
 import './maintain.css';
 import './console-blue.css';
 
 const TABS = [
-  ['overview', 'Overview'], ['team', 'Team access'], ['settings', 'Settings'], ['users', 'Users'], ['announce', 'Announcements'], ['audit', 'Audit log'], ['tools', 'Tools'],
+  ['overview', 'Overview'], ['team', 'Team access'], ['clients', 'Clients'], ['settings', 'Settings'], ['users', 'Users'], ['announce', 'Announcements'], ['audit', 'Audit log'], ['tools', 'Tools'],
 ] as const;
 type Tab = typeof TABS[number][0];
 
@@ -56,6 +57,7 @@ export default function MaintainerConsole() {
       <main className="mt-main">
         {tab === 'overview' && <OverviewTab refreshKey={key} onChanged={bump} />}
         {tab === 'team' && owner && <TeamTab />}
+        {tab === 'clients' && <ClientsPanel />}
         {tab === 'settings' && <SettingsTab onChanged={bump} />}
         {tab === 'users' && <UsersTab />}
         {tab === 'announce' && <AnnouncementsTab />}
