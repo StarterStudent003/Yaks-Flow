@@ -4,6 +4,8 @@ import { SOURCES } from './sources';
 import { IMP_LABEL, catLabel } from './classify';
 import { data } from './store';
 import type { Imp } from './classify';
+import './headlines.css';
+import { HeadlineRead } from '../market/MarketRead';
 import '../design/blue.css';
 
 const clock = (t: number): string => new Date(t).toLocaleString([], { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
@@ -48,6 +50,7 @@ export default function HeadlinePage() {
           <div><dt>Priority</dt><dd>{IMP_LABEL[item.imp]}</dd></div>
         </dl>
         <p className="hp-why">{WHY[item.imp]} Priority is set from keywords in the title. It says nothing about what a price will do.</p>
+        <HeadlineRead title={item.title} currency={item.currency} />
         <a className="yk-btn" href={item.link} target="_blank" rel="noopener noreferrer"><ExternalLink size={16} aria-hidden="true" /> Read it at the source</a>
       </article>
     </div>

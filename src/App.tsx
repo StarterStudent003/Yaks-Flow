@@ -10,6 +10,9 @@ const ForgotPassword = lazy(() => import('./pages/ForgotPassword'));
 const TwoFactorAuth = lazy(() => import('./pages/TwoFactorAuth'));
 const AdminHome = lazy(() => import('./pages/AdminHome'));
 import { lazy, Suspense } from 'react';
+/** The Owner app is built with VITE_APP_MODE=owner and opens the owner page directly. */
+const OWNER = import.meta.env.VITE_APP_MODE === 'owner';
+const HOME = OWNER ? '/maintainer' : '/login';
 const DashboardRoutes = lazy(() => import('./dashboard/DashboardRoutes'));
 
 export const App: React.FC = () => {
@@ -17,7 +20,7 @@ export const App: React.FC = () => {
     <AuthProvider>
       <BrowserRouter><AppConfig>
         <Suspense fallback={null}><Routes>
-          <Route path="/login" element={<Login />} />
+          <Route path="/login" element={OWNER ? <Navigate to="/maintainer/login" replace /> : <Login />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/verify-2fa" element={<TwoFactorAuth />} />
           <Route path="/maintainer/login" element={<MaintainerLogin />} />
@@ -26,8 +29,8 @@ export const App: React.FC = () => {
             <Route path="/admin" element={<Navigate to="/dashboard" replace />} />
             <Route path="/welcome" element={<AdminHome />} />
           </Route>
-          <Route path="/" element={<Navigate to="/login" replace />} />
-          <Route path="*" element={<Navigate to="/login" replace />} />
+          <Route path="/" element={<Navigate to={HOME} replace />} />
+          <Route path="*" element={<Navigate to={HOME} replace />} />
           <Route element={<ProtectedRoute />}>
             <Route path="/dashboard/*" element={<Suspense fallback={null}><DashboardRoutes /></Suspense>} />
           </Route>

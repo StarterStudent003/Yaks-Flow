@@ -8,7 +8,7 @@ permissions:
 jobs:
   apk:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 60
     env:
       VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
       VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
@@ -38,23 +38,32 @@ jobs:
       - name: Build the APK
         run: |
           chmod +x android/gradlew
-          cd android && ./gradlew assembleRelease --no-daemon
+          cd android && ./gradlew assembleDebug --no-daemon
       - name: Name the APK
         id: v
         run: |
           V=$(node -p "require('./package.json').version")
-          cp android/app/build/outputs/apk/release/app-release.apk "yaks-trading-flow-v$V.apk"
+          cp android/app/build/outputs/apk/debug/app-debug.apk "yaks-trading-flow-v$V-debug.apk"
           echo "v=$V" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
         with:
           name: yaks-trading-flow-apk
           path: yaks-trading-flow-v*.apk
+      - name: Build the separate Owner app
+        continue-on-error: true
+        run: bash scripts/build-owner-apk.sh
+      - uses: actions/upload-artifact@v4
+        if: ${{ hashFiles('yaks-owner-v*.apk') != '' }}
+        with:
+          name: yaks-owner-apk
+          path: yaks-owner-v*.apk
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ steps.v.outputs.v }}
           name: Yaks Trading Flow v${{ steps.v.outputs.v }}
-          prerelease: false
-          make_latest: true
-          body: "Test build for Android. Open the APK file on your phone and allow installs from this source."
-          files: yaks-trading-flow-v*.apk
+          prerelease: true
+          body: "Test builds for Android. yaks-trading-flow is the main app. yaks-owner is the separate Owner app. Open the APK on your phone and allow installs from this source."
+          files: |
+            yaks-trading-flow-v*.apk
+            yaks-owner-v*.apk
 # yk-eof

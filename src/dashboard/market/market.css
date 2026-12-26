@@ -1,0 +1,22 @@
+.mr { margin-top: 12px; padding: 14px; border-radius: 16px; background: rgba(255, 255, 255, .88); border: 1px solid rgba(20, 87, 232, .18); color: #082255; display: flex; flex-direction: column; gap: 8px; }
+.mr h2 { margin: 0; font-size: 1.02rem; color: #082255; }
+.mr p { margin: 0; font-size: .9rem; line-height: 1.5; color: #082255; }
+.mr .mr-why, .mr .mr-none { color: #3F5578; }
+.mr-ev > summary { cursor: pointer; font-weight: 700; color: #0A3FBF; font-size: .9rem; min-height: 32px; display: flex; align-items: center; }
+.mr-stance { display: inline-flex; gap: 8px; align-items: baseline; align-self: flex-start; padding: 6px 12px; border-radius: 999px; font-weight: 800; font-size: .88rem; background: #E4EEFD; color: #0A3FBF; }
+.mr-stance.is-strong { background: #E6F7EE; color: #14643F; }
+.mr-stance.is-weak { background: #FDECEE; color: #9E1020; }
+.mr-calls { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.mr-call { display: inline-flex; align-items: center; gap: 4px; padding: 5px 10px; border-radius: 10px; font-size: .84rem; font-weight: 600; }
+.mr-call.is-buy { background: #E6F7EE; color: #14643F; border: 1px solid rgba(30, 140, 90, .4); }
+.mr-call.is-sell { background: #FDECEE; color: #9E1020; border: 1px solid rgba(200, 25, 46, .35); }
+.mr-sc { padding: 10px; border-radius: 12px; background: #fff; border: 1px solid rgba(20, 87, 232, .14); display: flex; flex-direction: column; gap: 4px; }
+.mr-sc span { font-size: .86rem; color: #3F5578; }
+.mr-sc.is-strong { border-left: 4px solid #1E8C5A; }
+.mr-sc.is-weak { border-left: 4px solid #1457E8; }
+.mr-how { font-size: .86rem; color: #082255; }
+.mr-how summary { cursor: pointer; font-weight: 700; color: #0A3FBF; min-height: 30px; display: flex; align-items: center; }
+.mr-how ul { margin: 4px 0 0; padding-left: 1.1rem; display: grid; gap: 4px; color: #3F5578; }
+.mr-disc { display: flex; gap: 6px; align-items: flex-start; font-size: .78rem !important; color: #3F5578 !important; }
+.nw-card > .mr-ev { grid-column: 1 / -1; margin-top: 0; }
+/* yk-eof */

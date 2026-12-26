@@ -17,6 +17,7 @@ import { wantsAlarm } from './plan';
 import { PATTERNS, setNews, setOverride, useNewsSettings } from './store';
 import type { PatternId } from './store';
 import HeadlinesPanel from '../headlines/HeadlinesPanel';
+import { EventRead } from '../market/MarketRead';
 import './news.css';
 
 const TABS = [{ id: 'news', label: 'News', icon: Flame }, { id: 'headlines', label: 'Headlines', icon: Newspaper }, { id: 'alarms', label: 'Alarms', icon: AlarmClock }] as const;
@@ -70,6 +71,7 @@ function Card({ e, now, cat, ring, on, onToggle }: { e: NewsEvent; now: number; 
           {on ? <BellRing size={22} aria-hidden="true" /> : ring ? <Bell size={22} aria-hidden="true" /> : <BellOff size={22} aria-hidden="true" />}
         </button>
       )}
+      {e.impact !== 'holiday' && <EventRead title={e.title} currency={e.currency} forecast={e.forecast} />}
     </li>
   );
 }

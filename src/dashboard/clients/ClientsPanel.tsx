@@ -4,6 +4,8 @@ import { makePassword, passwordProblem } from '../maintain/TeamTab';
 import './clients.css';
 
 interface C { id: string; email: string; full_name: string | null; created_at: string; last_sign_in_at: string | null; blocked: boolean; reason: string }
+interface MM { client_id: string; mentor_id: string; mentor_name: string }
+interface Ch { id: string; name: string }
 interface Rep { id: string; title: string; audience: string; created_at: string }
 type Note = { kind: 'ok' | 'err'; text: string } | null;
 
@@ -55,10 +57,17 @@ export default function ClientsPanel() {
   const [rt, setRt] = useState('');
   const [rb, setRb] = useState('');
   const [pick, setPick] = useState<string[]>([]);
+  const [mm, setMm] = useState<MM[]>([]);
+  const [ch, setCh] = useState<Ch[]>([]);
+  const [mpick, setMpick] = useState<Record<string, string>>({});
 
   const load = useCallback(async (s: string) => {
     const r = await supabase.rpc('c_list', { p_search: s, p_limit: 200 });
     if (r.error) setNote({ kind: 'err', text: r.error.message }); else setRows((r.data ?? []) as C[]);
+    const m1 = await supabase.rpc('c_mentor_map');
+    if (!m1.error) setMm((m1.data ?? []) as MM[]);
+    const m2 = await supabase.rpc('c_mentor_choices');
+    if (!m2.error) setCh((m2.data ?? []) as Ch[]);
     const x = await supabase.from('shared_reports').select('id,title,audience,created_at').order('created_at', { ascending: false }).limit(30);
     if (!x.error) setReps((x.data ?? []) as Rep[]);
   }, []);
@@ -141,6 +150,20 @@ export default function ClientsPanel() {
             <div><b>{c.email}</b>{c.blocked && <span className="cl-pill is-bad">blocked</span>}</div>
             <small>{c.full_name || 'No name'} · added {fmt(c.created_at)} · last sign-in {fmt(c.last_sign_in_at)}</small>
             {c.blocked && c.reason !== '' && <small>Reason: {c.reason}</small>}
+            <div className="cl-mentors">
+              <small>Mentors: {mm.filter((x) => x.client_id === c.id).length === 0 ? 'none yet' : ''}</small>
+              {mm.filter((x) => x.client_id === c.id).map((x) => (
+                <div key={x.mentor_id} className="cl-bar"><b style={{ flex: 1 }}>{x.mentor_name}</b>
+                  <button type="button" className="cl-btn cl-ghost cl-small" onClick={() => void act('c_set_mentor', { p_client: c.id, p_mentor: x.mentor_id, p_on: false }, 'Mentor removed.')}>Remove</button></div>
+              ))}
+              <div className="cl-bar">
+                <select className="cl-in" style={{ flex: '1 1 9rem' }} aria-label={'Mentor for ' + c.email} value={mpick[c.id] ?? ''} onChange={(ev) => setMpick({ ...mpick, [c.id]: ev.target.value })}>
+                  <option value="">Choose a mentor</option>
+                  {ch.filter((o) => !mm.some((x) => x.client_id === c.id && x.mentor_id === o.id)).map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
+                </select>
+                <button type="button" className="cl-btn cl-ghost cl-small" disabled={(mpick[c.id] ?? '') === ''} onClick={() => { void act('c_set_mentor', { p_client: c.id, p_mentor: mpick[c.id] ?? '', p_on: true }, 'Mentor added.'); setMpick({ ...mpick, [c.id]: '' }); }}>Add mentor</button>
+              </div>
+            </div>
             <div className="cl-bar">
               <input className="cl-in" style={{ flex: '1 1 10rem' }} type="text" autoComplete="off" spellCheck={false} placeholder="New password" aria-label={'New password for ' + c.email} value={np[c.id] ?? ''} onChange={(ev) => setNp({ ...np, [c.id]: ev.target.value })} />
               <button type="button" className="cl-btn cl-ghost cl-small" onClick={() => setNp({ ...np, [c.id]: makePassword() })}>Random</button>

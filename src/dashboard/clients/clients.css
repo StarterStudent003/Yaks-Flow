@@ -45,4 +45,22 @@ textarea.cl-in { padding: 10px 12px; min-height: 96px; line-height: 1.45; resize
 
 .cl-btn[type="submit"] { background: linear-gradient(180deg, #3A7BFF, #1457E8 60%, #0A3FBF) !important; border: 1px solid #0A3FBF !important; color: #fff !important; box-shadow: 0 6px 14px rgba(20, 87, 232, .3), inset 0 1px 0 rgba(255, 255, 255, .35) !important; }
 .cl-btn[type="submit"]:disabled { opacity: .5; }
+
+
+.cl-sub { margin: 4px 0 0; font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; color: #3F5578; }
+.cl-conv b { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.cl-conv b time { margin-left: auto; font-weight: 500; font-size: .74rem; color: #3F5578; }
+.cl-conv.is-mentor { background: #EAF2FE; }
+.cl-day { align-self: center; margin: 8px 0 2px; padding: 2px 12px; border-radius: 999px; background: rgba(20, 87, 232, .12); color: #0A3FBF; font-size: .74rem; font-weight: 700; }
+.cl-bub.is-pending { opacity: .65; }
+.cl-send { min-width: 48px; padding: 0 12px; }
+.cl-back { display: none; gap: 4px; }
+/* Phone: the list OR the chat fills the screen, like a real messaging app. */
+@media (max-width: 819px) {
+  .cl-msgs.has-thread .cl-side { display: none; }
+  .cl-msgs.has-thread .cl-back { display: inline-flex; align-items: center; }
+  .cl-msgs.has-thread .cl-thread { max-height: none; height: calc(100dvh - 330px); min-height: 220px; }
+}
+.cl-mentors { display: flex; flex-direction: column; gap: 6px; }
+.cl-mentors .cl-bar { gap: 6px; }
 /* yk-eof */
