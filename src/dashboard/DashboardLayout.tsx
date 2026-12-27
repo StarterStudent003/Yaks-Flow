@@ -6,6 +6,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { NAV, navFor, pathFor } from './nav';
 import { useWho } from './clients/who';
 import { useBackNav } from './backnav';
+import LiveDock from './live/LiveDock';
 import { OverviewSkeleton, SectionSkeleton } from './Skeleton';
 import { SKELETON_MS } from './loading';
 import { useIdle } from './useIdle';
@@ -186,6 +187,7 @@ export default function DashboardLayout() {
 
       <SmartRoot />
 
+      <LiveDock />
       {sheet && (
         <div className="yk-sheet-wrap yk-mobile-only" role="dialog" aria-modal="true" aria-label="All sections">
           <button type="button" className="yk-scrim" aria-label="Close menu" onClick={() => setSheet(false)} />

@@ -1,6 +1,6 @@
 import {
   LayoutDashboard, CalendarDays, ShieldCheck, Wallet, MessageSquare, BookOpen,
-  Globe, Gauge, BarChart3, ListChecks, Bell, Settings, Newspaper, AlarmClock, Layers, Mail, FileText, Users,
+  Globe, Gauge, BarChart3, ListChecks, Bell, Settings, Newspaper, AlarmClock, Layers, Mail, FileText, Users, Tv,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
@@ -40,6 +40,9 @@ export const NAV: NavSection[] = [
   { slug: 'news', label: 'Economic News', short: 'News', icon: Newspaper, tone: 'red',
     purpose: 'Every important news release, in plain words, with alarms.',
     subs: ['News', 'Alarms'] },
+  { slug: 'live-news', label: 'Live News', short: 'Live', icon: Tv, tone: 'red',
+    purpose: 'Watch live news video while the news is released.',
+    subs: ['Live video'] },
   { slug: 'wake-up', label: 'Wake Up for Trading', short: 'Wake Up', icon: AlarmClock, tone: 'red',
     purpose: 'Reminders from 2 hours before each trading session until it closes.',
     subs: ['Sessions', 'Alarms'] },
