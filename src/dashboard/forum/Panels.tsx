@@ -3,6 +3,7 @@ import { Ban, Camera, MessageCircle, Search, ShieldCheck, VolumeX } from 'lucide
 import { api } from './backend';
 import Avatar from './Avatar';
 import { shrinkImage } from './media';
+import { LastSeenToggle } from './extras';
 import Sheet from './Sheet';
 import { useForum } from './store';
 import type { FAudit, FMessage, FProfile, FReport } from './types';
@@ -50,6 +51,7 @@ export function ProfileEditor({ onClose }: { onClose: () => void }) {
       <label className="fm-lab">Display name<input className="yk-in" value={display} maxLength={40} onChange={(e) => setDisplay(e.target.value)} /></label>
       <label className="fm-lab">Username<input className="yk-in" value={username} maxLength={24} onChange={(e) => setUsername(e.target.value)} aria-invalid={!okUn} /><small className="fm-muted">3 to 24 letters, numbers or _. Used for @mentions.</small></label>
       <label className="fm-lab">About<input className="yk-in" value={status} maxLength={80} onChange={(e) => setStatus(e.target.value)} placeholder="Watching gold" /></label>
+      <LastSeenToggle />
       <button type="button" className="yk-btn" disabled={busy || display.trim() === '' || !okUn} onClick={() => void save()}>Save profile</button>
     </Sheet>
   );

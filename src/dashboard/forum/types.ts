@@ -1,5 +1,5 @@
 export type Kind = 'text' | 'image' | 'video' | 'audio' | 'file' | 'poll' | 'event' | 'system';
-export type ChannelKind = 'public' | 'announcement' | 'private' | 'dm';
+export type ChannelKind = 'public' | 'announcement' | 'private' | 'dm' | 'group' | 'channel';
 export type AvatarKind = 'emoji' | 'upload' | 'initials';
 
 export interface FProfile {
@@ -14,6 +14,8 @@ export interface FChannel {
   id: string; slug: string; name: string; topic: string; icon: string; kind: ChannelKind;
   position: number; slowmode_seconds: number; archived: boolean; members: string[];
   unread: number; mention_unread: number;
+  photo?: string; created_by?: string | null; member_count?: number; admins?: string[]; my_role?: '' | 'admin' | 'member';
+  invite_code?: string | null; can_post?: boolean;
   last: { user_id: string | null; kind: Kind; snippet: string; created_at: string } | null;
 }
 
@@ -49,6 +51,11 @@ export type LiveEvent =
   | { type: 'members' };
 export interface Room { setTyping: (channelId: string | null) => void; leave: () => void; }
 export interface RoomState { online: string[]; typing: { userId: string; channelId: string }[]; }
+
+export interface FStatusItem { id: string; kind: 'text' | 'image'; body: string; bg: string; media_path: string | null; created_at: string; viewed: boolean; views: number | null; }
+export interface FStatusGroup { user_id: string; items: FStatusItem[]; all_viewed: boolean; latest: string; }
+export interface FDirEntry { id: string; slug: string; name: string; topic: string; icon: string; photo: string; subscribers: number; subscribed: boolean; }
+export interface FSubscriber { user_id: string; role: 'admin' | 'member'; joined: string; }
 
 export interface ForumApi {
   me(): Promise<{ userId: string; profile: FProfile }>;
@@ -87,5 +94,30 @@ export interface ForumApi {
   avatarUrl(path: string): string;
   subscribe(onEvent: (e: LiveEvent) => void): () => void;
   joinRoom(userId: string, onState: (s: RoomState) => void): Room;
+  // groups, channels, status, last seen
+  createGroup(name: string, topic: string, icon: string, members: string[]): Promise<FChannel>;
+  createBroadcast(name: string, topic: string, icon: string): Promise<FChannel>;
+  chatEdit(id: string, name: string, topic: string, icon: string, photo: string | null): Promise<FChannel>;
+  chatMember(channelId: string, userId: string, add: boolean): Promise<void>;
+  chatAdminSet(channelId: string, userId: string, admin: boolean): Promise<void>;
+  chatLeave(channelId: string): Promise<void>;
+  joinByCode(code: string): Promise<FChannel>;
+  rotateInvite(channelId: string): Promise<string>;
+  directory(): Promise<FDirEntry[]>;
+  setSubscribed(channelId: string, on: boolean): Promise<void>;
+  channelSubscribers(channelId: string): Promise<FSubscriber[]>;
+  views(channelId: string, ids: string[], mark: boolean): Promise<Record<string, number>>;
+  touch(): Promise<void>;
+  setPrivacy(hide: boolean): Promise<boolean>;
+  myPrivacy(): Promise<boolean>;
+  lastSeen(ids: string[]): Promise<Record<string, string>>;
+  statusFeed(): Promise<FStatusGroup[]>;
+  statusPost(kind: 'text' | 'image', body: string, bg: string, media: string | null): Promise<FStatusItem>;
+  statusView(id: string): Promise<void>;
+  statusViewers(id: string): Promise<{ user_id: string; viewed_at: string }[]>;
+  statusDelete(id: string): Promise<void>;
+  uploadStatus(file: Blob): Promise<string>;
+  statusUrls(paths: string[]): Promise<Record<string, string>>;
+  subscribeExtras(onEvent: () => void): () => void;
 }
 // yk-eof

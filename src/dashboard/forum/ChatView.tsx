@@ -3,7 +3,9 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { ArrowDown, ChevronLeft, Copy, Flag, Info, Pencil, Pin, PinOff, MessageCircle, Reply, Search, Trash2, Users, X } from 'lucide-react';
 import { api } from './backend';
 import Avatar from './Avatar';
+import ChatIcon from './ChatIcon';
 import Composer from './Composer';
+import { ViewCount, lastSeenText, useExtras } from './extras';
 import MessageItem from './MessageItem';
 import { QUICK_REACTIONS } from './emoji';
 import { useForum } from './store';
@@ -22,6 +24,7 @@ interface Props { onBack: () => void; onMembers: () => void; onInfo: () => void;
 
 export default function ChatView(p: Props) {
   const f = useForum();
+  const x = useExtras();
   const { active, messages, me } = f;
   const box = useRef<HTMLDivElement | null>(null);
   const stick = useRef<boolean>(true);
@@ -74,8 +77,8 @@ export default function ChatView(p: Props) {
     if (b.scrollTop < 120 && f.hasMore && !f.loadingMore) void f.loadOlder();
   };
 
-  const canPost = !!active && !active.archived && (active.kind !== 'announcement' || isStaff) && !(me?.muted_until && Date.parse(me.muted_until) > Date.now());
-  const why = !active ? '' : active.archived ? 'This channel is archived.' : active.kind === 'announcement' && !isStaff ? 'Only admins and moderators can post here.' : 'You are muted. You can read but not post.';
+  const canPost = !!active && !active.archived && (active.kind === 'channel' ? active.can_post === true : (active.kind !== 'announcement' || isStaff)) && !(me?.muted_until && Date.parse(me.muted_until) > Date.now());
+  const why = !active ? '' : active.archived ? 'This channel is archived.' : active.kind === 'channel' ? 'Only the admins of this channel can post.' : active.kind === 'announcement' && !isStaff ? 'Only admins and moderators can post here.' : 'You are muted. You can read but not post.';
 
   const react = useCallback(async (m: FMessage, e: string) => { const r = await f.act(() => api.react(m.id, e)); if (r) f.patch(r); }, [f]);
   const openMenu = useCallback((m: FMessage, at: { x: number; y: number }) => setMenu({ m, x: at.x, y: at.y, more: false }), []);
@@ -93,6 +96,16 @@ export default function ChatView(p: Props) {
     if (active?.kind === 'dm' && peers.some((x) => f.online.has(x))) return 'delivered';
     return 'sent';
   };
+  const dmPeerId = active?.kind === 'dm' ? (active.members.find((y) => y !== f.meId) ?? '') : '';
+  useEffect(() => { if (dmPeerId !== '') x.need([dmPeerId]); }, [dmPeerId, f.online, x]); // eslint-disable-line react-hooks/exhaustive-deps
+  const chanId = active?.kind === 'channel' ? active.id : '';
+  const tailId = messages.length > 0 ? messages[messages.length - 1].id : '';
+  useEffect(() => {
+    if (chanId === '' || messages.length === 0) return;
+    const ids = messages.filter((y) => !y.temp).slice(-40).map((y) => y.id);
+    const t = window.setTimeout(() => x.loadViews(chanId, ids, true), 600);
+    return () => window.clearTimeout(t);
+  }, [chanId, tailId]); // eslint-disable-line react-hooks/exhaustive-deps
   const items: ReactElement[] = [];
   let divided = f.initialUnread === 0;
   const firstUnread = f.initialUnread > 0 ? messages.length - f.initialUnread : -1;
@@ -104,17 +117,20 @@ export default function ChatView(p: Props) {
     const first = !group(prev); const last = !group(next);
     items.push(
       <MessageItem key={m.temp ?? m.id} m={m} author={f.byId(m.user_id)} me={f.meId} meName={(me?.username ?? '').toLowerCase()} byName={byName} byId={f.byId}
-        first={first} last={last} showName={first && active?.kind !== 'dm'} flash={f.flashId === m.id} canMod={isStaff}
+        first={first} last={last} showName={first && active?.kind !== 'dm' && active?.kind !== 'channel'} flash={f.flashId === m.id} canMod={isStaff}
         onMenu={openMenu} onReact={(x, e) => void react(x, e)} onOpenMedia={openMedia} onJump={jump} onProfile={p.onProfile}
         onChange={f.patch} onRetry={f.retry} onDiscard={f.discard} receipt={m.user_id === f.meId ? receiptOf(m) : 'sent'}
         onReply={(x) => { if (canPost) { setReplyTo(x); setEditing(null); } }} />);
+    if (active?.kind === 'channel' && !m.deleted_at && !m.temp && (x.views[m.id] ?? 0) > 0) items.push(<div key={'v' + m.id} className="fm-viewrow"><ViewCount n={x.views[m.id] ?? 0} /></div>);
   });
 
   if (!active) return <div className="fm-empty"><Users size={34} /><b>Pick a channel</b><span>Choose a channel on the left to start talking.</span></div>;
   const dmPeer = active.kind === 'dm' ? f.byId(active.members.find((x) => x !== f.meId) ?? null) : undefined;
   const title = active.kind === 'dm' ? (dmPeer?.display_name ?? 'Direct message') : active.name;
   const sub = f.typingNames.length > 0 ? (f.typingNames.slice(0, 2).join(', ') + (f.typingNames.length > 1 ? ' are' : ' is') + ' typing…')
-    : active.kind === 'dm' ? (dmPeer && f.online.has(dmPeer.user_id) ? 'Online' : dmPeer?.status_text ?? '') : active.topic;
+    : active.kind === 'dm' ? (dmPeer ? (lastSeenText(x.seen[dmPeer.user_id], f.online.has(dmPeer.user_id)) || (dmPeer.status_text ?? '')) : '')
+    : active.kind === 'group' ? (active.member_count ?? active.members.length) + ' members' + (active.members.filter((y) => f.online.has(y)).length > 0 ? ' · ' + active.members.filter((y) => f.online.has(y)).length + ' online' : '')
+    : active.kind === 'channel' ? (active.member_count ?? 0) + ' subscribers' : active.topic;
 
   const m = menu?.m;
   const mine = !!m && m.user_id === f.meId;
@@ -126,7 +142,7 @@ export default function ChatView(p: Props) {
       <header className="fm-head">
         <button type="button" className="fm-ic fm-back" onClick={p.onBack} aria-label="Back to channels"><ChevronLeft size={22} /></button>
         <button type="button" className="fm-title" onClick={p.onInfo}>
-          {active.kind === 'dm' ? <Avatar p={dmPeer} size={40} online={dmPeer ? f.online.has(dmPeer.user_id) : false} /> : <span className="fm-chicon" aria-hidden="true">{active.icon}</span>}
+          {active.kind === 'dm' ? <Avatar p={dmPeer} size={40} online={dmPeer ? f.online.has(dmPeer.user_id) : false} /> : (active.kind === 'group' || active.kind === 'channel') ? <ChatIcon c={active} size={40} /> : <span className="fm-chicon" aria-hidden="true">{active.icon}</span>}
           <span><b>{title}</b><small className={f.typingNames.length > 0 ? 'is-typing' : ''}>{sub}</small></span>
         </button>
         <button type="button" className="fm-ic" onClick={p.onSearch} aria-label="Search messages"><Search size={20} /></button>

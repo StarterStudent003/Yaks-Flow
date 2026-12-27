@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowLeft, Send } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
+import { pingPerson, useInbox, usePair } from './live';
 import './clients.css';
 
 interface Conv { id: string; other_id: string; other_name: string; other_kind: string; last_body: string | null; last_at: string; unread: number }
@@ -34,7 +35,9 @@ export default function MessagesPage() {
   const [text, setText] = useState('');
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
+  const [meId, setMeId] = useState('');
   const last = useRef(0);
+  const curRef = useRef<Cur | null>(null);
   const box = useRef<HTMLDivElement | null>(null);
   const ta = useRef<HTMLTextAreaElement | null>(null);
 
@@ -45,7 +48,8 @@ export default function MessagesPage() {
   useEffect(() => {
     void loadConvs();
     void supabase.rpc('msg_my_people').then(({ data }) => setPeople(((data ?? []) as Person[])));
-    const t = window.setInterval(() => { if (!document.hidden) void loadConvs(); }, 15000);
+    void supabase.auth.getUser().then(({ data }) => setMeId(data.user?.id ?? ''));
+    const t = window.setInterval(() => { if (!document.hidden) void loadConvs(); }, 30000);
     return () => window.clearInterval(t);
   }, [loadConvs]);
 
@@ -71,9 +75,18 @@ export default function MessagesPage() {
     last.current = 0; setMsgs([]);
     if (!cur || cur.id === '') return;
     void pull(cur.id, 0);
-    const t = window.setInterval(() => { if (!document.hidden) void pull(cur.id, last.current); }, 4000);
+    const t = window.setInterval(() => { if (!document.hidden) void pull(cur.id, last.current); }, 10000);
     return () => window.clearInterval(t);
   }, [cur, pull]);
+  curRef.current = cur;
+  const pair = usePair(meId, cur?.with ?? '');
+  // A message for you arrives at once: the sender pings your inbox, then we fetch.
+  useInbox(meId, (from) => {
+    void loadConvs();
+    const c = curRef.current;
+    if (c && c.id !== '' && c.with === from) void pull(c.id, last.current);
+    else if (c && c.id === '' && c.with === from) { void supabase.rpc('msg_conversations_list').then(({ data }) => { const x = ((data ?? []) as Conv[]).find((y) => y.other_id === from); if (x) setCur({ ...c, id: x.id }); }); }
+  });
   useEffect(() => { const b = box.current; if (b) b.scrollTop = b.scrollHeight; }, [msgs]);
   useEffect(() => { const e = ta.current; if (e) { e.style.height = 'auto'; e.style.height = Math.min(120, e.scrollHeight) + 'px'; } }, [text]);
 
@@ -86,6 +99,7 @@ export default function MessagesPage() {
     const { error } = await supabase.rpc('msg_send', { p_to: cur.with, p_body: body });
     setBusy(false);
     if (error) { setErr(error.message); setMsgs((m) => m.filter((x) => x.id !== temp.id)); setText(body); return; }
+    if (meId !== '') pingPerson(cur.with, meId);
     const { data } = await supabase.rpc('msg_conversations_list');
     const list = (data ?? []) as Conv[];
     setConvs(list);
@@ -152,18 +166,19 @@ export default function MessagesPage() {
               <button type="button" className="cl-btn cl-ghost cl-small cl-back" onClick={() => setCur(null)} aria-label="Back to chats"><ArrowLeft size={16} aria-hidden="true" /> Chats</button>
               <h2 style={{ flex: 1 }}>{cur.name}</h2>
               {cur.kind === 'staff' && <span className="cl-pill is-staff">staff</span>}
+              <small className={'cl-live' + (pair.typing ? ' is-typing' : '')} aria-live="polite">{pair.typing ? 'typing…' : pair.online ? 'Online' : ''}</small>
             </div>
             <div className="cl-thread" ref={box} role="log" aria-live="polite">
               {msgs.length === 0 && <div className="cl-empty">Say hello to {cur.name}.</div>}
               {msgs.map((m, i) => (
                 <div key={m.id} style={{ display: 'contents' }}>
                   {(i === 0 || dayKey(msgs[i - 1]?.created_at ?? m.created_at) !== dayKey(m.created_at)) && <div className="cl-day">{dayLabel(m.created_at)}</div>}
-                  <div className={'cl-bub' + (m.mine ? ' is-mine' : '') + (m.pending ? ' is-pending' : '')}>{m.body}<small>{hm(m.created_at)}{m.mine ? (m.pending ? ' · sending' : m.read_at ? ' · read' : ' · sent') : ''}</small></div>
+                  <div className={'cl-bub' + (m.mine ? ' is-mine' : '') + (m.pending ? ' is-pending' : '')}>{m.body}<small>{hm(m.created_at)}{m.mine ? (m.pending ? ' · sending' : m.read_at ? ' · read' : pair.online ? ' · delivered' : ' · sent') : ''}</small></div>
                 </div>
               ))}
             </div>
             <form className="cl-compose" onSubmit={(e) => { e.preventDefault(); void send(); }}>
-              <textarea ref={ta} className="cl-in" rows={1} value={text} maxLength={2000} placeholder="Write a message" aria-label="Message" onChange={(e) => setText(e.target.value)}
+              <textarea ref={ta} className="cl-in" rows={1} value={text} maxLength={2000} placeholder="Write a message" aria-label="Message" onChange={(e) => { setText(e.target.value); if (e.target.value !== '') pair.sendTyping(); }}
                 onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !('ontouchstart' in window)) { e.preventDefault(); void send(); } }} />
               <button type="submit" className="cl-btn cl-send" disabled={busy || text.trim() === ''} aria-label="Send"><Send size={18} aria-hidden="true" /></button>
             </form>

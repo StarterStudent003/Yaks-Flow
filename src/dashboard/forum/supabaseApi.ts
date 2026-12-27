@@ -1,14 +1,14 @@
 import type { RealtimeChannel } from '@supabase/supabase-js';
 import { supabase } from '../../lib/supabase';
 import type {
-  FAudit, FChannel, FMessage, FProfile, FReport, ForumApi, LiveEvent, PostArgs, ProfileInput, Room, RoomState,
+  FAudit, FChannel, FDirEntry, FStatusGroup, FStatusItem, FSubscriber, FMessage, FProfile, FReport, ForumApi, LiveEvent, PostArgs, ProfileInput, Room, RoomState,
 } from './types';
 
 class ForumError extends Error {}
 
 async function rpc<T>(name: string, args?: Record<string, unknown>): Promise<T> {
   const { data, error } = await supabase.rpc(name, args);
-  if (error) throw new ForumError(error.message);
+  if (error) throw new ForumError(/could not find the function|schema cache/i.test(error.message) ? 'This needs yaks-supabase-v131.sql to be run in Supabase first.' : error.message);
   return data as T;
 }
 
@@ -125,6 +125,49 @@ export const supabaseApi: ForumApi = {
   },
   avatarUrl: (path) => supabase.storage.from('forum-avatars').getPublicUrl(path).data.publicUrl,
 
+  // ---- groups, channels, status, last seen
+  createGroup: (name, topic, icon, members) => rpc<FChannel>('forum_create_group', { p_name: name, p_topic: topic, p_icon: icon, p_members: members }),
+  createBroadcast: (name, topic, icon) => rpc<FChannel>('forum_create_broadcast', { p_name: name, p_topic: topic, p_icon: icon }),
+  chatEdit: (id, name, topic, icon, photo) => rpc<FChannel>('forum_chat_edit', { p_id: id, p_name: name, p_topic: topic, p_icon: icon, p_photo: photo }),
+  async chatMember(channelId, uid, add) { await rpc<null>('forum_chat_member', { p_channel: channelId, p_user: uid, p_add: add }); },
+  async chatAdminSet(channelId, uid, admin) { await rpc<null>('forum_chat_admin_set', { p_channel: channelId, p_user: uid, p_admin: admin }); },
+  async chatLeave(channelId) { await rpc<null>('forum_chat_leave', { p_channel: channelId }); },
+  joinByCode: (code) => rpc<FChannel>('forum_join_by_code', { p_code: code }),
+  rotateInvite: (channelId) => rpc<string>('forum_rotate_invite', { p_channel: channelId }),
+  directory: () => rpc<FDirEntry[]>('forum_channel_directory'),
+  async setSubscribed(channelId, on) { await rpc<unknown>('forum_subscribe', { p_channel: channelId, p_on: on }); },
+  channelSubscribers: (channelId) => rpc<FSubscriber[]>('forum_channel_subscribers', { p_channel: channelId }),
+  async views(channelId, ids, mark) { return (await rpc<Record<string, number> | null>('forum_views', { p_channel: channelId, p_ids: ids, p_mark: mark })) ?? {}; },
+  async touch() { await rpc<null>('forum_touch'); },
+  async setPrivacy(hide) { return (await rpc<boolean>('forum_set_privacy', { p_hide: hide })) === true; },
+  async myPrivacy() { return (await rpc<boolean>('forum_my_privacy')) === true; },
+  async lastSeen(ids) { return (await rpc<Record<string, string> | null>('forum_last_seen', { p_users: ids })) ?? {}; },
+  async statusFeed() { return (await rpc<FStatusGroup[] | null>('forum_status_feed')) ?? []; },
+  statusPost: (kind, body, bg, media) => rpc<FStatusItem>('forum_status_post', { p_kind: kind, p_body: body, p_bg: bg, p_media: media }),
+  async statusView(id) { await rpc<null>('forum_status_view', { p_id: id }); },
+  async statusViewers(id) { return (await rpc<{ user_id: string; viewed_at: string }[] | null>('forum_status_viewers', { p_id: id })) ?? []; },
+  async statusDelete(id) { await rpc<null>('forum_status_delete', { p_id: id }); },
+  async uploadStatus(file) {
+    const uid = await userId();
+    const path = uid + '/' + uuid() + '.webp';
+    const { error } = await supabase.storage.from('forum-status').upload(path, file, { contentType: 'image/webp', cacheControl: '86400', upsert: false });
+    if (error) throw new ForumError(/bucket not found/i.test(error.message) ? 'This needs yaks-supabase-v131.sql to be run in Supabase first.' : error.message);
+    return path;
+  },
+  async statusUrls(paths) {
+    const out: Record<string, string> = {};
+    const { data } = await supabase.storage.from('forum-status').createSignedUrls(paths, 3600);
+    for (const d of data ?? []) if (d.path && d.signedUrl) out[d.path] = d.signedUrl;
+    return out;
+  },
+  // Its own live channel: if the 1.0.31 SQL has not been run yet, only this one fails, never the messages.
+  subscribeExtras(onEvent: () => void) {
+    const ch = supabase.channel('yk-forum-extra-' + uuid());
+    ch.on('postgres_changes', { event: '*', schema: 'public', table: 'forum_status' }, () => onEvent());
+    ch.subscribe();
+    return () => { void supabase.removeChannel(ch); };
+  },
+
   subscribe(onEvent: (e: LiveEvent) => void) {
     const ch = supabase.channel('yk-forum-db-' + uuid());
     const on = (table: string, key: string | null) => {
@@ -134,7 +177,7 @@ export const supabaseApi: ForumApi = {
           const id = dbPayloadMessageId(row, 'id');
           const channelId = dbPayloadMessageId(row, 'channel_id');
           if (id) onEvent({ type: 'message', id, channelId });
-        } else if (key) {
+        } else if (table === 'forum_channel_members') { onEvent({ type: 'channels' }); } else if (key) {
           const id = dbPayloadMessageId(row, key);
           if (id) onEvent({ type: 'message', id, channelId: null });
         } else if (table === 'forum_channels') onEvent({ type: 'channels' });
@@ -150,6 +193,7 @@ export const supabaseApi: ForumApi = {
     on('forum_profiles', null);
     on('forum_staff', null);
     on('forum_sanctions', null);
+    on('forum_channel_members', null); // added to a group, or a subscriber joins: lists update at once (live after the 1.0.31 SQL)
     ch.subscribe();
     return () => { void supabase.removeChannel(ch); };
   },

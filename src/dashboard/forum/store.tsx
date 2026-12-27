@@ -63,6 +63,8 @@ export function ForumProvider({ children, initialSlug, onSlug }: { children: Rea
   const roomRef = useRef<{ setTyping: (c: string | null) => void; leave: () => void } | null>(null);
   const seen = useRef<Set<string>>(new Set());
   const chTimer = useRef<number>(0);
+  const pinnedRef = useRef<FMessage[]>([]);
+  pinnedRef.current = pinned;
   const slugRef = useRef({ initialSlug, onSlug });
   slugRef.current = { initialSlug, onSlug };
 
@@ -182,13 +184,21 @@ export function ForumProvider({ children, initialSlug, onSlug }: { children: Rea
             const isNew = !seen.current.has(m.id);
             seen.current.add(m.id);
             if (loaded) upsert(m);
-            if (m.channel_id === r.activeId && m.pinned_at !== null) void refreshPinned();
-            if (m.channel_id === r.activeId) void refreshPinned();
-            if (!isNew || m.user_id === r.meId || m.deleted_at) return;
+            if (m.channel_id === r.activeId && (m.pinned_at !== null || pinnedRef.current.some((x) => x.id === m.id))) void refreshPinned();
             const focused = document.visibilityState === 'visible' && m.channel_id === r.activeId;
+            const mentioned0 = m.mentions.includes(r.meId);
+            // Touch only the one list row that changed; reload the whole list only for a chat we do not know yet.
+            if (isNew && !m.deleted_at) {
+              if (!r.channels.some((c) => c.id === m.channel_id)) { window.clearTimeout(chTimer.current); chTimer.current = window.setTimeout(() => { void refreshChannels(); }, 250); }
+              else setChannels((cs) => cs.map((c) => (c.id !== m.channel_id ? c : {
+                ...c,
+                unread: m.user_id !== r.meId && !focused ? c.unread + 1 : c.unread,
+                mention_unread: m.user_id !== r.meId && !focused && mentioned0 ? c.mention_unread + 1 : c.mention_unread,
+                last: { user_id: m.user_id, kind: m.kind, snippet: m.body.slice(0, 80), created_at: m.created_at },
+              })));
+            }
+            if (!isNew || m.user_id === r.meId || m.deleted_at) return;
             if (focused) { markRead(m.channel_id); playSound('message'); return; }
-            window.clearTimeout(chTimer.current);
-            chTimer.current = window.setTimeout(() => { void refreshChannels(); }, 300);
             const p = getPrefs();
             if (!p.alertForum) return;
             const ch = r.channels.find((c) => c.id === m.channel_id);
@@ -247,11 +257,12 @@ export function ForumProvider({ children, initialSlug, onSlug }: { children: Rea
       seen.current.add(m.id);
       upsert({ ...m, temp });
       setStore((s) => ({ ...s, [a.channelId]: (s[a.channelId] ?? []).map((x) => (x.temp === temp ? { ...m } : x)) }));
-      void refreshChannels();
+      // Update just this row of the list. Reloading the whole list after every message was slow.
+      setChannels((cs) => cs.map((c) => (c.id === a.channelId ? { ...c, last: { user_id: m.user_id, kind: m.kind, snippet: m.body.slice(0, 80), created_at: m.created_at } } : c)));
     } catch (e) {
       setStore((s) => ({ ...s, [a.channelId]: (s[a.channelId] ?? []).map((x) => (x.temp === temp ? { ...x, pending: false, failed: msgOf(e) } : x)) }));
     }
-  }, [upsert, refreshChannels]);
+  }, [upsert]);
 
   const pendingArgs = useRef<Record<string, PostArgs>>({});
   const send = useCallback<Ctx['send']>(async ({ body, replyTo, files, mentions }) => {
