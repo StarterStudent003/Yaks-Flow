@@ -29,6 +29,7 @@ function read(): string {
   fav = PRESETS.some((p) => p.ref === v) ? v : PRESETS[0].ref;
   return fav;
 }
+export const getFavourite = (): string => read();
 export function setFavourite(ref: string): void {
   fav = ref;
   try { localStorage.setItem(KEY, ref); } catch { /* ignore */ }

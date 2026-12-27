@@ -4,6 +4,7 @@ import { masked } from '../privacy/mask';
 export type Rate = 'slow' | 'normal' | 'fast';
 const RATE: Record<Rate, number> = { slow: 0.85, normal: 1, fast: 1.2 };
 
+let busy = 0;
 let last = '';
 let lastAt = 0;
 
@@ -16,6 +17,11 @@ export function spokenText(title: string, body: string): string {
 }
 
 /** Reads text aloud with the phone's own voice (Android text-to-speech in the app, the browser voice on the web). */
+/** True while the phone is reading something aloud. Hands-free listening waits, so it does not hear the phone itself. */
+export function isSpeaking(): boolean {
+  try { return busy > 0 || window.speechSynthesis?.speaking === true; } catch { return busy > 0; }
+}
+
 export async function speak(text: string, o: { lang?: string; rate?: Rate; flush?: boolean } = {}): Promise<boolean> {
   const t = text.trim();
   if (!t) return false;
@@ -24,6 +30,7 @@ export async function speak(text: string, o: { lang?: string; rate?: Rate; flush
   last = t; lastAt = now;
   const lang = o.lang ?? 'en-US';
   const rate = RATE[o.rate ?? 'normal'];
+  busy += 1;
   try {
     await TextToSpeech.speak({ text: t, lang, rate, pitch: 1, volume: 1, queueStrategy: o.flush ? 0 : 1 });
     return true;
@@ -37,7 +44,7 @@ export async function speak(text: string, o: { lang?: string; rate?: Rate; flush
       w.speechSynthesis.speak(u);
       return true;
     } catch { return false; }
-  }
+  } finally { busy = Math.max(0, busy - 1); }
 }
 
 export async function stopSpeaking(): Promise<void> {

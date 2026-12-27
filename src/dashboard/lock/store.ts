@@ -7,8 +7,8 @@ export const AFTER_LABEL: Record<After, string> = { now: 'Right away', '1m': 'Af
 /** "Right away" waits 3 seconds so a system pop-up (permission, share sheet) does not lock you out. */
 export const AWAY_MS: Record<After, number> = { now: 3000, '1m': 60000, '5m': 300000, '15m': 900000 };
 
-interface LockData { v: 1; on: boolean; uid: string; len: 4 | 6; salt: string; hash: string; iter: number; after: After; fails: number; until: number }
-const FRESH = (): LockData => ({ v: 1, on: false, uid: '', len: 6, salt: '', hash: '', iter: ITER, after: 'now', fails: 0, until: 0 });
+interface LockData { v: 1; on: boolean; uid: string; len: 4 | 6; salt: string; hash: string; iter: number; after: After; fails: number; until: number; bio: boolean }
+const FRESH = (): LockData => ({ v: 1, on: false, uid: '', len: 6, salt: '', hash: '', iter: ITER, after: 'now', fails: 0, until: 0, bio: false });
 const num = (v: unknown): number => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? v : 0);
 
 export const lock = createPersisted<LockData>('yk.lock.v1', FRESH, (raw) => {
@@ -17,7 +17,7 @@ export const lock = createPersisted<LockData>('yk.lock.v1', FRESH, (raw) => {
   const after = (['now', '1m', '5m', '15m'] as const).find((a) => a === r.after) ?? 'now';
   const on = r.on === true && typeof r.hash === 'string' && r.hash.length > 20 && typeof r.salt === 'string' && typeof r.uid === 'string' && r.uid.length > 0;
   if (!on) return FRESH();
-  return { v: 1, on: true, uid: r.uid as string, len: r.len === 4 ? 4 : 6, salt: r.salt as string, hash: r.hash as string, iter: Math.min(Math.max(num(r.iter), 50000), 1000000) || ITER, after, fails: num(r.fails), until: num(r.until) };
+  return { v: 1, on: true, uid: r.uid as string, len: r.len === 4 ? 4 : 6, salt: r.salt as string, hash: r.hash as string, iter: Math.min(Math.max(num(r.iter), 50000), 1000000) || ITER, after, fails: num(r.fails), until: num(r.until), bio: r.bio === true };
 });
 export const useLockData = lock.use;
 
@@ -74,7 +74,7 @@ export async function setPasscode(uid: string, code: string, again: string, len:
   try {
     const salt = newSalt();
     const hash = await derive(code, uid, salt, ITER);
-    lock.set({ v: 1, on: true, uid, len, salt, hash, iter: ITER, after, fails: 0, until: 0 });
+    lock.set({ v: 1, on: true, uid, len, salt, hash, iter: ITER, after, fails: 0, until: 0, bio: lock.get().on && lock.get().uid === uid ? lock.get().bio : false });
     setLocked(false);
     return { ok: true };
   } catch { return { ok: false, error: 'This device could not make the passcode. Try again.' }; }
@@ -86,5 +86,9 @@ export async function requireCurrent(code: string): Promise<Result> {
   if (r.ok) return { ok: true };
   return { ok: false, error: r.wiped ? 'Too many wrong tries. The passcode was removed. Sign in again.' : r.wait > 0 ? 'Too many wrong tries. Wait ' + Math.ceil(r.wait / 1000) + ' seconds.' : 'That is not your current passcode. ' + r.left + ' tries left.' };
 }
+/** Fingerprint only opens the screen lock on a session that is already signed in. It never replaces the sign-in or the two-step code. */
+export function setBio(on: boolean): void { lock.set((x) => (x.on ? { ...x, bio: on } : x)); }
+/** Called only after Android confirmed the fingerprint. The passcode try counter is left alone. */
+export function unlockByBio(): void { if (lock.get().on && lock.get().bio) setLocked(false); }
 export function setAfter(after: After): void { lock.set((x) => (x.on ? { ...x, after } : x)); }
 // yk-eof

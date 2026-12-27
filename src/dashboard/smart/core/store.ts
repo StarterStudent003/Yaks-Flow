@@ -24,6 +24,7 @@ export interface SmartSettings {
   quietFrom: string;
   quietTo: string;
   voiceOn: boolean;
+  wakeOn: boolean;
   voiceLang: 'en-US' | 'en-GB' | 'en-NG';
   speakOn: boolean;
   speakScope: 'all' | 'important';
@@ -52,6 +53,7 @@ export const DEFAULT_SMART: SmartSettings = {
   quietFrom: '22:00',
   quietTo: '06:00',
   voiceOn: false,
+  wakeOn: false,
   voiceLang: 'en-US',
   speakOn: true,
   speakScope: 'all',
@@ -90,6 +92,7 @@ const store = createPersisted<SmartSettings>('yk.smart.v1', () => ({ ...DEFAULT_
     quietFrom: hhmm(r.quietFrom, d.quietFrom),
     quietTo: hhmm(r.quietTo, d.quietTo),
     voiceOn: bool(r.voiceOn, d.voiceOn),
+    wakeOn: bool(r.wakeOn, d.wakeOn),
     voiceLang: pick(r.voiceLang, ['en-US', 'en-GB', 'en-NG'] as const, d.voiceLang),
     speakOn: bool(r.speakOn, d.speakOn),
     speakScope: pick(r.speakScope, ['all', 'important'] as const, d.speakScope),

@@ -75,6 +75,16 @@ export default function SmartSettings() {
     setSmart({ voiceOn: on });
   };
 
+  const wakeToggle = async (on: boolean) => {
+    setNote('');
+    if (on) {
+      const m = await requestMic();
+      setMp(m);
+      if (m !== 'granted') { setNote('The microphone was not allowed, so Hey Yaks stays off.'); return; }
+    }
+    setSmart({ wakeOn: on });
+  };
+
   const motionToggle = async (key: 'flipPrivacy' | 'shakePrivacy', on: boolean) => {
     setMsg('');
     if (on) {
@@ -226,7 +236,7 @@ export default function SmartSettings() {
       )}
 
       <h3 className="sm-h">Voice</h3>
-      <p className="sm-note">The microphone is used for voice commands here and for voice notes in the forum. It only listens when you tap.</p>
+      <p className="sm-note">The microphone is used for voice commands here and for voice notes in the forum. It listens only when you tap, unless you switch on Hey Yaks below.</p>
       <div className="sm-row">
         <Pill tone={permTone(mp)}>Microphone: {permText(mp)}</Pill>
         {mp !== 'granted' && <button type="button" className="yk-btn" onClick={() => { void requestMic().then((m) => { setMp(m); if (m === 'denied') setNote(native ? 'The microphone is blocked. Open Android Settings, Apps, Yaks Trading Flow, Permissions and allow it.' : 'The microphone is blocked for this site in the browser settings.'); }); }}>Allow microphone</button>}
@@ -238,12 +248,18 @@ export default function SmartSettings() {
           <span className="yk-flabel">Language</span>
           <Seg<'en-US' | 'en-GB' | 'en-NG'> label="Voice language" value={s.voiceLang} onChange={(v) => setSmart({ voiceLang: v })}
             options={[{ value: 'en-US', label: 'English (US)' }, { value: 'en-GB', label: 'English (UK)' }, { value: 'en-NG', label: 'English (Nigeria)' }]} />
+          <Switch checked={s.wakeOn} onChange={(v) => { void wakeToggle(v); }} label="Hey Yaks (hands-free)"
+            hint="Say Hey Yaks, then a command, without touching the screen. Works while the app is open on screen. Nothing is recorded or saved." />
+          {s.wakeOn && (
+            <p className="sm-note">An ear icon at the top shows it is listening. Tap it to pause. Say: "Hey Yaks, play Bloomberg", "Hey Yaks, open Finance", "Hey Yaks, read the news", "Hey Yaks, close the video", "Hey Yaks, lock the app". While it listens, Android may make its small listening sound, and it uses some battery. It stops when the app is off screen or locked.</p>
+          )}
           <ul className="sm-ex">
             <li>"Open Daily Setup", "Open Analysis Perfecta", "Open my journal"</li>
             <li>"Show my trading accounts", "Open Finance", "Show today's economic calendar"</li>
-            <li>"Hide my balances", "Hide the screen"</li>
+            <li>"Play Bloomberg", "Play CNBC", "Watch live news", "Close the video"</li>
+            <li>"Hide my balances", "Hide the screen", "Lock the app", "Go back"</li>
           </ul>
-          <p className="sm-note">Voice only opens pages and hides things. It cannot reveal balances, save, send, move or delete anything.</p>
+          <p className="sm-note">Voice only opens pages, plays the live news, reads aloud, hides things and locks the app. It cannot reveal balances, save, send, move, buy, sell or delete anything.</p>
         </div>
       )}
       {note && <div className="sm-msg" role="status">{note}</div>}

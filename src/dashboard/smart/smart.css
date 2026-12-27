@@ -21,4 +21,14 @@
 .sm-time{max-width:140px}
 .sm-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:8px 0}
 .sm-ex{margin:6px 0 0;padding-left:18px;font-size:13px;opacity:.8;line-height:1.6}
+.wk-btn{position:relative}
+.wk-dot{position:absolute;right:7px;top:7px;width:8px;height:8px;border-radius:50%;background:#3D8BFF;box-shadow:0 0 0 2px rgba(255,255,255,.9)}
+.wk-btn.is-listening .wk-dot{animation:wkBeat 2s ease-in-out infinite}
+.wk-btn.is-awake{background:#1457E8;color:#fff}.wk-btn.is-awake .wk-dot{background:#fff}
+.wk-btn.is-working .wk-dot{background:#12B76A}
+.wk-btn.is-paused .wk-dot,.wk-btn.is-error .wk-dot{background:#9AA7BD}
+.wk-btn.is-error .wk-dot{background:#D92D4A}
+@keyframes wkBeat{50%{transform:scale(1.5);opacity:.6}}
+[data-motion="reduced"] .wk-btn .wk-dot{animation:none!important}
+@media (prefers-reduced-motion:reduce){.wk-btn .wk-dot{animation:none!important}}
 /* yk-eof */

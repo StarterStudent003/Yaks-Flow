@@ -43,6 +43,13 @@ export function embedUrl(s: Pick<LiveSource, 'kind' | 'ref'>): string {
   if (s.kind === 'yt-channel') return 'https://www.youtube-nocookie.com/embed/live_stream?channel=' + s.ref + '&autoplay=1&playsinline=1&rel=0&modestbranding=1';
   return s.ref;
 }
+/** The website that hosts the small player page. The app itself runs from another address, which YouTube refuses to play inside (error 153). */
+export const LIVE_HOST = 'https://yaks-trading-flow.web.app';
+/** The address of the player page, which holds the YouTube player and tells the app how it is doing. Null for plain video files. */
+export function playerUrl(s: Pick<LiveSource, 'kind' | 'ref'>, native: boolean): string | null {
+  if (s.kind === 'file') return null;
+  return (native ? LIVE_HOST : '') + '/live-player.html?' + (s.kind === 'yt-channel' ? 'channel=' : 'v=') + encodeURIComponent(s.ref);
+}
 export function watchUrl(s: Pick<LiveSource, 'kind' | 'ref'>): string {
   if (s.kind === 'yt-video') return 'https://www.youtube.com/watch?v=' + s.ref;
   if (s.kind === 'yt-channel') return 'https://www.youtube.com/channel/' + s.ref + '/live';

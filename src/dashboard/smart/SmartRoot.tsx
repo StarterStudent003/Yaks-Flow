@@ -10,6 +10,7 @@ import { useWakeScheduler } from '../wake/use';
 import { useHubCapture } from '../hub/feed';
 import { useHeadlinesSync } from '../headlines/sync';
 import VoiceButton from './voice/VoiceButton';
+import WakeButton from './voice/WakeButton';
 import { refreshNews } from '../news/feed';
 import { useNewsSettings } from '../news/store';
 import './smart.css';
@@ -23,6 +24,7 @@ export function PrivacyButton() {
   const p = usePrivacy();
   return (
     <>
+    <WakeButton />
     <VoiceButton />
     <button type="button" className="yk-iconbtn" aria-pressed={p.active} aria-label={p.active ? 'Show the screen' : 'Hide the screen now'}
       title={p.active ? 'Show the screen' : 'Privacy: hide the screen'} onClick={() => { if (p.active) revealAll(); else engage('manual'); }}>

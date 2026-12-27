@@ -1,7 +1,7 @@
 {
   "name": "yaks-trading-flow",
   "private": true,
-  "version": "1.0.33",
+  "version": "1.0.34",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -16,7 +16,9 @@
     "@capacitor/app": "^7.1.2",
     "@capacitor/browser": "^7.0.5",
     "@capacitor/core": "^7.6.11",
+    "@capacitor/haptics": "^7.0.5",
     "@capacitor/local-notifications": "^7.0.7",
+    "@capgo/capacitor-native-biometric": "^7.6.0",
     "@supabase/supabase-js": "^2.120.0",
     "lucide-react": "^1.91.0",
     "react": "^19.3.1",
