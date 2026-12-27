@@ -1,0 +1,47 @@
+/* Owner app shell (1.0.33): sticky top bar, scrollable bottom bar, nothing hidden under the phone's own bars. */
+.mt-shell{--mt-safe-t:max(env(safe-area-inset-top,0px),var(--safe-area-inset-top,0px));--mt-safe-b:max(env(safe-area-inset-bottom,0px),var(--safe-area-inset-bottom,0px));--mt-nav-h:64px;
+  min-height:100dvh;padding-bottom:calc(var(--mt-nav-h) + var(--mt-safe-b) + 22px);overflow-x:hidden}
+.mt-shell .mt-top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:8px;padding:calc(8px + var(--mt-safe-t)) 12px 8px;min-height:calc(56px + var(--mt-safe-t))}
+.mt-shell .mt-logo{width:38px;height:36px;flex:0 0 auto;object-fit:contain;filter:none;border-radius:8px}
+.mt-shell .mt-ttl{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.15}
+.mt-shell .mt-ttl small{font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#3F5578;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mt-shell .mt-ttl strong{font-size:1.08rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mt-shell .mt-ib{display:grid;place-items:center;flex:0 0 auto;width:44px;height:44px;border-radius:12px;border:1px solid rgba(20,87,232,.25);background:rgba(255,255,255,.85);color:#0A3FBF;cursor:pointer;text-decoration:none}
+.mt-shell .mt-ib:active{transform:scale(.95)}
+.mt-shell .mt-main{padding:12px 12px 8px;max-width:880px;margin:0 auto;min-width:0}
+.mt-shell .mt-main>*{min-width:0}
+.mt-shell .mt-in,.mt-shell select.mt-in,.mt-shell textarea.mt-in{max-width:100%;min-width:0;box-sizing:border-box}
+.mt-shell .mt-panel,.mt-shell .mt-user,.mt-shell .mt-item{min-width:0;overflow-wrap:anywhere}
+.mt-shell .mt-bar{min-width:0}
+
+/* bottom bar: every section, scrolls sideways when there are more than fit */
+.mt-nav{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;gap:4px;align-items:stretch;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;
+  padding:6px 8px calc(6px + var(--mt-safe-b));min-height:calc(var(--mt-nav-h) + var(--mt-safe-b));box-sizing:border-box;
+  background:rgba(255,255,255,.9);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-top:1px solid rgba(20,87,232,.2);box-shadow:0 -8px 24px rgba(10,63,191,.12)}
+.mt-nav::-webkit-scrollbar{display:none}
+.mt-nt{flex:1 0 auto;min-width:68px;scroll-snap-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:6px 8px;border:0;border-radius:14px;background:transparent;color:#3F5578;font:inherit;font-size:.7rem;font-weight:700;cursor:pointer;min-height:52px;transition:background .15s,color .15s,transform .1s}
+.mt-nt span{white-space:nowrap}
+.mt-nt:active{transform:scale(.95)}
+.mt-nt.is-on{background:linear-gradient(180deg,#3A7BFF,#1457E8 60%,#0A3FBF);color:#fff;box-shadow:0 6px 14px rgba(20,87,232,.3)}
+.mt-nt:focus-visible,.mt-shell .mt-ib:focus-visible{outline:2px solid #1457E8;outline-offset:2px}
+
+@media (max-height:480px){
+  .mt-shell{--mt-nav-h:48px}
+  .mt-shell .mt-top{min-height:calc(44px + var(--mt-safe-t));padding-top:calc(4px + var(--mt-safe-t));padding-bottom:4px}
+  .mt-nt{flex-direction:row;gap:6px;min-height:40px;min-width:0;padding:4px 12px;font-size:.78rem}
+  .mt-nav{padding-top:4px;padding-bottom:calc(4px + var(--mt-safe-b))}
+}
+/* tablets and computers: a side rail instead of a bottom bar */
+@media (min-width:900px) and (min-height:481px){
+  .mt-shell{padding-left:208px;padding-bottom:28px}
+  .mt-nav{top:0;right:auto;bottom:0;width:208px;flex-direction:column;overflow-x:hidden;overflow-y:auto;padding:calc(14px + var(--mt-safe-t)) 10px 14px;border-top:0;border-right:1px solid rgba(20,87,232,.2);box-shadow:8px 0 24px rgba(10,63,191,.08);scroll-snap-type:none}
+  .mt-nt{flex:0 0 auto;flex-direction:row;justify-content:flex-start;gap:12px;font-size:.92rem;min-height:48px;padding:0 14px}
+}
+@media (prefers-reduced-motion:reduce){.mt-nt{transition:none}}
+
+/* things that float above the page must sit above the bottom bar, never under it */
+.mt-shell .mt-save{bottom:calc(var(--mt-nav-h) + var(--mt-safe-b) + 10px)}
+.mt-over-x{top:calc(12px + max(env(safe-area-inset-top,0px),var(--safe-area-inset-top,0px)))}
+@media (min-width:900px) and (min-height:481px){.mt-shell .mt-save{bottom:14px;left:calc(50% + 104px)}}
+@media (max-height:480px){.mt-shell .mt-save{padding:6px 10px}}
+/* yk-eof */
