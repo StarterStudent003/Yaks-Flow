@@ -5,6 +5,7 @@ import { useSwipe } from './design/swipe';
 import { useAuth } from '../contexts/AuthContext';
 import { NAV, navFor, pathFor } from './nav';
 import { useWho } from './clients/who';
+import { useBackNav } from './backnav';
 import { OverviewSkeleton, SectionSkeleton } from './Skeleton';
 import { SKELETON_MS } from './loading';
 import { useIdle } from './useIdle';
@@ -94,6 +95,7 @@ export default function DashboardLayout() {
 
   const who = useWho();
   const navList = navFor(who.role, who.staff);
+  useBackNav(sheet, () => setSheet(false));
   const current =
     navList.slice(1).find((n) => pathname === pathFor(n.slug) || pathname.startsWith(pathFor(n.slug) + '/')) ?? NAV[0];
   const isOverview = current.slug === 'overview';
