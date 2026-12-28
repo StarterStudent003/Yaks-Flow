@@ -9,6 +9,9 @@ const MaintainerConsole = lazy(() => import('./dashboard/maintain/MaintainerCons
 const ForgotPassword = lazy(() => import('./pages/ForgotPassword'));
 const TwoFactorAuth = lazy(() => import('./pages/TwoFactorAuth'));
 const AdminHome = lazy(() => import('./pages/AdminHome'));
+const SiteHome = lazy(() => import('./dashboard/site/SiteHome'));
+const LegalPage = lazy(() => import('./dashboard/site/LegalPage'));
+import { isNativeApp } from './dashboard/site/mode';
 import { lazy, Suspense } from 'react';
 /** The Owner app is built with VITE_APP_MODE=owner and opens the owner page directly. */
 const OWNER = import.meta.env.VITE_APP_MODE === 'owner';
@@ -29,7 +32,8 @@ export const App: React.FC = () => {
             <Route path="/admin" element={<Navigate to="/dashboard" replace />} />
             <Route path="/welcome" element={<AdminHome />} />
           </Route>
-          <Route path="/" element={<Navigate to={HOME} replace />} />
+          <Route path="/" element={OWNER || isNativeApp() ? <Navigate to={HOME} replace /> : <SiteHome />} />
+          <Route path="/legal/:kind" element={<LegalPage />} />
           <Route path="*" element={<Navigate to={HOME} replace />} />
           <Route element={<ProtectedRoute />}>
             <Route path="/dashboard/*" element={<Suspense fallback={null}><DashboardRoutes /></Suspense>} />

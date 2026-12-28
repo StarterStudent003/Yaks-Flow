@@ -46,6 +46,7 @@ export default function LivePage() {
           <div key={c.ref} className={'lv-tile' + (st.current?.ref === c.ref ? ' is-on' : '')}>
             <button type="button" className="lv-tilemain" onClick={() => player.play(asSource(c))}><i className="lv-dot" aria-hidden="true" /><span><b>{c.name}</b><small>{c.note}</small></span></button>
             <button type="button" className={'lv-ic' + (fav === c.ref ? ' is-fav' : '')} aria-label={fav === c.ref ? c.name + ' is your main channel' : 'Make ' + c.name + ' my main channel'} aria-pressed={fav === c.ref} onClick={() => setFavourite(c.ref)}><Star size={18} /></button>
+            <button type="button" className="lv-ic" aria-label={'Open ' + c.name + ' in YouTube'} title="Open in YouTube" onClick={() => void openOutside(watchUrl(asSource(c)))}><ExternalLink size={18} /></button>
           </div>
         ))}</div>
         <p className="lv-fine">Tap a channel and it plays what that channel is broadcasting live. The app cannot tell whether a channel is live at this moment; if it is not, the player says so, and you can tap another channel. The star picks the channel for the big button.</p>

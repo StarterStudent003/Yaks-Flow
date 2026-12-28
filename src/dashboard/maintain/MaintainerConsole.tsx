@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ExternalLink, LayoutDashboard, LogOut, Megaphone, ScrollText, ShieldCheck, SlidersHorizontal, UserCog, Users, Wrench } from 'lucide-react';
+import { ExternalLink, Globe, LayoutDashboard, LogOut, Megaphone, ScrollText, ShieldCheck, SlidersHorizontal, UserCog, Users, Wrench } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import BrandLogo from '../../components/BrandLogo';
@@ -8,6 +8,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { supabase } from '../../lib/supabase';
 import SettingsTab from './SettingsTab';
 import TeamTab from './TeamTab';
+import WebsiteTab from './WebsiteTab';
 import ClientsPanel from '../clients/ClientsPanel';
 import { AnnouncementsTab, AuditTab, OverviewTab, ToolsTab, UsersTab } from './Tabs';
 import './maintain.css';
@@ -15,11 +16,11 @@ import './console-blue.css';
 import './shell.css';
 
 const TABS = [
-  ['overview', 'Overview'], ['team', 'Team access'], ['clients', 'Clients'], ['settings', 'Settings'], ['users', 'Users'], ['announce', 'Announcements'], ['audit', 'Audit log'], ['tools', 'Tools'],
+  ['overview', 'Overview'], ['team', 'Team access'], ['clients', 'Clients'], ['settings', 'Settings'], ['users', 'Users'], ['announce', 'Announcements'], ['website', 'Website'], ['audit', 'Audit log'], ['tools', 'Tools'],
 ] as const;
 type Tab = typeof TABS[number][0];
-const ICONS: Record<Tab, LucideIcon> = { overview: LayoutDashboard, team: ShieldCheck, clients: Users, settings: SlidersHorizontal, users: UserCog, announce: Megaphone, audit: ScrollText, tools: Wrench };
-const SHORT: Record<Tab, string> = { overview: 'Overview', team: 'Team', clients: 'Clients', settings: 'Settings', users: 'Users', announce: 'Notices', audit: 'Audit', tools: 'Tools' };
+const ICONS: Record<Tab, LucideIcon> = { overview: LayoutDashboard, team: ShieldCheck, clients: Users, settings: SlidersHorizontal, users: UserCog, announce: Megaphone, website: Globe, audit: ScrollText, tools: Wrench };
+const SHORT: Record<Tab, string> = { overview: 'Overview', team: 'Team', clients: 'Clients', settings: 'Settings', users: 'Users', announce: 'Notices', website: 'Website', audit: 'Audit', tools: 'Tools' };
 /** In the separate owner app the sign-in page is the app itself, so there is nothing to "open". */
 const OWNER_APP = import.meta.env.VITE_APP_MODE === 'owner';
 
@@ -82,6 +83,7 @@ export default function MaintainerConsole() {
         {tab === 'settings' && <SettingsTab onChanged={bump} />}
         {tab === 'users' && <UsersTab />}
         {tab === 'announce' && <AnnouncementsTab />}
+        {tab === 'website' && <WebsiteTab />}
         {tab === 'audit' && <AuditTab key={key} />}
         {tab === 'tools' && <ToolsTab onChanged={bump} />}
       </main>
