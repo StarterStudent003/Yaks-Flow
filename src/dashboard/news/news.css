@@ -51,4 +51,9 @@
 :root[data-yk-theme="dark"] .nw-badge.is-high,[data-theme="dark"] .nw-badge.is-high{color:#FF6B7E}
 :root[data-yk-theme="dark"] .nw-when.is-hot,[data-theme="dark"] .nw-when.is-hot{color:#FF6B7E}
 [data-motion="reduced"] .nw-card{transition:none}
+.nw-main.is-tap{cursor:pointer;-webkit-tap-highlight-color:rgba(20,87,232,.15)}
+.nw-main.is-tap:focus-visible{outline:2px solid #1457E8;outline-offset:3px;border-radius:10px}
+.nw-card.is-reading{box-shadow:0 0 0 2px #1457E8,0 14px 28px -18px rgba(20,87,232,.8)}
+.nw-rd{color:#1457E8;font-weight:800}
+.nw-taps{display:flex;flex-direction:column;gap:6px;margin:6px 0 4px}
 /* yk-eof */

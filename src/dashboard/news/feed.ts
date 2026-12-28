@@ -50,8 +50,17 @@ const subs = new Set<() => void>();
 const setStatus = (s: Status): void => { status = s; subs.forEach((f) => f()); };
 export const useNewsStatus = (): Status => useSyncExternalStore((f) => { subs.add(f); return () => { subs.delete(f); }; }, () => status, () => status);
 
+/** A request can never hang the page: after this long it counts as failed and the saved calendar stays on screen. */
+function withTimeout<T>(p: Promise<T>, ms: number, msg: string): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const t = window.setTimeout(() => { reject(new Error(msg)); }, ms);
+    p.then((v) => { window.clearTimeout(t); resolve(v); }, (e: unknown) => { window.clearTimeout(t); reject(e instanceof Error ? e : new Error('failed')); });
+  });
+}
+const SLOW = 'The calendar feed is taking too long. Check your internet and press Refresh.';
+
 async function get(file: string, optional: boolean): Promise<NewsEvent[]> {
-  const r = await CapacitorHttp.get({ url: BASE + file, headers: { Accept: 'application/json' }, connectTimeout: 15000, readTimeout: 15000 });
+  const r = await withTimeout(CapacitorHttp.get({ url: BASE + file, headers: { Accept: 'application/json' }, connectTimeout: 12000, readTimeout: 12000 }), 20000, SLOW);
   if (r.status === 404 && optional) return [];
   if (r.status === 429) throw new Error('The calendar feed asked us to slow down. Try again in a few minutes.');
   if (r.status < 200 || r.status >= 300) throw new Error('The calendar feed answered with an error (' + r.status + ').');

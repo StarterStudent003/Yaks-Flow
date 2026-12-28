@@ -18,6 +18,10 @@ import { PATTERNS, setNews, setOverride, useNewsSettings } from './store';
 import type { PatternId } from './store';
 import HeadlinesPanel from '../headlines/HeadlinesPanel';
 import { EventRead } from '../market/MarketRead';
+import { PRESETS, asSource, getFavourite } from '../live/presets';
+import { player, usePlayer } from '../live/playerStore';
+import { speak, stopSpeaking } from '../smart/voice/speak';
+import { setTap, useTap } from './tap';
 import './news.css';
 
 const TABS = [{ id: 'news', label: 'News', icon: Flame }, { id: 'headlines', label: 'Headlines', icon: Newspaper }, { id: 'alarms', label: 'Alarms', icon: AlarmClock }] as const;
@@ -47,17 +51,18 @@ function Badge({ impact }: { impact: Impact }) {
   return <span className={'nw-badge is-' + impact}><Bars impact={impact} />{IMPACT_LABEL[impact]}</span>;
 }
 
-function Card({ e, now, cat, ring, on, onToggle }: { e: NewsEvent; now: number; cat: Cat; ring: boolean; on: boolean; onToggle: () => void }) {
+function Card({ e, now, cat, ring, on, onToggle, reading, onOpen }: { e: NewsEvent; now: number; cat: Cat; ring: boolean; on: boolean; onToggle: () => void; reading: boolean; onOpen: () => void }) {
   const Icon = ICON[cat.id];
   const past = e.impact !== 'holiday' && e.at < now - 30 * 60000;
   const soon = e.at >= now && e.at - now < 60 * 60000 && e.impact !== 'holiday';
   return (
-    <li className={'nw-card is-' + e.impact + (past ? ' is-past' : '') + (soon ? ' is-soon' : '')}>
+    <li className={'nw-card is-' + e.impact + (past ? ' is-past' : '') + (soon ? ' is-soon' : '') + (reading ? ' is-reading' : '')}>
       <div className="nw-time"><b>{e.impact === 'holiday' ? '—' : hm(e.at)}</b><span className={'nw-when' + (soon ? ' is-hot' : '')}>{when(e, now)}</span></div>
-      <div className="nw-main">
+      <div className="nw-main is-tap" role="button" tabIndex={0} aria-pressed={reading} aria-label={(reading ? 'Stop reading: ' : 'Read aloud: ') + e.title}
+        onClick={onOpen} onKeyDown={(k) => { if (k.key === 'Enter' || k.key === ' ') { k.preventDefault(); onOpen(); } }}>
         <div className="nw-top"><span className="nw-cur">{e.currency}</span><Badge impact={e.impact} /></div>
         <h3>{e.title}</h3>
-        <p className="nw-cat"><Icon size={15} aria-hidden="true" /> {cat.label}</p>
+        <p className="nw-cat"><Icon size={15} aria-hidden="true" /> {cat.label}{reading && <b className="nw-rd"> · Reading…</b>}</p>
         {e.impact !== 'holiday' && (e.forecast || e.previous) && (
           <div className="nw-facts">
             <span><small>Forecast</small><b>{e.forecast || '—'}</b></span>
@@ -86,7 +91,24 @@ function NewsTab() {
   const [mineOnly, setMineOnly] = useState<boolean>(true);
   const [past, setPast] = useState<boolean>(false);
   const [guide, setGuide] = useState<boolean>(false);
+  const tap = useTap();
+  const smart = useSmart();
+  const pl = usePlayer();
+  const [reading, setReading] = useState<string>('');
   useEffect(() => { void refreshNews(false); }, []);
+  useEffect(() => () => { void stopSpeaking(); }, []);
+  const open = (e: NewsEvent): void => {
+    if (reading === e.id) { void stopSpeaking(); setReading(''); return; }
+    if (tap.video && !pl.current) { player.play(asSource(PRESETS.find((x) => x.ref === getFavourite()) ?? PRESETS[0])); player.mode('mini'); }
+    if (!tap.read) return;
+    const c = categoryOf(e.title, e.impact);
+    const parts = [(e.currency !== 'ALL' ? e.currency + '. ' : '') + e.title + '.', e.impact === 'holiday' ? 'A bank holiday.' : IMPACT_LABEL[e.impact] + '.', when(e, Date.now()) + '.'];
+    if (e.impact !== 'holiday' && e.forecast) parts.push('Forecast ' + e.forecast + '.');
+    if (e.impact !== 'holiday' && e.previous) parts.push('Previous ' + e.previous + '.');
+    parts.push(c.why + '.');
+    setReading(e.id);
+    void speak(parts.join(' ').replace(/\.\./g, '.'), { lang: smart.voiceLang, rate: smart.speakRate, flush: true }).finally(() => { setReading((x) => (x === e.id ? '' : x)); });
+  };
   const hot = cache.events.some((e) => e.impact !== 'holiday' && e.at > now && e.at - now < 15 * 60000);
   useEffect(() => { const t = window.setInterval(() => setNow(Date.now()), hot ? 1000 : 20000); return () => window.clearInterval(t); }, [hot]);
 
@@ -143,6 +165,11 @@ function NewsTab() {
       </div>
       {st.error && <div className="sm-msg" role="alert">{st.error}{cache.events.length > 0 ? ' Showing the last saved calendar.' : ''}</div>}
 
+      <div className="nw-taps">
+        <p className="sm-note">Tap any news to hear it read out loud. Tap it again to stop.</p>
+        <Switch checked={tap.read} onChange={(v) => setTap({ read: v })} label="Read the news aloud when I tap it" />
+        <Switch checked={tap.video} onChange={(v) => setTap({ video: v })} label="Start the live news video when I tap" hint="Only starts if no video is playing already." />
+      </div>
       <div className="nw-tools">
         <button type="button" className="nw-link" onClick={() => setPast((v) => !v)}>{past ? 'Hide finished news' : 'Show finished news'}</button>
         <button type="button" className="nw-link" onClick={() => setGuide((v) => !v)} aria-expanded={guide}>{guide ? 'Hide guide' : 'How to read this page'}</button>
@@ -166,7 +193,8 @@ function NewsTab() {
             {g.items.map((e) => {
               const on = wantsAlarm(e, set, mine);
               return <Card key={e.id} e={e} now={now} cat={categoryOf(e.title, e.impact)} ring={set.alarms} on={on}
-                onToggle={() => { if (!set.alarms) setNews({ alarms: true }); setOverride(e.id, !wantsAlarm(e, { ...set, alarms: true }, mine)); }} />;
+                onToggle={() => { if (!set.alarms) setNews({ alarms: true }); setOverride(e.id, !wantsAlarm(e, { ...set, alarms: true }, mine)); }}
+                reading={reading === e.id} onOpen={() => open(e)} />;
             })}
           </ul>
         </section>

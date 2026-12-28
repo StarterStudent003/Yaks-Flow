@@ -75,7 +75,7 @@ export async function refreshHeadlines(force: boolean): Promise<void> {
   if (now0 - st.at < (force ? FORCE_MS : AUTO_MS)) return;
   set({ busy: true, at: now0 });
   const results = await Promise.all(SOURCES.map(async (s) => {
-    try { const xml = await download(s); return { s, items: toItems(s, xml, Date.now()), error: '' }; }
+    try { const xml = await Promise.race([download(s), new Promise<string>((_, no) => { window.setTimeout(() => { no(new SourceError('This source is taking too long.', false)); }, 40000); })]); return { s, items: toItems(s, xml, Date.now()), error: '' }; }
     catch (e) { return { s, items: [] as HItem[], error: e instanceof Error ? e.message : 'Failed.' }; }
   }));
   const now = Date.now();
