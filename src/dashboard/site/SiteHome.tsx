@@ -5,6 +5,7 @@ import { usePosts, useSiteConfig } from './data';
 import type { SiteConfig } from './data';
 import { CryptoTable, FxPanel, Ticker } from './Markets';
 import LiveNews from './LiveNews';
+import LiveForex from './Tv';
 import { TraderCard } from './Pages';
 import SiteLayout from './SiteLayout';
 
@@ -57,6 +58,7 @@ export default function SiteHome() {
   return (
     <SiteLayout cfg={cfg}>
       <Hero cfg={cfg} />
+      <LiveForex />
       <section className="st-sec st-light">
         <div className="st-wrap">
           <div className="st-sh st-rv"><p className="st-eyebrow">Live market</p><h2 className="st-h2">Market prices and exchange rates.</h2><p className="st-lead">Crypto prices that move as you watch, daily currency rates and a converter.</p></div>

@@ -402,3 +402,8 @@ body.yk-site{background:#000!important;overflow-x:hidden}
 .st-name h1,.st-team,.st-why{text-shadow:none}
 .st-team,.st-why{text-shadow:0 2px 12px rgba(0,0,0,.9)}
 .st-stage .st-why{font-weight:600;min-height:3em;animation:stFade .8s ease both}
+
+/* team photos and live forex */
+.st .st-tp>img{filter:none;object-position:62% 30%}
+.st-tv{height:520px;width:100%;overflow:hidden;background:#fff}
+.st-pg-fx>.st-fxlive{padding-top:calc(env(safe-area-inset-top,0px) + 130px)}

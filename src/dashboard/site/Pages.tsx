@@ -1,19 +1,26 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, Mail, Pin, User } from 'lucide-react';
 import { usePosts, useSiteConfig } from './data';
 import type { Post, Trader } from './data';
 import { SocialRow } from './icons';
 import LiveNews from './LiveNews';
+import LiveForex from './Tv';
 import { CryptoTable, FxPanel } from './Markets';
 import SiteLayout from './SiteLayout';
 
 const when = (s: string): string => new Date(s).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 
+/** Team photos shipped with the website. A photo saved in the Website tab wins over these. */
+const TEAM = ['almizawee', 'kasad', 'yalerima', 'princeadam'];
+const teamPhoto = (name: string): string => { const n = name.toLowerCase().replace(/[^a-z]/g, ''); const k = TEAM.find((x) => n.includes(x)); return k ? '/team/' + k + '.png' : ''; };
+
 export function TraderCard({ t, i }: { t: Trader; i: number }) {
+  const [bad, setBad] = useState(false);
+  const photo = t.photo || teamPhoto(t.name);
   return (
     <article className="st-tc st-rv" style={{ transitionDelay: i * 0.08 + 's' }}>
-      <div className="st-tp">{t.photo ? <img src={t.photo} alt={t.name} loading="lazy" decoding="async" width={400} height={500} /> : <User size={72} strokeWidth={1.2} aria-hidden="true" />}</div>
+      <div className="st-tp">{photo && !bad ? <img src={photo} alt={t.name} loading="lazy" decoding="async" width={400} height={500} onError={() => setBad(true)} /> : <User size={72} strokeWidth={1.2} aria-hidden="true" />}</div>
       <div className="st-tb"><p className="st-role">{t.role}</p><h3>{t.name}</h3>{t.bio !== '' && <p>{t.bio}</p>}<SocialRow links={t.links} size={17} /></div>
     </article>
   );
@@ -56,7 +63,8 @@ export function MarketsPage() {
   useEffect(() => { document.title = 'Markets and exchange rates · ' + cfg.brand; }, [cfg.brand]);
   return (
     <SiteLayout cfg={cfg}>
-      <section id="markets" className="st-sec st-pg st-light">
+      <div className="st-pg-fx"><LiveForex /></div>
+      <section id="markets" className="st-sec st-light">
         <div className="st-wrap">
           <div className="st-sh st-rv"><p className="st-eyebrow">Markets</p><h2 className="st-h2">Prices and exchange rates.</h2><p className="st-lead">Real crypto prices with the coins' own logos, and daily currency rates with a converter.</p></div>
           <div className="st-mgrid st-rv"><CryptoTable /><FxPanel /></div>
