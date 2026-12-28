@@ -14,7 +14,7 @@ export const DEFAULT_CONFIG: SiteConfig = {
   brand: 'Yaks Trading Flow',
   tagline: 'Trade with discipline. Learn with people who trade.',
   heroImage: '',
-  about: 'We are a group of independent forex traders who share market analysis, trade reviews and lessons with our community. Registered clients get a private dashboard with their setups, news alarms, journal and group chat.',
+  about: 'We are a team of independent forex traders who share market analysis, trade reviews and lessons with our community. Registered clients get a private dashboard with their setups, news alarms, journal and group chat.',
   email: '',
   traders: [
     { name: 'Yalerimafx', role: 'Trader', bio: '', photo: '', links: {} },

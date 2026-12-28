@@ -10,7 +10,7 @@ import SiteLayout from './SiteLayout';
 
 const when = (s: string): string => new Date(s).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 
-function TraderCard({ t, i }: { t: Trader; i: number }) {
+export function TraderCard({ t, i }: { t: Trader; i: number }) {
   return (
     <article className="st-tc st-rv" style={{ transitionDelay: i * 0.08 + 's' }}>
       <div className="st-tp">{t.photo ? <img src={t.photo} alt={t.name} loading="lazy" decoding="async" width={400} height={500} /> : <User size={72} strokeWidth={1.2} aria-hidden="true" />}</div>
@@ -104,7 +104,7 @@ export function ContactPage() {
           <div className="st-rv"><p className="st-eyebrow">Contact</p><h2 className="st-h2">Say hello. Ask for access.</h2></div>
           <div className="st-rv" style={{ transitionDelay: '.1s' }}>
             <p className="st-lead">To become a client, message us on any channel below. An administrator will reply and, if approved, create your login. We will never ask for your bank password or card PIN.</p>
-            <SocialRow links={cfg.socials} size={24} />
+            <SocialRow links={cfg.socials} size={24} all />
             {cfg.email && <a className="st-mail" href={'mailto:' + cfg.email}><Mail size={18} aria-hidden="true" /> {cfg.email}</a>}
             {!cfg.email && Object.keys(cfg.socials).length === 0 && <Link to="/login" className="st-btn is-solid">Client login <ArrowUpRight size={17} aria-hidden="true" /></Link>}
           </div>

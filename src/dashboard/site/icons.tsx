@@ -13,6 +13,12 @@ export const SOCIALS: { id: SocialId; label: string; Icon: IconType; hint: strin
   { id: 'linkedin', label: 'LinkedIn', Icon: FaLinkedinIn, hint: 'https://linkedin.com/in/yourname' },
 ];
 
+/** Used until the team's own pages are saved in the Website tab. */
+const HOME_LINK: Record<SocialId, string> = {
+  instagram: 'https://www.instagram.com/', telegram: 'https://telegram.org/', youtube: 'https://www.youtube.com/', x: 'https://x.com/',
+  facebook: 'https://www.facebook.com/', tiktok: 'https://www.tiktok.com/', whatsapp: 'https://www.whatsapp.com/', linkedin: 'https://www.linkedin.com/',
+};
+
 /** Only real web addresses are ever used as links. Anything else is dropped. */
 export function safeUrl(v: unknown): string {
   if (typeof v !== 'string') return '';
@@ -26,9 +32,7 @@ export function SocialRow({ links, size = 18, all = false }: { links: Partial<Re
   return (
     <ul className="st-soc">
       {on.map(({ id, label, Icon }) => (
-        <li key={id} className={'is-' + id}>{safeUrl(links[id])
-          ? <a href={safeUrl(links[id])} target="_blank" rel="noopener noreferrer" aria-label={label} title={label}><Icon size={size} aria-hidden="true" /></a>
-          : <span role="img" aria-label={label + ' coming soon'} title={label + ' coming soon'}><Icon size={size} aria-hidden="true" /></span>}</li>
+        <li key={id} className={'is-' + id}><a href={safeUrl(links[id]) || HOME_LINK[id]} target="_blank" rel="noopener noreferrer" aria-label={label} title={label}><Icon size={size} aria-hidden="true" /></a></li>
       ))}
     </ul>
   );

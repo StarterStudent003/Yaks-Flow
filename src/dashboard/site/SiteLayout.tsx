@@ -87,6 +87,12 @@ export default function SiteLayout({ cfg, children }: { cfg: SiteConfig; childre
     window.addEventListener('scroll', on, { passive: true });
     return () => { window.removeEventListener('scroll', on); cancelAnimationFrame(raf.current); };
   }, []);
+  useEffect(() => {
+    if (document.getElementById('st-font')) return;
+    const l = document.createElement('link');
+    l.id = 'st-font'; l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Cinzel:wght@700&display=swap';
+    document.head.appendChild(l);
+  }, []);
   useReveal();
 
   const on = (p: string): boolean => loc.pathname === p;

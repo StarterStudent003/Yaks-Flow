@@ -12,7 +12,6 @@ body.yk-site{background:#000!important;overflow-x:hidden}
 .st-wrap{width:100%;max-width:1160px;margin:0 auto;padding:0 clamp(18px,4vw,32px)}
 .st-sec{background:var(--bg);color:var(--fg);padding:clamp(72px,10vw,132px) 0;position:relative}
 .st-eyebrow{margin:0 0 18px;font-size:12px;letter-spacing:.22em;text-transform:uppercase;font-weight:700;color:var(--mut)}
-.st-eyebrow::before{content:"";display:inline-block;width:28px;height:1px;background:currentColor;vertical-align:middle;margin-right:12px;opacity:.7}
 .st-h2{margin:0 0 20px;font-family:var(--serif);font-weight:400;font-size:clamp(34px,5.6vw,66px);line-height:1.04;letter-spacing:-.025em}
 .st-lead{margin:0 0 22px;font-size:clamp(16px,1.6vw,19px);line-height:1.65;color:var(--mut);max-width:60ch}
 .st-fine{font-size:12.5px;line-height:1.55;color:var(--mut);margin:12px 0 0}
@@ -207,7 +206,6 @@ body.yk-site{background:#000!important;overflow-x:hidden}
 .st{--gold:#C9A24B;--gold-hi:#F1D88A;--gold-lo:#8F6B22;--silver:#C9CDD3;--silver-hi:#F4F5F7;--silver-lo:#8C9097;
   --goldg:linear-gradient(135deg,#F7E4A0 0%,#D4AF55 38%,#A67C2A 70%,#E8CB7C 100%);--silverg:linear-gradient(135deg,#FFFFFF 0%,#C9CDD3 45%,#8C9097 75%,#E6E8EB 100%)}
 .st-eyebrow{color:var(--gold)}.st-light .st-eyebrow{color:var(--gold-lo)}
-.st-eyebrow::before{background:var(--goldg);height:2px;opacity:1}
 .st-h2,.st-hero h1{text-wrap:balance}
 .st-line1:nth-child(2)>span{background:var(--goldg);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;padding-right:.08em}
 .st-nav{background:linear-gradient(180deg,rgba(255,255,255,.94),rgba(226,228,232,.9));box-shadow:0 14px 40px -14px rgba(0,0,0,.6),0 0 0 1px rgba(201,162,75,.55)}
@@ -368,3 +366,39 @@ body.yk-site{background:#000!important;overflow-x:hidden}
 .st-foot .st-soc .is-facebook>*{background:#1877F2}.st-foot .st-soc .is-youtube>*{background:#FF0000}.st-foot .st-soc .is-tiktok>*{background:#111;box-shadow:inset 2px 0 0 #25F4EE,inset -2px 0 0 #FE2C55}
 .st-foot .st-soc .is-instagram>*{background:linear-gradient(45deg,#F58529,#DD2A7B,#8134AF)}.st-foot .st-soc .is-telegram>*{background:#229ED9}.st-foot .st-soc .is-whatsapp>*{background:#1FA855}.st-foot .st-soc .is-linkedin>*{background:#0A66C2}.st-foot .st-soc .is-x>*{background:#222}
 /* yk-eof */
+
+/* ---- 1.0.42: the name written on the changing photos ---- */
+.st-hero{padding-top:0}
+.st-hero .st-bg{bottom:0;top:0;height:auto;aspect-ratio:auto;max-height:none}
+.st-stage{position:relative;height:calc(100vh - 58px);height:calc(100svh - 58px);min-height:520px;max-height:900px;display:flex;align-items:flex-end;justify-content:center}
+.st-stage .st-bg img{object-position:50% 15%}
+.st-stage .st-bg::after{background:linear-gradient(0deg,#000 0%,rgba(0,0,0,.86) 22%,rgba(0,0,0,.45) 40%,transparent 62%)}
+.st-name{position:relative;z-index:2;width:100%;padding:0 14px clamp(78px,11vh,100px);text-align:center}
+.st-name h1{margin:0;font-family:Cinzel,var(--serif);font-weight:700;line-height:1;text-transform:uppercase}
+.st-name h1 span{display:block;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;filter:drop-shadow(0 4px 14px rgba(0,0,0,.8))}
+.st-n1{font-size:clamp(78px,17vw,190px);letter-spacing:.08em;padding-left:.08em;background-image:var(--goldg);animation:stFade .9s .1s both}
+.st-n2{font-size:clamp(23px,5.6vw,58px);letter-spacing:.24em;padding-left:.24em;margin-top:6px;background-image:var(--silverg);white-space:nowrap;animation:stFade .9s .3s both}
+.st-team{margin:18px 0 6px;font-size:13px;font-weight:800;letter-spacing:.34em;padding-left:.34em;text-transform:uppercase;color:var(--gold-hi);animation:stFade .9s .5s both}
+.st-why{margin:0 auto;max-width:34ch;font-size:clamp(15px,1.8vw,20px);line-height:1.5;color:#fff;animation:stFade .9s .65s both}
+.st-why{position:relative}
+@media(min-width:920px){
+  .st-stage{justify-content:flex-start}
+  .st-name{width:auto;text-align:left;padding:0 0 64px clamp(32px,6vw,96px)}
+  .st-n1{font-size:clamp(84px,9vw,132px);padding-left:0}
+  .st-n2{font-size:clamp(28px,2.9vw,42px);padding-left:0}
+  .st-team{padding-left:0}.st-why{margin:0}
+  .st-stage .st-bg::after{background:linear-gradient(90deg,rgba(0,0,0,.92) 0%,rgba(0,0,0,.7) 28%,transparent 55%),linear-gradient(0deg,#000 0%,transparent 34%)}
+}
+/* yk-eof */
+/* social colours on the contact page too */
+.st-light .st-soc a{color:#fff;border-color:transparent;background:#222}
+.st-light .st-soc .is-facebook a{background:#1877F2}.st-light .st-soc .is-youtube a{background:#FF0000}.st-light .st-soc .is-instagram a{background:linear-gradient(45deg,#F58529,#DD2A7B,#8134AF)}.st-light .st-soc .is-telegram a{background:#229ED9}.st-light .st-soc .is-whatsapp a{background:#1FA855}.st-light .st-soc .is-linkedin a{background:#0A66C2}
+
+/* softer photos, and a smooth sliding reveal between them */
+.st-stage .st-bg img{opacity:1;transform:scale(1.08);filter:blur(2px) brightness(.6) saturate(.9);clip-path:inset(0 0 0 100%);transition:none;z-index:0}
+.st-stage .st-bg img.is-was{clip-path:inset(0 0 0 0);z-index:0}
+.st-stage .st-bg img.is-on{clip-path:inset(0 0 0 0);transform:scale(1.02);z-index:1;transition:clip-path 1.5s cubic-bezier(.77,0,.18,1),transform 6.5s ease-out}
+.st-stage .st-bg::after{z-index:2}
+.st-name h1,.st-team,.st-why{text-shadow:none}
+.st-team,.st-why{text-shadow:0 2px 12px rgba(0,0,0,.9)}
+.st-stage .st-why{font-weight:600;min-height:3em;animation:stFade .8s ease both}
