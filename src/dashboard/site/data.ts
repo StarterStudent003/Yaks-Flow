@@ -11,10 +11,10 @@ export interface SiteConfig {
 export interface Post { id: string; title: string; body: string; kind: string; image: string; pinned: boolean; created_at: string }
 
 export const DEFAULT_CONFIG: SiteConfig = {
-  brand: 'Yalerimafx',
+  brand: 'Yaks Trading Flow',
   tagline: 'Trade with discipline. Learn with people who trade.',
   heroImage: '',
-  about: 'We are a group of independent forex traders who share market analysis, trade reviews and lessons with our community. Registered clients get a private dashboard with their setups, news alarms, journal and group chat.',
+  about: 'We are a group of independent forex traders who share market analysis, trade reviews, lessons and mentorship with our community. Registered clients get a private dashboard with their setups, news alarms, journal and group chat.',
   email: '',
   traders: [
     { name: 'Yalerimafx', role: 'Trader', bio: '', photo: '', links: {} },
@@ -41,7 +41,7 @@ export function cleanConfig(raw: unknown): SiteConfig {
     name: cut(x.name, 60), role: cut(x.role, 60) || 'Trader', bio: cut(x.bio, 400), photo: safeUrl(x.photo), links: links(x.links),
   })).filter((t) => t.name !== '') : [];
   return {
-    brand: cut(r.brand, 40) || d.brand, tagline: cut(r.tagline, 140) || d.tagline, heroImage: safeUrl(r.heroImage), about: cut(r.about, 900) || d.about,
+    brand: cut(r.brand, 40) && cut(r.brand, 40) !== 'Yalerimafx' ? cut(r.brand, 40) : d.brand, tagline: cut(r.tagline, 140) || d.tagline, heroImage: safeUrl(r.heroImage), about: cut(r.about, 900) || d.about,
     email: /^[^\s@]{1,64}@[^\s@]{1,200}$/.test(cut(r.email, 120)) ? cut(r.email, 120) : '', traders: tr.length ? tr : d.traders, socials: links(r.socials),
   };
 }

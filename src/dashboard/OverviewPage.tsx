@@ -93,14 +93,14 @@ export default function OverviewPage() {
     { slug: 'daily-setup', label: 'Setups', value: confirmed + ' / ' + total, note: 'Confirmed today', tone: 'purple' },
     { slug: 'analysis-perfecta', label: 'Analysis', value: String(waiting), note: waiting === 0 ? 'Nothing waiting' : 'Confirmed, awaiting validation', tone: 'aqua' },
     { slug: 'finance', label: 'Accounts', value: String(fin.accounts.length), note: fin.accounts.length === 0 ? 'None added yet' : trading.length + ' trading, ' + (fin.accounts.length - trading.length) + ' other', tone: 'purple' },
-    { slug: 'finance', label: 'Trading capital', value: capital === null || !firstCur ? '—' : fmt(capital, firstCur), note: capital === null ? 'Add a trading account' : 'From your entries', tone: 'aqua' },
-    { slug: 'trade-journal', label: 'Profit / loss today', value: todays.length === 0 ? '—' : fmtSigned(pnlToday, curSafe), note: todays.length === 0 ? 'No closed trades' : todays.length + (todays.length === 1 ? ' closed trade' : ' closed trades'), tone: pnlToday < 0 ? 'red' : 'aqua' },
-    { slug: 'reports', label: 'Win rate, 30 days', value: month.winRate === null ? '—' : Math.round(month.winRate * 100) + '%', note: month.count === 0 ? 'No closed trades' : month.count + (month.count === 1 ? ' trade' : ' trades'), tone: 'aqua' },
+    { slug: 'finance', label: 'Trading capital', value: capital === null || !firstCur ? '-' : fmt(capital, firstCur), note: capital === null ? 'Add a trading account' : 'From your entries', tone: 'aqua' },
+    { slug: 'trade-journal', label: 'Profit / loss today', value: todays.length === 0 ? '-' : fmtSigned(pnlToday, curSafe), note: todays.length === 0 ? 'No closed trades' : todays.length + (todays.length === 1 ? ' closed trade' : ' closed trades'), tone: pnlToday < 0 ? 'red' : 'aqua' },
+    { slug: 'reports', label: 'Win rate, 30 days', value: month.winRate === null ? '-' : Math.round(month.winRate * 100) + '%', note: month.count === 0 ? 'No closed trades' : month.count + (month.count === 1 ? ' trade' : ' trades'), tone: 'aqua' },
     { slug: 'trade-journal', label: 'Open trades', value: String(openCount), note: openCount === 0 ? 'Nothing running' : 'Still running', tone: 'purple' },
     { slug: 'risk-management', label: 'Risk', value: riskText, note: riskBad.length > 0 ? riskBad[0].label : rk.base ? 'All rules checked' : 'Set a balance or account', tone: rk.worst === 'bad' ? 'red' : 'silver' },
-    { slug: 'tasks', label: 'Discipline, 7 days', value: dis.score === null ? '—' : dis.score + ' / 100', note: dis.score === null ? 'Tick the checklist to start' : 'From your checklist, journal and risk', tone: 'purple' },
-    { slug: 'news', label: 'Next big news', value: nws.next ? nws.countdown : '—', note: nws.next ? (nws.next.currency + ' ' + nws.next.title).slice(0, 46) : nws.has ? 'No high-impact news ahead' : 'Open News to load the calendar', tone: 'red' },
-    { slug: 'news', label: 'High impact today', value: nws.has ? String(nws.todayHigh) : '—', note: nws.has ? 'High-impact releases' : 'Not loaded yet', tone: 'red' },
+    { slug: 'tasks', label: 'Discipline, 7 days', value: dis.score === null ? '-' : dis.score + ' / 100', note: dis.score === null ? 'Tick the checklist to start' : 'From your checklist, journal and risk', tone: 'purple' },
+    { slug: 'news', label: 'Next big news', value: nws.next ? nws.countdown : '-', note: nws.next ? (nws.next.currency + ' ' + nws.next.title).slice(0, 46) : nws.has ? 'No high-impact news ahead' : 'Open News to load the calendar', tone: 'red' },
+    { slug: 'news', label: 'High impact today', value: nws.has ? String(nws.todayHigh) : '-', note: nws.has ? 'High-impact releases' : 'Not loaded yet', tone: 'red' },
   ];
   const name = profile?.full_name || (user?.email ?? '').split('@')[0];
   const date = new Date().toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' });

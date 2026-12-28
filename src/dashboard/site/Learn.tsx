@@ -22,7 +22,7 @@ export default function LearnPage() {
   const terms = useMemo(() => { const s = q.trim().toLowerCase(); return s ? GLOSSARY.filter((g) => g.t.toLowerCase().includes(s) || g.d.toLowerCase().includes(s)) : GLOSSARY; }, [q]);
   const done = LESSONS.filter((l) => read.includes(l.id)).length;
   return (
-    <SiteLayout cfg={cfg} home={false}>
+    <SiteLayout cfg={cfg}>
       <PageHead eyebrow="Learn" title="Understand the markets before you trade them." lead="A short course, a plain-language glossary and answers to the questions beginners ask most.">
         <div className="st-prog" role="progressbar" aria-valuemin={0} aria-valuemax={LESSONS.length} aria-valuenow={done} aria-label="Lessons read"><span>{done} of {LESSONS.length} lessons read</span><div className="st-pt"><i style={{ width: (done / LESSONS.length) * 100 + '%' }} /></div></div>
       </PageHead>

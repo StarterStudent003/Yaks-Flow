@@ -68,7 +68,7 @@ export default function ValidateTab() {
     setSaved(true);
   };
   const sorted = [...ev.checks].sort((a, b) => ORDER[a.level] - ORDER[b.level]);
-  const money = (n: number | null): string => (n === null ? '—' : masked() ? MASK : n.toFixed(2));
+  const money = (n: number | null): string => (n === null ? '-' : masked() ? MASK : n.toFixed(2));
 
   return (
     <div className="pf-split">
@@ -98,10 +98,10 @@ export default function ValidateTab() {
         </div>
 
         <div className="pf-metrics">
-          <div><small>Reward : risk</small><strong>{ev.rr === null ? '—' : ev.rr.toFixed(2)}</strong></div>
-          <div><small>Stop (pips)</small><strong>{ev.riskPips ?? '—'}</strong></div>
+          <div><small>Reward : risk</small><strong>{ev.rr === null ? '-' : ev.rr.toFixed(2)}</strong></div>
+          <div><small>Stop (pips)</small><strong>{ev.riskPips ?? '-'}</strong></div>
           <div><small>Risk ({prop ? prop.currency : setup.settings.currency})</small><strong>{money(ev.riskAmount)}</strong></div>
-          <div><small>Lots</small><strong>{ev.lots === null ? '—' : ev.lots.toFixed(2)}</strong></div>
+          <div><small>Lots</small><strong>{ev.lots === null ? '-' : ev.lots.toFixed(2)}</strong></div>
         </div>
 
         <ul className="pf-checks">

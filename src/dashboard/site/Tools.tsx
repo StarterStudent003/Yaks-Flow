@@ -140,7 +140,7 @@ export default function ToolsPage() {
   const cfg = useSiteConfig();
   useEffect(() => { document.title = 'Trading tools · ' + cfg.brand; }, [cfg.brand]);
   return (
-    <SiteLayout cfg={cfg} home={false}>
+    <SiteLayout cfg={cfg}>
       <PageHead eyebrow="Tools" title="Calculators for careful traders." lead="Work out your size, your risk and your margin before you place a trade, not after." />
       <Sessions />
       <section className="st-sec st-light">

@@ -14,7 +14,7 @@ export default function LegalPage() {
   if (!k) return <Navigate to="/" replace />;
   const d = legalDoc(k, cfg.brand, cfg.email);
   return (
-    <SiteLayout cfg={cfg} home={false}>
+    <SiteLayout cfg={cfg}>
       <div className="st-light st-legalbg"><article className="st-legal st-wrap">
         <p className="st-eyebrow">Legal</p>
         <h1>{d.title}</h1>

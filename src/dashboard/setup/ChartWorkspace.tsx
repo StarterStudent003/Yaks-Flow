@@ -35,7 +35,7 @@ interface Props {
 
 const SRC = 'https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';
 
-function fmt(n: number | null, d: number): string { return n === null ? '—' : n.toFixed(d); }
+function fmt(n: number | null, d: number): string { return n === null ? '-' : n.toFixed(d); }
 
 function ChartOnlySwitch({ on, onChange }: { on: boolean; onChange: (v: boolean) => void }) {
   return (
@@ -185,11 +185,11 @@ export default function ChartWorkspace({ pair, tf, style, onPair, onTf, onStyle,
         <p className="ds-muted ds-hint2">All of the chart's own drawing tools are on its left side: lines, rays, channels, Fibonacci, shapes, text and more. Anything you do inside the chart keeps your drawings. The pair and timeframe buttons here reload the chart, so use the chart's own time menu to keep drawings. S1 is the 1-second view; some chart data sources only offer it on their own paid plans.</p>
         {setup && v ? (
           <div className="ds-lv">
-            <div><span>Entry</span><strong>{setup.entry || '—'}</strong></div>
-            <div><span>Stop-loss</span><strong>{setup.stopLoss || '—'}</strong><small>{v.metrics.riskPips !== null ? v.metrics.riskPips + ' pips' : ''}</small></div>
-            <div><span>Take-profit</span><strong>{setup.takeProfit || '—'}</strong><small>{v.metrics.rewardPips !== null ? v.metrics.rewardPips + ' pips' : ''}</small></div>
-            <div><span>Risk : reward</span><strong>{v.metrics.rr !== null ? '1 : ' + fmt(v.metrics.rr, 2) : '—'}</strong></div>
-            <div><span>Size</span><strong>{v.metrics.lots !== null ? fmt(v.metrics.lots, 2) + ' lot' : '—'}</strong></div>
+            <div><span>Entry</span><strong>{setup.entry || '-'}</strong></div>
+            <div><span>Stop-loss</span><strong>{setup.stopLoss || '-'}</strong><small>{v.metrics.riskPips !== null ? v.metrics.riskPips + ' pips' : ''}</small></div>
+            <div><span>Take-profit</span><strong>{setup.takeProfit || '-'}</strong><small>{v.metrics.rewardPips !== null ? v.metrics.rewardPips + ' pips' : ''}</small></div>
+            <div><span>Risk : reward</span><strong>{v.metrics.rr !== null ? '1 : ' + fmt(v.metrics.rr, 2) : '-'}</strong></div>
+            <div><span>Size</span><strong>{v.metrics.lots !== null ? fmt(v.metrics.lots, 2) + ' lot' : '-'}</strong></div>
           </div>
         ) : (
           <p className="ds-muted ds-pad">Select or create a setup to see its levels here.</p>

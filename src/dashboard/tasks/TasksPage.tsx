@@ -167,7 +167,7 @@ function Discipline() {
     <>
       <div className="yk-bar" style={{ alignItems: 'center', gap: 20 }}>
         <div className="sx-ring" style={{ ['--p' as string]: d.score ?? 0, ['--c' as string]: (d.score ?? 0) >= 75 ? '#17c964' : (d.score ?? 0) >= 50 ? '#E0A100' : '#C8192E' }} role="img" aria-label={d.score === null ? 'No score yet' : 'Discipline score ' + d.score + ' out of 100'}>
-          <div><b>{d.score === null ? '—' : d.score}</b></div>
+          <div><b>{d.score === null ? '-' : d.score}</b></div>
         </div>
         <p className="yk-fhint" style={{ flex: 1, minWidth: 220 }}>{d.score === null ? 'Your score appears once you tick checklist items or record trades.' : 'Your score for the last 7 days, out of 100. Only the parts below that have data count.'}</p>
       </div>

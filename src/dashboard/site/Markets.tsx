@@ -16,7 +16,7 @@ function CoinLogo({ c }: { c: Coin }) {
   if (!c.image || bad) return <span className="st-coin st-flag-t" aria-hidden="true">{c.symbol.slice(0, 3)}</span>;
   return <img className="st-coin" src={c.image} alt="" width={30} height={30} loading="lazy" onError={() => setBad(true)} />;
 }
-const Chg = ({ v }: { v: number | null }) => v === null ? <span className="st-chg">—</span> : (
+const Chg = ({ v }: { v: number | null }) => v === null ? <span className="st-chg">-</span> : (
   <span className={'st-chg ' + (v >= 0 ? 'is-up' : 'is-down')}>{v >= 0 ? <ArrowUpRight size={14} aria-hidden="true" /> : <ArrowDownRight size={14} aria-hidden="true" />}{Math.abs(v).toFixed(2)}%</span>
 );
 

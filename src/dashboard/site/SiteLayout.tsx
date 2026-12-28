@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { ArrowUp, ArrowUpRight, Menu, ShieldAlert, X } from 'lucide-react';
-import { LEGAL_KINDS, LEGAL_TITLE } from './legal';
+import { ArrowUp, ArrowUpRight, ChevronUp, Menu, ShieldAlert, X } from 'lucide-react';
+import { LEGAL_KINDS, LEGAL_TITLE, legalDoc } from './legal';
 import { SocialRow } from './icons';
 import type { SiteConfig } from './data';
 import './site.css';
 
-export const NAV: [string, string][] = [['top', 'Home'], ['traders', 'Traders'], ['markets', 'Markets'], ['/learn', 'Learn'], ['/tools', 'Tools'], ['news', 'Live news'], ['updates', 'Updates'], ['contact', 'Contact']];
+export const NAV: [string, string][] = [['/', 'Home'], ['/traders', 'Traders'], ['/academy', 'Academy'], ['/markets', 'Markets'], ['/learn', 'Learn'], ['/tools', 'Tools'], ['/news', 'News'], ['/contact', 'Contact']];
 
 /** Fades things in as they scroll into view. Without motion preference or observer support everything is simply shown. */
 export function useReveal(): void {
@@ -15,16 +15,56 @@ export function useReveal(): void {
     const els = Array.from(document.querySelectorAll<HTMLElement>('.st-rv'));
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window);
     if (still) { els.forEach((e) => e.classList.add('in')); return; }
-    const io = new IntersectionObserver((es) => { es.forEach((x) => { if (x.isIntersecting) { x.target.classList.add('in'); io.unobserve(x.target); } }); }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+    const io = new IntersectionObserver((es) => { es.forEach((x) => { if (x.isIntersecting) { x.target.classList.add('in'); io.unobserve(x.target); } }); }, { threshold: 0, rootMargin: '0px 0px 60px 0px' });
     els.forEach((e) => io.observe(e));
     return () => io.disconnect();
   });
 }
 
-export default function SiteLayout({ cfg, children, home, updates = false }: { cfg: SiteConfig; children: ReactNode; home: boolean; updates?: boolean }) {
+/** The risk warning: a capsule at the bottom that opens the full text in a sheet. */
+function RiskWarning({ brand, email }: { brand: string; email: string }) {
+  const [open, setOpen] = useState(false);
+  const close = useRef<HTMLButtonElement | null>(null);
+  const pill = useRef<HTMLButtonElement | null>(null);
+  const d = legalDoc('risk', brand, email);
+  useEffect(() => {
+    if (!open) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    close.current?.focus();
+    const back = pill.current;
+    const key = (e: KeyboardEvent): void => { if (e.key === 'Escape') setOpen(false); };
+    window.addEventListener('keydown', key);
+    return () => { window.removeEventListener('keydown', key); document.body.style.overflow = prev; back?.focus({ preventScroll: true }); };
+  }, [open]);
+  return (
+    <>
+      <button ref={pill} type="button" className="st-risk" aria-haspopup="dialog" onClick={() => setOpen(true)}>
+        <span className="st-risk-i"><ShieldAlert size={18} aria-hidden="true" /></span>Risk warning<ChevronUp size={16} aria-hidden="true" />
+      </button>
+      {open && (
+        <div className="st-rsk-bg" onClick={() => setOpen(false)}>
+          <div className="st-rsk" role="dialog" aria-modal="true" aria-labelledby="st-rsk-t" onClick={(e) => e.stopPropagation()}>
+            <div className="st-rsk-h">
+              <span className="st-risk-i big"><ShieldAlert size={26} aria-hidden="true" /></span>
+              <h2 id="st-rsk-t">{d.title}</h2>
+              <button ref={close} type="button" className="st-rsk-x" aria-label="Close risk warning" onClick={() => setOpen(false)}><X size={20} aria-hidden="true" /></button>
+            </div>
+            <div className="st-rsk-b">
+              <p className="st-rsk-intro">{d.intro}</p>
+              {d.sections.map((s) => <section key={s.h}><h3>{s.h}</h3>{s.p.map((t) => <p key={t}>{t}</p>)}</section>)}
+            </div>
+            <button type="button" className="st-btn is-solid" onClick={() => setOpen(false)}>I understand the risk</button>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
+
+export default function SiteLayout({ cfg, children }: { cfg: SiteConfig; children: ReactNode }) {
   const loc = useLocation();
   const [open, setOpen] = useState(false);
-  const [active, setActive] = useState('top');
   const [far, setFar] = useState(false);
   const raf = useRef(0);
 
@@ -36,8 +76,8 @@ export default function SiteLayout({ cfg, children, home, updates = false }: { c
   useEffect(() => { setOpen(false); }, [loc.pathname, loc.hash]);
   useEffect(() => {
     if (loc.hash) { const t = window.setTimeout(() => { document.getElementById(loc.hash.slice(1))?.scrollIntoView({ block: 'start' }); }, 60); return () => window.clearTimeout(t); }
-    if (!home) window.scrollTo({ top: 0 });
-  }, [loc.hash, loc.pathname, home]);
+    window.scrollTo({ top: 0 });
+  }, [loc.hash, loc.pathname]);
   useEffect(() => {
     document.body.style.overflow = open ? 'hidden' : '';
     return () => { document.body.style.overflow = ''; };
@@ -47,24 +87,16 @@ export default function SiteLayout({ cfg, children, home, updates = false }: { c
     window.addEventListener('scroll', on, { passive: true });
     return () => { window.removeEventListener('scroll', on); cancelAnimationFrame(raf.current); };
   }, []);
-  useEffect(() => {
-    if (!home || !('IntersectionObserver' in window)) return;
-    const io = new IntersectionObserver((es) => { es.forEach((x) => { if (x.isIntersecting) setActive(x.target.id); }); }, { rootMargin: '-45% 0px -50% 0px' });
-    NAV.forEach(([id]) => { const e = document.getElementById(id); if (e) io.observe(e); });
-    return () => io.disconnect();
-  }, [home]);
   useReveal();
 
-  const to = (id: string): string => (id === 'top' ? '/' : id.startsWith('/') ? id : '/#' + id);
-  const items = NAV.filter(([id]) => id !== 'updates' || updates);
-  const on = (id: string): boolean => (id.startsWith('/') ? loc.pathname === id : home && active === id);
+  const on = (p: string): boolean => loc.pathname === p;
   return (
     <div className="st" id="top-root">
       <header className="st-head">
         <nav className="st-nav" aria-label="Main">
-          <Link to="/" className="st-brand" aria-label={cfg.brand + ' home'}><span className="st-mono" aria-hidden="true">FX</span><b>{cfg.brand}</b></Link>
+          <Link to="/" className="st-brand" aria-label={cfg.brand + ' home'}><img src="/favicon-192.png" alt="" width={44} height={44} /><b>{cfg.brand}</b></Link>
           <ul className="st-links">
-            {items.map(([id, label]) => <li key={id}><Link to={to(id)} className={on(id) ? 'is-on' : ''} aria-current={on(id) ? 'page' : undefined}>{label}</Link></li>)}
+            {NAV.map(([p, label]) => <li key={p}><Link to={p} className={on(p) ? 'is-on' : ''} aria-current={on(p) ? 'page' : undefined}>{label}</Link></li>)}
           </ul>
           <Link to="/login" className="st-cta">Client login <ArrowUpRight size={16} aria-hidden="true" /></Link>
           <button type="button" className="st-burger" aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} onClick={() => setOpen((v) => !v)}>{open ? <X size={22} /> : <Menu size={22} />}</button>
@@ -72,8 +104,8 @@ export default function SiteLayout({ cfg, children, home, updates = false }: { c
       </header>
       <div className={'st-sheet' + (open ? ' is-open' : '')} aria-hidden={!open}>
         <ul>
-          {items.map(([id, label], i) => <li key={id} style={{ transitionDelay: open ? i * 45 + 'ms' : '0ms' }}><Link to={to(id)} tabIndex={open ? 0 : -1}>{label}</Link></li>)}
-          <li style={{ transitionDelay: open ? items.length * 45 + 'ms' : '0ms' }}><Link to="/login" className="st-sheet-cta" tabIndex={open ? 0 : -1}>Client login <ArrowUpRight size={22} aria-hidden="true" /></Link></li>
+          {NAV.map(([p, label]) => <li key={p}><Link to={p} className={on(p) ? 'is-on' : ''} tabIndex={open ? 0 : -1}>{label}</Link></li>)}
+          <li><Link to="/login" className="st-sheet-cta" tabIndex={open ? 0 : -1}>Client login <ArrowUpRight size={20} aria-hidden="true" /></Link></li>
         </ul>
       </div>
 
@@ -82,14 +114,13 @@ export default function SiteLayout({ cfg, children, home, updates = false }: { c
       <footer className="st-foot">
         <div className="st-wrap st-fgrid">
           <div className="st-fbrand">
-            <span className="st-mono big" aria-hidden="true">FX</span>
-            <h2>{cfg.brand}</h2>
-            <p>{cfg.traders.map((t) => t.name).join(' · ')}</p>
+            <img className="st-flogo" src="/yaks-web.webp" alt={cfg.brand} width={190} height={178} loading="lazy" />
+            <p>Forex education, mentorship and community. Learn, trade and grow with discipline.</p>
             <SocialRow links={cfg.socials} size={20} />
           </div>
-          <div><h3>Explore</h3><ul>{items.map(([id, label]) => <li key={id}><Link to={to(id)}>{label}</Link></li>)}</ul></div>
+          <div><h3>Explore</h3><ul>{NAV.map(([p, label]) => <li key={p}><Link to={p}>{label}</Link></li>)}</ul></div>
           <div><h3>Legal</h3><ul>{LEGAL_KINDS.map((k) => <li key={k}><Link to={'/legal/' + k}>{LEGAL_TITLE[k]}</Link></li>)}</ul></div>
-          <div><h3>Clients</h3><ul><li><Link to="/login">Client login</Link></li><li><Link to="/#contact">Ask for access</Link></li><li><Link to="/learn">Learn the markets</Link></li><li><Link to="/forgot-password">Forgot password</Link></li></ul></div>
+          <div><h3>Clients</h3><ul><li><Link to="/login">Client login</Link></li><li><Link to="/contact">Ask for access</Link></li><li><Link to="/academy">Join mentorship</Link></li><li><Link to="/forgot-password">Forgot password</Link></li></ul></div>
         </div>
         <div className="st-wrap st-fine2">
           <p><ShieldAlert size={15} aria-hidden="true" /> <b>Risk warning:</b> trading forex, CFDs and crypto is high risk and you can lose all your money. Content here is education, not advice. <Link to="/legal/risk">Read the full warning</Link>.</p>
@@ -98,6 +129,7 @@ export default function SiteLayout({ cfg, children, home, updates = false }: { c
         </div>
       </footer>
 
+      <RiskWarning brand={cfg.brand} email={cfg.email} />
       <button type="button" className={'st-top' + (far ? ' is-on' : '')} aria-label="Back to top" tabIndex={far ? 0 : -1} onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}><ArrowUp size={20} aria-hidden="true" /></button>
     </div>
   );

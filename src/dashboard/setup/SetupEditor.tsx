@@ -11,7 +11,7 @@ import PairPicker from './PairPicker';
 interface Props { date: string; setup: Setup; settings: Settings; bias: Bias; onPick: (id: string | null) => void; }
 
 function money(n: number | null, cur: string): string {
-  if (n === null) return '—';
+  if (n === null) return '-';
   if (masked()) return MASK;
   try { return new Intl.NumberFormat(undefined, { style: 'currency', currency: cur }).format(n); } catch { return n.toFixed(2) + ' ' + cur; }
 }
@@ -85,11 +85,11 @@ export default function SetupEditor({ date, setup: s, settings, bias, onPick }: 
       </fieldset>
 
       <div className="ds-metrics" aria-live="polite">
-        <div><span>Risk</span><strong>{m.riskPips !== null ? m.riskPips + ' pips' : '—'}</strong></div>
-        <div><span>Reward</span><strong>{m.rewardPips !== null ? m.rewardPips + ' pips' : '—'}</strong></div>
-        <div><span>Risk : reward</span><strong>{m.rr !== null ? '1 : ' + m.rr.toFixed(2) : '—'}</strong></div>
+        <div><span>Risk</span><strong>{m.riskPips !== null ? m.riskPips + ' pips' : '-'}</strong></div>
+        <div><span>Reward</span><strong>{m.rewardPips !== null ? m.rewardPips + ' pips' : '-'}</strong></div>
+        <div><span>Risk : reward</span><strong>{m.rr !== null ? '1 : ' + m.rr.toFixed(2) : '-'}</strong></div>
         <div><span>Risk amount</span><strong>{money(m.riskAmount, settings.currency)}</strong></div>
-        <div className="is-key"><span>Position size</span><strong>{m.lots !== null ? m.lots.toFixed(2) + ' lot' : '—'}</strong></div>
+        <div className="is-key"><span>Position size</span><strong>{m.lots !== null ? m.lots.toFixed(2) + ' lot' : '-'}</strong></div>
       </div>
 
       {(v.errors.length > 0 || v.warnings.length > 0 || v.missing.length > 0) && (
