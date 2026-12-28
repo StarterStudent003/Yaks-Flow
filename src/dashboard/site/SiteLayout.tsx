@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { ArrowUp, ArrowUpRight, ChevronUp, Menu, ShieldAlert, X } from 'lucide-react';
+import { Menu, ShieldAlert, X } from 'lucide-react';
 import { LEGAL_KINDS, LEGAL_TITLE, legalDoc } from './legal';
 import { SocialRow } from './icons';
 import type { SiteConfig } from './data';
@@ -12,6 +12,7 @@ export const NAV: [string, string][] = [['/', 'Home'], ['/traders', 'Traders'], 
 /** Fades things in as they scroll into view. Without motion preference or observer support everything is simply shown. */
 export function useReveal(): void {
   useEffect(() => {
+    document.querySelectorAll('.st main .st-sh, .st main .st-tc, .st main .st-pillars li, .st main .st-post, .st-fgrid > div').forEach((e) => e.classList.add('st-rv'));
     const els = Array.from(document.querySelectorAll<HTMLElement>('.st-rv'));
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window);
     if (still) { els.forEach((e) => e.classList.add('in')); return; }
@@ -40,7 +41,7 @@ function RiskWarning({ brand, email }: { brand: string; email: string }) {
   return (
     <>
       <button ref={pill} type="button" className="st-risk" aria-haspopup="dialog" onClick={() => setOpen(true)}>
-        <span className="st-risk-i"><ShieldAlert size={18} aria-hidden="true" /></span>Risk warning<ChevronUp size={16} aria-hidden="true" />
+        <span className="st-risk-i"><ShieldAlert size={18} aria-hidden="true" /></span>Risk warning
       </button>
       {open && (
         <div className="st-rsk-bg" onClick={() => setOpen(false)}>
@@ -104,14 +105,14 @@ export default function SiteLayout({ cfg, children }: { cfg: SiteConfig; childre
           <ul className="st-links">
             {NAV.map(([p, label]) => <li key={p}><Link to={p} className={on(p) ? 'is-on' : ''} aria-current={on(p) ? 'page' : undefined}>{label}</Link></li>)}
           </ul>
-          <Link to="/login" className="st-cta">Client login <ArrowUpRight size={16} aria-hidden="true" /></Link>
+          <Link to="/login" className="st-cta">Client login</Link>
           <button type="button" className="st-burger" aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} onClick={() => setOpen((v) => !v)}>{open ? <X size={22} /> : <Menu size={22} />}</button>
         </nav>
       </header>
       <div className={'st-sheet' + (open ? ' is-open' : '')} aria-hidden={!open}>
         <ul>
           {NAV.map(([p, label], i) => <li key={p} style={{ transitionDelay: open ? i * 45 + 'ms' : '0ms' }}><Link to={p} tabIndex={open ? 0 : -1}>{label}</Link></li>)}
-          <li style={{ transitionDelay: open ? NAV.length * 45 + 'ms' : '0ms' }}><Link to="/login" className="st-sheet-cta" tabIndex={open ? 0 : -1}>Client login <ArrowUpRight size={22} aria-hidden="true" /></Link></li>
+          <li style={{ transitionDelay: open ? NAV.length * 45 + 'ms' : '0ms' }}><Link to="/login" className="st-sheet-cta" tabIndex={open ? 0 : -1}>Client login</Link></li>
         </ul>
       </div>
 
@@ -136,7 +137,7 @@ export default function SiteLayout({ cfg, children }: { cfg: SiteConfig; childre
       </footer>
 
       <RiskWarning brand={cfg.brand} email={cfg.email} />
-      <button type="button" className={'st-top' + (far ? ' is-on' : '')} aria-label="Back to top" tabIndex={far ? 0 : -1} onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}><ArrowUp size={20} aria-hidden="true" /></button>
+      <button type="button" className={'st-top' + (far ? ' is-on' : '')} aria-label="Back to top" tabIndex={far ? 0 : -1} onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>Top</button>
     </div>
   );
 }

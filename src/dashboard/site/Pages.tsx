@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, Mail, Pin, User } from 'lucide-react';
+import { LockKeyhole, Mail, Pin, User } from 'lucide-react';
 import { usePosts, useSiteConfig } from './data';
 import type { Post, Trader } from './data';
 import { SocialRow } from './icons';
@@ -53,6 +53,11 @@ export function TradersPage() {
         <div className="st-wrap">
           <div className="st-sh st-rv"><p className="st-eyebrow">The traders</p><h2 className="st-h2">Meet the people behind the charts.</h2></div>
           <div className="st-tgrid">{cfg.traders.map((t, i) => <TraderCard key={t.name} t={t} i={i} />)}</div>
+          <ul className="st-pillars">
+            <li><b>01</b><span><strong>Education first</strong>We explain why we take a trade, not only what we took.</span></li>
+            <li><b>02</b><span><strong>Risk before reward</strong>Every idea starts with how much can be lost and where it is wrong.</span></li>
+            <li><b>03</b><span><strong>A real community</strong>Clients get a private dashboard, news alarms, a journal and group chat.</span></li>
+          </ul>
         </div>
       </section>
     </SiteLayout>
@@ -114,8 +119,16 @@ export function ContactPage() {
             <p className="st-lead">To become a client, message us on any channel below. An administrator will reply and, if approved, create your login. We will never ask for your bank password or card PIN.</p>
             <SocialRow links={cfg.socials} size={24} all />
             {cfg.email && <a className="st-mail" href={'mailto:' + cfg.email}><Mail size={18} aria-hidden="true" /> {cfg.email}</a>}
-            {!cfg.email && Object.keys(cfg.socials).length === 0 && <Link to="/login" className="st-btn is-solid">Client login <ArrowUpRight size={17} aria-hidden="true" /></Link>}
+            {!cfg.email && Object.keys(cfg.socials).length === 0 && <Link to="/login" className="st-btn is-solid">Client login</Link>}
           </div>
+        </div>
+      </section>
+      <section className="st-sec st-dark st-access">
+        <div className="st-wrap st-rv">
+          <LockKeyhole size={34} aria-hidden="true" />
+          <h2 className="st-h2">Client area</h2>
+          <p className="st-lead">Registered clients get a private dashboard. There is no public sign-up: our administrators create your account and give you your login details.</p>
+          <div className="st-ctas"><Link to="/login" className="st-btn is-solid">Client login</Link></div>
         </div>
       </section>
     </SiteLayout>

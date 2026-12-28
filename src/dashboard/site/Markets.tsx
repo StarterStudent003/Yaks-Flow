@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { ArrowDownRight, ArrowUpRight, RefreshCw } from 'lucide-react';
+import { RefreshCw } from 'lucide-react';
 import { FLAG, PAIRS, cross, fmtCap, fmtPrice, fmtRate, useCoins, useFx, useLive } from './market';
 import type { Coin } from './market';
 
@@ -17,7 +17,7 @@ function CoinLogo({ c }: { c: Coin }) {
   return <img className="st-coin" src={c.image} alt="" width={30} height={30} loading="lazy" onError={() => setBad(true)} />;
 }
 const Chg = ({ v }: { v: number | null }) => v === null ? <span className="st-chg">n/a</span> : (
-  <span className={'st-chg ' + (v >= 0 ? 'is-up' : 'is-down')}>{v >= 0 ? <ArrowUpRight size={14} aria-hidden="true" /> : <ArrowDownRight size={14} aria-hidden="true" />}{Math.abs(v).toFixed(2)}%</span>
+  <span className={'st-chg ' + (v >= 0 ? 'is-up' : 'is-down')}>{v >= 0 ? '+' : '−'}{Math.abs(v).toFixed(2)}%</span>
 );
 
 export function CryptoTable() {
@@ -104,7 +104,7 @@ export function Ticker() {
   if (f.data) PAIRS.slice(0, 7).forEach(([b, q]) => { const r = cross(f.data!.rates, b, q); if (r !== null) items.push({ k: b + q, label: b + '/' + q, v: fmtRate(r, q), up: null }); });
   if (items.length === 0) return <div className="st-tick" aria-hidden="true"><span className="st-tick-w">Loading market prices…</span></div>;
   const row = items.map((i) => (
-    <span key={i.k} className="st-ti"><b>{i.label}</b>{i.v}{i.up !== null && <em className={i.up ? 'is-up' : 'is-down'}>{i.up ? '▲' : '▼'}</em>}</span>
+    <span key={i.k} className="st-ti"><b>{i.label}</b>{i.v}{i.up !== null && <em className={i.up ? 'is-up' : 'is-down'}>{i.up ? '+' : '−'}</em>}</span>
   ));
   return (
     <div className="st-tick" role="marquee" aria-label="Market prices">

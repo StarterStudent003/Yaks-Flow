@@ -275,7 +275,7 @@ body.yk-site{background:#000!important;overflow-x:hidden}
 .st-lessons li>button{display:flex;align-items:center;gap:16px;width:100%;min-height:68px;padding:12px 2px;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
 .st-lessons b{font-family:var(--serif);font-weight:400;font-size:20px;color:var(--gold-lo);width:30px;flex:0 0 auto}
 .st-lessons li>button>span{flex:1;font-family:var(--serif);font-size:clamp(20px,2.6vw,26px);letter-spacing:-.01em}.st-lessons small{display:block;font-family:var(--sans);font-size:12.5px;color:var(--mut);letter-spacing:.04em;margin-top:2px}
-.st-chev{transition:transform .3s;flex:0 0 auto}.is-open .st-chev{transform:rotate(180deg)}
+.st-chev{transition:transform .3s;flex:0 0 auto}.is-open .st-chev{transform:rotate(45deg)}
 .st-lessons .lucide-check{color:var(--gold-lo)}
 .st-lbody{padding:0 0 26px 46px;max-width:64ch}.st-lbody p{margin:0 0 14px;line-height:1.75;color:var(--mut);font-size:16.5px}
 /* markets explained */
@@ -293,7 +293,7 @@ body.yk-site{background:#000!important;overflow-x:hidden}
 .st-gloss div{padding:16px 0;border-top:1px solid var(--ln)}.st-gloss dt{font-family:var(--serif);font-size:22px;margin-bottom:4px}.st-gloss dd{margin:0;color:var(--mut);line-height:1.6;font-size:15px}
 .st-faq details{border-top:1px solid var(--ln)}.st-faq details:last-child{border-bottom:1px solid var(--ln)}
 .st-faq summary{display:flex;align-items:center;justify-content:space-between;gap:14px;list-style:none;cursor:pointer;min-height:64px;padding:12px 2px;font-family:var(--serif);font-size:clamp(19px,2.4vw,24px)}
-.st-faq summary::-webkit-details-marker{display:none}.st-faq summary svg{flex:0 0 auto;transition:transform .3s}.st-faq details[open] summary svg{transform:rotate(180deg)}
+.st-faq summary::-webkit-details-marker{display:none}.st-faq summary svg{flex:0 0 auto;transition:transform .3s}.st-faq details[open] summary svg{transform:rotate(45deg)}
 .st-faq details p{margin:0 0 22px;color:var(--mut);line-height:1.75;font-size:16px;max-width:60ch}
 /* tools */
 .st-sgrid{list-style:none;margin:0 0 18px;padding:0;display:grid;gap:12px;grid-template-columns:repeat(2,1fr)}
@@ -429,3 +429,30 @@ body.yk-site{background:#000!important;overflow-x:hidden}
 .st-dots button.is-on::before{width:24px;background:var(--gold)}
 .st-mid{text-align:center;margin:18px 0 0}
 .st .st-tb{text-align:center}.st .st-tb .st-soc{justify-content:center}
+.st-top{font:800 12px/1 var(--sans)}
+.st main>section,.st main>div>section,.st-foot{overflow:clip}
+.st main>*{animation:stPageIn .55s cubic-bezier(.2,.7,.2,1) backwards}
+@keyframes stPageIn{from{opacity:0;transform:translateY(26px)}}
+.st .st-sh.st-rv{transform:translateX(-48px)}
+.st .st-lc.st-rv:nth-child(odd){transform:translateX(-56px) rotate(-2deg)}
+.st .st-lc.st-rv:nth-child(even){transform:translateX(56px) rotate(2deg)}
+.st .st-tc.st-rv{transform:translateY(60px) scale(.88)}
+.st .st-pillars li.st-rv{transform:translateX(56px)}
+.st .st-rv.st-rv.in{transform:none}
+.st .st-rv:nth-child(2){transition-delay:.1s}.st .st-rv:nth-child(3){transition-delay:.2s}.st .st-rv:nth-child(4){transition-delay:.3s}.st .st-rv:nth-child(5){transition-delay:.4s}.st .st-rv:nth-child(6){transition-delay:.5s}
+.st .st-lc:active,.st .st-btn:active{scale:.96}
+.st-q{animation:stPopIn .6s cubic-bezier(.2,.9,.3,1.3) backwards}
+.st-q:nth-child(2n){animation-delay:.08s}.st-q:nth-child(3n){animation-delay:.16s}
+@keyframes stPopIn{from{opacity:0;transform:scale(.85)}}
+.st-h2{text-wrap:balance}
+.st-sh .st-h2::after{content:"";display:block;height:3px;width:0;margin-top:14px;background:var(--goldg);transition:width 1s .4s cubic-bezier(.2,.7,.2,1)}
+.st-sh.in .st-h2::after{width:88px}
+.st main>section+section::before{content:"";position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+@supports (animation-timeline:view()){
+  .st main>section+section::before{animation:stLine linear both;animation-timeline:view();animation-range:entry 0% entry 60%}
+  .st-head::after{content:"";position:fixed;top:0;left:0;right:0;height:3px;background:var(--goldg);transform-origin:left;animation:stGrow linear both;animation-timeline:scroll(root);z-index:90}
+}
+@keyframes stLine{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes stGrow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media(prefers-reduced-motion:reduce){.st .st-rv.st-rv{transform:none}.st-head::after{display:none}}
+@media(max-width:639px){.st .st-lc{min-height:0}}

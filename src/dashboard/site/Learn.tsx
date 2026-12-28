@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Check, ChevronDown, Search } from 'lucide-react';
+import { Check, Plus, Search } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useSiteConfig } from './data';
 import SiteLayout from './SiteLayout';
@@ -35,7 +35,7 @@ export default function LearnPage() {
               <li key={l.id} className={isOpen ? 'is-open' : ''}>
                 <button type="button" aria-expanded={isOpen} aria-controls={'ls-' + l.id} onClick={() => setOpen(isOpen ? '' : l.id)}>
                   <b>{String(i + 1).padStart(2, '0')}</b><span>{l.title}<small>{l.mins} min read</small></span>
-                  {isRead && <Check size={18} aria-label="Read" />}<ChevronDown size={18} aria-hidden="true" className="st-chev" />
+                  {isRead && <Check size={18} aria-label="Read" />}<Plus size={18} aria-hidden="true" className="st-chev" />
                 </button>
                 <div id={'ls-' + l.id} className="st-lbody" hidden={!isOpen}>
                   {l.body.map((p) => <p key={p}>{p}</p>)}
@@ -76,7 +76,7 @@ export default function LearnPage() {
         <div className="st-wrap st-two top">
           <div className="st-rv"><p className="st-eyebrow">Questions</p><h2 className="st-h2">Straight answers.</h2></div>
           <div className="st-faq">
-            {FAQ.map((f) => <details key={f.q}><summary>{f.q}<ChevronDown size={18} aria-hidden="true" /></summary><p>{f.a}</p></details>)}
+            {FAQ.map((f) => <details key={f.q}><summary>{f.q}<Plus size={18} aria-hidden="true" /></summary><p>{f.a}</p></details>)}
           </div>
         </div>
       </section>
