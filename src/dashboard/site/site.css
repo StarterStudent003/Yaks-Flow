@@ -201,4 +201,51 @@ body.yk-site{background:#000!important;overflow-x:hidden}
 .st-nav :focus-visible{outline-color:#000}
 @media(max-width:520px){.st-row{grid-template-columns:18px 28px 1fr auto;}.st-row .st-chg{display:none}.st-conv{grid-template-columns:1fr 1fr}.st-conv label:first-child{grid-column:1/-1}}
 @media(prefers-reduced-motion:reduce){html.yk-site-h{background:#000;scroll-behavior:auto}.st *,.st *::before,.st *::after{animation:none!important;transition:none!important}.st-line1>span,.st-in,.st-rv,.st-cd,.st-area{opacity:1!important;transform:none!important}.st-line{stroke-dashoffset:0}.st-track{animation:none}.st-tick{overflow-x:auto}}
+
+
+/* ---- 1.0.37: gold and silver accents on the black and white base ---- */
+.st{--gold:#C9A24B;--gold-hi:#F1D88A;--gold-lo:#8F6B22;--silver:#C9CDD3;--silver-hi:#F4F5F7;--silver-lo:#8C9097;
+  --goldg:linear-gradient(135deg,#F7E4A0 0%,#D4AF55 38%,#A67C2A 70%,#E8CB7C 100%);--silverg:linear-gradient(135deg,#FFFFFF 0%,#C9CDD3 45%,#8C9097 75%,#E6E8EB 100%)}
+.st-eyebrow{color:var(--gold)}.st-light .st-eyebrow{color:var(--gold-lo)}
+.st-eyebrow::before{background:var(--goldg);height:2px;opacity:1}
+.st-h2,.st-hero h1{text-wrap:balance}
+.st-line1:nth-child(2)>span{background:var(--goldg);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;padding-right:.08em}
+.st-nav{background:linear-gradient(180deg,rgba(255,255,255,.94),rgba(226,228,232,.9));box-shadow:0 14px 40px -14px rgba(0,0,0,.6),0 0 0 1px rgba(201,162,75,.55)}
+.st-links a.is-on{background:#000;color:var(--gold-hi)}
+.st-mono{background:#000;color:var(--gold-hi);box-shadow:0 0 0 2px var(--gold)}
+.st-mono.big{background:#000;color:var(--gold-hi)}
+.st-cta{background:var(--goldg);color:#000!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 6px 16px -8px rgba(166,124,42,.9)}
+.st-btn.is-solid{background:var(--goldg);color:#000!important;border-color:transparent;box-shadow:inset 0 1px 0 rgba(255,255,255,.55)}
+.st-btn.is-solid:hover{box-shadow:0 16px 34px -12px rgba(201,162,75,.65)}
+.st-light .st-btn.is-solid,.st-light .st-btn:hover{background:#000;color:var(--gold-hi)!important}
+.st-btn:not(.is-solid):hover{background:var(--silverg);color:#000}
+.st-hero .st-btn:not(.is-solid){border-color:var(--silver)}
+.st-soc a{border-color:var(--silver-lo)}.st-soc a:hover{background:var(--goldg);color:#000;border-color:transparent}
+.st-frame{border-color:var(--gold);box-shadow:0 0 0 1px rgba(201,162,75,.25),0 30px 80px -30px rgba(201,162,75,.35)}
+.st-corner{border-color:var(--gold-hi)}
+.st-line{stroke:var(--gold-hi)}.st-line.l2{stroke:var(--silver)}.st-cd rect,.st-cd line{stroke:var(--silver)}
+.st-photo figcaption{color:var(--silver-lo)}
+.st-tick{border-color:rgba(201,162,75,.5)}.st-ti b{color:var(--gold)}.st-ti::after{background:var(--gold)}
+.st-pillars b{background:var(--goldg);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.st-pillars,.st-pillars li{border-color:rgba(166,124,42,.4)}
+.st-tc{border-color:rgba(201,162,75,.35);background:linear-gradient(180deg,#0b0b0b,#000)}
+.st-tc:hover{border-color:var(--gold-hi);box-shadow:0 24px 50px -28px rgba(201,162,75,.6)}
+.st-tp>span{background:var(--silverg);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.st-role{color:var(--gold)}
+.st-panel{border-color:rgba(166,124,42,.45);box-shadow:0 20px 50px -34px rgba(166,124,42,.6)}
+.st-seg button.is-on{background:#000;color:var(--gold-hi)}
+.st-pill{border-color:var(--gold-lo);color:var(--gold-lo)}
+.st-conv{border-color:rgba(166,124,42,.4)}
+.st-res b{color:var(--gold-lo)}
+.st-play span{background:var(--goldg)}
+.st-chips button.is-on,.st-chips button:hover{background:var(--goldg);color:#000;border-color:transparent}
+.st-screen{border-color:var(--gold-lo)}
+.st-post{border-color:rgba(166,124,42,.4)}.st-tag{color:var(--gold-lo)}
+.st-access{background:radial-gradient(700px 320px at 50% 0,rgba(201,162,75,.18),transparent 70%),#000}
+.st-foot{border-top:1px solid var(--gold-lo)}.st-foot h3{color:var(--gold)}
+.st-riskchip{background:var(--silverg);box-shadow:0 10px 26px -10px rgba(0,0,0,.6),0 0 0 1px rgba(166,124,42,.6)}
+.st-top{background:#000;color:var(--gold-hi);box-shadow:0 10px 26px -10px rgba(0,0,0,.6),0 0 0 1px var(--gold)}
+.st-lnav a.is-on,.st-lnav a:hover{background:#000;color:var(--gold-hi)}
+.st-sheet a:hover{color:var(--gold-hi)}
+.st :focus-visible{outline-color:var(--gold)}
 /* yk-eof */
