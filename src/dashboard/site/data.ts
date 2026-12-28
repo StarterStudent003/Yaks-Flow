@@ -17,10 +17,10 @@ export const DEFAULT_CONFIG: SiteConfig = {
   about: 'We are a group of independent forex traders who share market analysis, trade reviews and lessons with our community. Registered clients get a private dashboard with their setups, news alarms, journal and group chat.',
   email: '',
   traders: [
-    { name: 'Yalerimafx', role: 'Trader', bio: 'Member of the trading group.', photo: '', links: {} },
-    { name: 'Almizaweefx', role: 'Trader', bio: 'Member of the trading group.', photo: '', links: {} },
-    { name: 'PrinceAdamfx', role: 'Trader', bio: 'Member of the trading group.', photo: '', links: {} },
-    { name: 'Dr Muhammad Kasad3fx', role: 'Trader', bio: 'Member of the trading group.', photo: '', links: {} },
+    { name: 'Yalerimafx', role: 'Trader', bio: '', photo: '', links: {} },
+    { name: 'Almizaweefx', role: 'Trader', bio: '', photo: '', links: {} },
+    { name: 'PrinceAdamfx', role: 'Trader', bio: '', photo: '', links: {} },
+    { name: 'Dr Muhammad Kasad3fx', role: 'Trader', bio: '', photo: '', links: {} },
   ],
   socials: {},
 };

@@ -92,7 +92,7 @@ function TraderCard({ t, i }: { t: Trader; i: number }) {
   return (
     <article className="st-tc st-rv" style={{ transitionDelay: i * 0.08 + 's' }}>
       <div className="st-tp">{t.photo ? <img src={t.photo} alt={t.name} loading="lazy" decoding="async" width={400} height={500} /> : <span aria-hidden="true">{initials(t.name)}</span>}</div>
-      <div className="st-tb"><p className="st-role">{t.role}</p><h3>{t.name}</h3><p>{t.bio}</p><SocialRow links={t.links} size={17} /></div>
+      <div className="st-tb"><p className="st-role">{t.role}</p><h3>{t.name}</h3>{t.bio !== '' && <p>{t.bio}</p>}<SocialRow links={t.links} size={17} /></div>
     </article>
   );
 }
@@ -120,7 +120,7 @@ export default function SiteHome() {
   const { posts, state } = usePosts();
   useEffect(() => { document.title = cfg.brand + ' · Forex traders'; }, [cfg.brand]);
   return (
-    <SiteLayout cfg={cfg} home>
+    <SiteLayout cfg={cfg} home updates={state === 'ok' && posts.length > 0}>
       <Hero cfg={cfg} />
       <About cfg={cfg} />
       <section id="traders" className="st-sec st-dark">
@@ -141,12 +141,22 @@ export default function SiteHome() {
           <div className="st-rv" style={{ transitionDelay: '.1s' }}><LiveNews /></div>
         </div>
       </section>
-      <section id="updates" className="st-sec st-light">
+      <section id="learn" className="st-sec st-light st-learn">
+        <div className="st-wrap">
+          <div className="st-sh st-rv"><p className="st-eyebrow">Learn and plan</p><h2 className="st-h2">Know the risk before you take it.</h2><p className="st-lead">Free lessons, a glossary and the calculators professionals use before every trade.</p></div>
+          <div className="st-lgrid">
+            {[['The course', 'Eight short lessons from your first currency quote to a written trading plan.', '/learn#course'], ['Position size', 'Find the lot size that risks exactly what you can afford.', '/tools'], ['Market hours', 'See which of Sydney, Tokyo, London and New York is open now.', '/tools'], ['Glossary', 'Spread, margin, leverage and thirty more terms explained plainly.', '/learn#glossary']].map(([t, d, h], i) => (
+              <Link key={t} to={h} className="st-lc st-rv" style={{ transitionDelay: i * 0.07 + 's' }}><span>{String(i + 1).padStart(2, '0')}</span><h3>{t}</h3><p>{d}</p><ArrowUpRight size={20} aria-hidden="true" /></Link>
+            ))}
+          </div>
+        </div>
+      </section>
+      {state === 'ok' && posts.length > 0 && <section id="updates" className="st-sec st-dark">
         <div className="st-wrap">
           <div className="st-sh st-rv"><p className="st-eyebrow">Updates</p><h2 className="st-h2">Latest from the group.</h2></div>
           <Updates posts={posts} state={state} />
         </div>
-      </section>
+      </section>}
       <section className="st-sec st-dark st-access">
         <div className="st-wrap st-rv">
           <LockKeyhole size={34} aria-hidden="true" />
@@ -162,7 +172,7 @@ export default function SiteHome() {
             <p className="st-lead">To become a client, message us on any channel below. An administrator will reply and, if approved, create your login. We will never ask for your bank password or card PIN.</p>
             <SocialRow links={cfg.socials} size={24} />
             {cfg.email && <a className="st-mail" href={'mailto:' + cfg.email}><Mail size={18} aria-hidden="true" /> {cfg.email}</a>}
-            {!cfg.email && Object.keys(cfg.socials).length === 0 && <p className="st-fine">Contact links will appear here once they are added in the maintainer console.</p>}
+            {!cfg.email && Object.keys(cfg.socials).length === 0 && <Link to="/login" className="st-btn is-solid">Client login <ArrowUpRight size={17} aria-hidden="true" /></Link>}
           </div>
         </div>
       </section>
