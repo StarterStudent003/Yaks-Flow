@@ -56,8 +56,8 @@ export const fromLocalInput = (local: string): string => {
   return Number.isFinite(t) ? new Date(t).toISOString() : '';
 };
 export const fmtDate = (iso: string | null | undefined): string => {
-  if (!iso) return '-';
+  if (!iso) return '—';
   const t = Date.parse(iso);
-  return Number.isFinite(t) ? new Date(t).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : '-';
+  return Number.isFinite(t) ? new Date(t).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : '—';
 };
 // yk-eof

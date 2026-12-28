@@ -15,9 +15,9 @@ const LearnPage = lazy(() => import('./dashboard/site/Learn'));
 const ToolsPage = lazy(() => import('./dashboard/site/Tools'));
 const sitePages = () => import('./dashboard/site/Pages');
 const TradersPage = lazy(() => sitePages().then((m) => ({ default: m.TradersPage })));
-const AcademyPage = lazy(() => sitePages().then((m) => ({ default: m.AcademyPage })));
 const MarketsPage = lazy(() => sitePages().then((m) => ({ default: m.MarketsPage })));
 const NewsPage = lazy(() => sitePages().then((m) => ({ default: m.NewsPage })));
+const UpdatesPage = lazy(() => sitePages().then((m) => ({ default: m.UpdatesPage })));
 const ContactPage = lazy(() => sitePages().then((m) => ({ default: m.ContactPage })));
 import { isNativeApp } from './dashboard/site/mode';
 import { lazy, Suspense } from 'react';
@@ -45,9 +45,9 @@ export const App: React.FC = () => {
           <Route path="/learn" element={OWNER || isNativeApp() ? <Navigate to={HOME} replace /> : <LearnPage />} />
           <Route path="/tools" element={OWNER || isNativeApp() ? <Navigate to={HOME} replace /> : <ToolsPage />} />
           <Route path="/traders" element={OWNER || isNativeApp() ? <Navigate to={HOME} replace /> : <TradersPage />} />
-          <Route path="/academy" element={OWNER || isNativeApp() ? <Navigate to={HOME} replace /> : <AcademyPage />} />
           <Route path="/markets" element={OWNER || isNativeApp() ? <Navigate to={HOME} replace /> : <MarketsPage />} />
           <Route path="/news" element={OWNER || isNativeApp() ? <Navigate to={HOME} replace /> : <NewsPage />} />
+          <Route path="/updates" element={OWNER || isNativeApp() ? <Navigate to={HOME} replace /> : <UpdatesPage />} />
           <Route path="/contact" element={OWNER || isNativeApp() ? <Navigate to={HOME} replace /> : <ContactPage />} />
           <Route path="*" element={<Navigate to={HOME} replace />} />
           <Route element={<ProtectedRoute />}>

@@ -68,6 +68,31 @@ function useFeed<T>(key: string, load: () => Promise<T>, every: number): { data:
 }
 
 export const useCoins = () => useFeed<Coin[]>('yk.site.coins.v1', async () => { const c = parseCoins(await getJson(COINS_URL)); if (c.length === 0) throw new Error('empty'); return c; }, 60000);
+/** Streams trade prices from Coinbase's public feed. Reconnects if the line drops. */
+export function useLive(symbols: string): Record<string, { p: number; up: boolean }> {
+  const [live, setLive] = useState<Record<string, { p: number; up: boolean }>>({});
+  useEffect(() => {
+    if (!symbols || !('WebSocket' in window)) return;
+    let ws: WebSocket | null = null; let again = 0; let stop = false;
+    const buf: Record<string, number> = {};
+    const open = (): void => {
+      ws = new WebSocket('wss://ws-feed.exchange.coinbase.com');
+      ws.onopen = () => ws?.send(JSON.stringify({ type: 'subscribe', product_ids: symbols.split(',').map((x) => x + '-USD'), channels: ['ticker_batch'] }));
+      ws.onmessage = (e) => { try { const m = JSON.parse(String(e.data)) as { type?: string; product_id?: string; price?: string }; const n = Number(m.price); if (m.type === 'ticker' && m.product_id && n > 0) buf[m.product_id.split('-')[0]] = n; } catch { /* skip */ } };
+      ws.onclose = () => { if (!stop) again = window.setTimeout(open, 5000); };
+    };
+    open();
+    const flush = window.setInterval(() => {
+      const got = Object.entries(buf);
+      if (got.length === 0) return;
+      got.forEach(([k]) => delete buf[k]);
+      setLive((o) => { const n = { ...o }; got.forEach(([k, p]) => { n[k] = { p, up: o[k] ? (p === o[k].p ? o[k].up : p > o[k].p) : true }; }); return n; });
+    }, 800);
+    return () => { stop = true; window.clearTimeout(again); window.clearInterval(flush); ws?.close(); };
+  }, [symbols]);
+  return live;
+}
+
 export const useFx = () => useFeed<FxData>('yk.site.fx.v1', async () => { const f = parseFx(await getJson(FX_URL)); if (!f) throw new Error('empty'); return f; }, 1800000);
 
 export const PAIRS: [string, string][] = [['EUR', 'USD'], ['GBP', 'USD'], ['USD', 'JPY'], ['USD', 'CHF'], ['AUD', 'USD'], ['USD', 'CAD'], ['NZD', 'USD'], ['EUR', 'GBP'], ['EUR', 'JPY'], ['GBP', 'JPY'], ['USD', 'CNY'], ['USD', 'ZAR'], ['USD', 'TRY'], ['USD', 'INR'], ['USD', 'MXN'], ['USD', 'SGD']];

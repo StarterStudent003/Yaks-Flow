@@ -14,7 +14,7 @@ import { useJournal } from '../journal/store';
 import type { Trade } from '../journal/types';
 
 const TABS = [{ id: 'all', label: 'Performance', icon: BarChart3 }] as const;
-const pct = (n: number | null): string => (n === null ? '-' : Math.round(n * 100) + '%');
+const pct = (n: number | null): string => (n === null ? '—' : Math.round(n * 100) + '%');
 const tone = (n: number): 'pos' | 'neg' | '' => (n > 0 ? 'pos' : n < 0 ? 'neg' : '');
 
 function Breakdown({ title, rows, cur, label }: { title: string; rows: { key: string; s: Stats }[]; cur: string; label?: (k: string) => string }) {
@@ -82,13 +82,13 @@ export default function ReportsPage() {
                 <Metric label="Net result" value={fmtSigned(s.net, cur)} tone={tone(s.net)} />
                 <Metric label="Trades" value={String(s.count)} />
                 <Metric label="Win rate" value={pct(s.winRate)} />
-                <Metric label="Profit factor" value={s.profitFactor === null ? (s.grossProfit > 0 ? 'No losses' : '-') : s.profitFactor.toFixed(2)} />
-                <Metric label="Average win" value={s.avgWin === null ? '-' : fmtSigned(s.avgWin, cur)} tone="pos" />
-                <Metric label="Average loss" value={s.avgLoss === null ? '-' : fmtSigned(s.avgLoss, cur)} tone="neg" />
-                <Metric label="Per trade (expectancy)" value={s.expectancy === null ? '-' : fmtSigned(s.expectancy, cur)} tone={tone(s.expectancy ?? 0)} />
+                <Metric label="Profit factor" value={s.profitFactor === null ? (s.grossProfit > 0 ? 'No losses' : '—') : s.profitFactor.toFixed(2)} />
+                <Metric label="Average win" value={s.avgWin === null ? '—' : fmtSigned(s.avgWin, cur)} tone="pos" />
+                <Metric label="Average loss" value={s.avgLoss === null ? '—' : fmtSigned(s.avgLoss, cur)} tone="neg" />
+                <Metric label="Per trade (expectancy)" value={s.expectancy === null ? '—' : fmtSigned(s.expectancy, cur)} tone={tone(s.expectancy ?? 0)} />
                 <Metric label="Average R" value={s.avgR === null ? 'Risk not recorded' : (s.avgR > 0 ? '+' : '') + s.avgR + ' R'} tone={tone(s.avgR ?? 0)} />
-                <Metric label="Best trade" value={s.best === null ? '-' : fmtSigned(s.best, cur)} tone="pos" />
-                <Metric label="Worst trade" value={s.worst === null ? '-' : fmtSigned(s.worst, cur)} tone="neg" />
+                <Metric label="Best trade" value={s.best === null ? '—' : fmtSigned(s.best, cur)} tone="pos" />
+                <Metric label="Worst trade" value={s.worst === null ? '—' : fmtSigned(s.worst, cur)} tone="neg" />
                 <Metric label="Biggest drop" value={s.maxDrawdown > 0 ? fmtSigned(-s.maxDrawdown, cur) : 'None'} tone={s.maxDrawdown > 0 ? 'neg' : ''} />
                 <Metric label="Longest streaks" value={s.maxWinStreak + ' wins · ' + s.maxLossStreak + ' losses'} />
               </div>

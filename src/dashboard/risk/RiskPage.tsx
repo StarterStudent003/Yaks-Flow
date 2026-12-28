@@ -31,7 +31,7 @@ function Status() {
     <>
       <div className="pf-metrics">
         <Metric label="Overall" value={worst === 'bad' ? 'Rule broken' : worst === 'warn' ? 'Close to a limit' : worst === 'ok' ? 'All within limits' : 'Not set up'} tone={worst === 'bad' ? 'neg' : worst === 'ok' ? 'pos' : ''} />
-        <Metric label="Measured against" value={base ? fmt(base.balance, base.currency) : '-'} />
+        <Metric label="Measured against" value={base ? fmt(base.balance, base.currency) : '—'} />
         <Metric label="Balance from" value={base ? base.source : 'Nothing yet'} />
       </div>
       {!base && <p className="yk-fhint">Choose a trading account under Rules, or enter your account balance in Settings, so limits can be worked out in money.</p>}
@@ -170,7 +170,7 @@ function Exposure() {
       </div>
       <div className="yk-tablewrap"><table className="yk-table sx-table">
         <thead><tr><th>Pair</th><th>Side</th><th className="r">Lots</th><th className="r">Risk</th></tr></thead>
-        <tbody>{open.map((t) => <tr key={t.id}><td>{pairLabel(t.pair)}</td><td>{t.direction === 'buy' ? 'Buy' : 'Sell'}</td><td className="r">{t.lots || '-'}</td><td className="r">{t.risk > 0 ? fmtSigned(t.risk, t.currency, false) : '-'}</td></tr>)}</tbody>
+        <tbody>{open.map((t) => <tr key={t.id}><td>{pairLabel(t.pair)}</td><td>{t.direction === 'buy' ? 'Buy' : 'Sell'}</td><td className="r">{t.lots || '—'}</td><td className="r">{t.risk > 0 ? fmtSigned(t.risk, t.currency, false) : '—'}</td></tr>)}</tbody>
       </table></div>
       {net.length > 0 && (
         <>

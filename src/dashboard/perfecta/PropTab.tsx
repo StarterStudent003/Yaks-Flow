@@ -99,7 +99,7 @@ function Card({ a, onEdit }: { a: PropAccount; onEdit: () => void }) {
         <div><small>Balance</small><strong>{m(a.balance)}</strong></div>
         <div><small>Profit</small><strong>{m(st.profit)}</strong></div>
         <div><small>Trading days</small><strong>{a.daysTraded}{a.minDays ? ' / ' + a.minDays : ''}</strong></div>
-        <div><small>Days left</small><strong>{st.daysLeft === null ? '-' : st.daysLeft < 0 ? 'Past' : st.daysLeft}</strong></div>
+        <div><small>Days left</small><strong>{st.daysLeft === null ? '—' : st.daysLeft < 0 ? 'Past' : st.daysLeft}</strong></div>
       </div>
       <Bar label={'Profit target ' + m(st.targetAmt)} value={Math.round(st.progress * 100) + '%'} of={st.progress} tone="ok" />
       <Bar label="Daily loss room" value={m(Math.max(st.dailyRemaining, 0)) + ' left'} of={st.dailyLimit > 0 ? st.dailyRemaining / st.dailyLimit : 0} tone={st.dailyRemaining <= 0 ? 'bad' : st.dailyRemaining < st.dailyLimit * 0.25 ? 'warn' : 'ok'} />

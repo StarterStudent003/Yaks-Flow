@@ -52,7 +52,7 @@ export default function ExternalTab() {
               <div><small>Income</small><strong className="fin-pos">{fmt(s.income, c)}</strong></div>
               <div><small>Spent</small><strong>{fmt(s.expense, c)}</strong></div>
               <div><small>Left over</small><strong className={s.net < 0 ? 'fin-neg' : 'fin-pos'}>{fmt(s.net, c)}</strong></div>
-              <div><small>Saved</small><strong>{s.income > 0 ? Math.round((s.net / s.income) * 100) + '%' : '-'}</strong></div>
+              <div><small>Saved</small><strong>{s.income > 0 ? Math.round((s.net / s.income) * 100) + '%' : '—'}</strong></div>
             </div>
             {cats.length === 0 ? <p className="yk-fhint">No spending recorded this month.</p>
               : cats.map(([k, v]) => <Meter key={k} label={k} value={fmt(v, c)} of={s.expense > 0 ? v / s.expense : 0} tone="ok" />)}

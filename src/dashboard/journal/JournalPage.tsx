@@ -53,10 +53,10 @@ function Detail({ t, onEdit, onClose: onCloseTrade }: { t: Trade; onEdit: () => 
         {isClosed(t) && <div><small>Closed</small><b>{new Date(t.closedAt).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}</b></div>}
         <div><small>Session</small><b>{sessionKey(t)}</b></div>
         <div><small>Timeframe</small><b>{t.timeframe}</b></div>
-        <div><small>Entry / Exit</small><b>{t.entry || '-'} / {t.exit || '-'}</b></div>
-        <div><small>Stop / Target</small><b>{t.stopLoss || '-'} / {t.takeProfit || '-'}</b></div>
-        <div><small>Lots</small><b>{t.lots || '-'}</b></div>
-        <div><small>Money risked</small><b>{t.risk > 0 ? fmtSigned(t.risk, t.currency, false) : '-'}</b></div>
+        <div><small>Entry / Exit</small><b>{t.entry || '—'} / {t.exit || '—'}</b></div>
+        <div><small>Stop / Target</small><b>{t.stopLoss || '—'} / {t.takeProfit || '—'}</b></div>
+        <div><small>Lots</small><b>{t.lots || '—'}</b></div>
+        <div><small>Money risked</small><b>{t.risk > 0 ? fmtSigned(t.risk, t.currency, false) : '—'}</b></div>
         {r !== null && <div><small>Result in R</small><b>{r > 0 ? '+' : ''}{r} R</b></div>}
         {pips !== null && <div><small>Pips</small><b>{pips > 0 ? '+' : ''}{pips}</b></div>}
         {t.emotion && <div><small>Feeling</small><b>{t.emotion}</b></div>}
@@ -126,8 +126,8 @@ function TradesTab() {
     <>
       <div className="pf-metrics">
         <Metric label="Closed trades" value={String(s.count)} />
-        <Metric label="Win rate" value={s.winRate === null ? '-' : Math.round(s.winRate * 100) + '%'} />
-        <Metric label={'Net result' + (mixed ? ' (' + cur + ')' : '')} value={s.count ? fmtSigned(s.net, cur) : '-'} tone={s.net > 0 ? 'pos' : s.net < 0 ? 'neg' : ''} />
+        <Metric label="Win rate" value={s.winRate === null ? '—' : Math.round(s.winRate * 100) + '%'} />
+        <Metric label={'Net result' + (mixed ? ' (' + cur + ')' : '')} value={s.count ? fmtSigned(s.net, cur) : '—'} tone={s.net > 0 ? 'pos' : s.net < 0 ? 'neg' : ''} />
         <Metric label="Open now" value={String(trades.filter((t) => t.status === 'open').length)} />
       </div>
       {mixed && <p className="yk-fhint">Your trades use more than one currency. Totals show {cur} only; currencies are never added together.</p>}

@@ -42,7 +42,7 @@ export default function InternalTab() {
               <div><small>Profits</small><strong>{fmt(s.profit, c)}</strong></div>
               <div><small>Losses</small><strong>{fmt(s.loss, c)}</strong></div>
               <div><small>Fees</small><strong>{fmt(s.fees, c)}</strong></div>
-              <div><small>Return on money put in</small><strong>{s.returnPct === null ? '-' : s.returnPct + '%'}</strong></div>
+              <div><small>Return on money put in</small><strong>{s.returnPct === null ? '—' : s.returnPct + '%'}</strong></div>
             </div>
             <LineChart points={s.series} label={'Capital of ' + cur.name} />
             {mode === 'tx'

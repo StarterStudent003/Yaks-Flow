@@ -21,11 +21,11 @@ function Card({ date, s, settings, bias }: { date: string; s: Setup; settings: S
       </div>
 
       <div className="ds-metrics">
-        <div><span>Entry</span><strong>{s.entry || '-'}</strong></div>
-        <div><span>Stop-loss</span><strong>{s.stopLoss || '-'}</strong></div>
-        <div><span>Take-profit</span><strong>{s.takeProfit || '-'}</strong></div>
-        <div><span>Risk : reward</span><strong>{v.metrics.rr !== null ? '1 : ' + v.metrics.rr.toFixed(2) : '-'}</strong></div>
-        <div className="is-key"><span>Size</span><strong>{v.metrics.lots !== null ? v.metrics.lots.toFixed(2) + ' lot' : '-'}</strong></div>
+        <div><span>Entry</span><strong>{s.entry || '—'}</strong></div>
+        <div><span>Stop-loss</span><strong>{s.stopLoss || '—'}</strong></div>
+        <div><span>Take-profit</span><strong>{s.takeProfit || '—'}</strong></div>
+        <div><span>Risk : reward</span><strong>{v.metrics.rr !== null ? '1 : ' + v.metrics.rr.toFixed(2) : '—'}</strong></div>
+        <div className="is-key"><span>Size</span><strong>{v.metrics.lots !== null ? v.metrics.lots.toFixed(2) + ' lot' : '—'}</strong></div>
       </div>
 
       {locked ? (

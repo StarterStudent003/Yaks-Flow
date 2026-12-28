@@ -57,7 +57,7 @@ function Card({ e, now, cat, ring, on, onToggle, reading, onOpen }: { e: NewsEve
   const soon = e.at >= now && e.at - now < 60 * 60000 && e.impact !== 'holiday';
   return (
     <li className={'nw-card is-' + e.impact + (past ? ' is-past' : '') + (soon ? ' is-soon' : '') + (reading ? ' is-reading' : '')}>
-      <div className="nw-time"><b>{e.impact === 'holiday' ? '-' : hm(e.at)}</b><span className={'nw-when' + (soon ? ' is-hot' : '')}>{when(e, now)}</span></div>
+      <div className="nw-time"><b>{e.impact === 'holiday' ? '—' : hm(e.at)}</b><span className={'nw-when' + (soon ? ' is-hot' : '')}>{when(e, now)}</span></div>
       <div className="nw-main is-tap" role="button" tabIndex={0} aria-pressed={reading} aria-label={(reading ? 'Stop reading: ' : 'Read aloud: ') + e.title}
         onClick={onOpen} onKeyDown={(k) => { if (k.key === 'Enter' || k.key === ' ') { k.preventDefault(); onOpen(); } }}>
         <div className="nw-top"><span className="nw-cur">{e.currency}</span><Badge impact={e.impact} /></div>
@@ -65,8 +65,8 @@ function Card({ e, now, cat, ring, on, onToggle, reading, onOpen }: { e: NewsEve
         <p className="nw-cat"><Icon size={15} aria-hidden="true" /> {cat.label}{reading && <b className="nw-rd"> · Reading…</b>}</p>
         {e.impact !== 'holiday' && (e.forecast || e.previous) && (
           <div className="nw-facts">
-            <span><small>Forecast</small><b>{e.forecast || '-'}</b></span>
-            <span><small>Previous</small><b>{e.previous || '-'}</b></span>
+            <span><small>Forecast</small><b>{e.forecast || '—'}</b></span>
+            <span><small>Previous</small><b>{e.previous || '—'}</b></span>
           </div>
         )}
       </div>

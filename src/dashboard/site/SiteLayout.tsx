@@ -7,7 +7,7 @@ import { SocialRow } from './icons';
 import type { SiteConfig } from './data';
 import './site.css';
 
-export const NAV: [string, string][] = [['/', 'Home'], ['/traders', 'Traders'], ['/academy', 'Academy'], ['/markets', 'Markets'], ['/learn', 'Learn'], ['/tools', 'Tools'], ['/news', 'News'], ['/contact', 'Contact']];
+export const NAV: [string, string][] = [['/', 'Home'], ['/traders', 'Traders'], ['/markets', 'Markets'], ['/learn', 'Learn'], ['/tools', 'Tools'], ['/news', 'Live TV'], ['/updates', 'Updates'], ['/contact', 'Contact']];
 
 /** Fades things in as they scroll into view. Without motion preference or observer support everything is simply shown. */
 export function useReveal(): void {
@@ -15,7 +15,7 @@ export function useReveal(): void {
     const els = Array.from(document.querySelectorAll<HTMLElement>('.st-rv'));
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window);
     if (still) { els.forEach((e) => e.classList.add('in')); return; }
-    const io = new IntersectionObserver((es) => { es.forEach((x) => { if (x.isIntersecting) { x.target.classList.add('in'); io.unobserve(x.target); } }); }, { threshold: 0, rootMargin: '0px 0px 60px 0px' });
+    const io = new IntersectionObserver((es) => { es.forEach((x) => { if (x.isIntersecting) { x.target.classList.add('in'); io.unobserve(x.target); } }); }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
     els.forEach((e) => io.observe(e));
     return () => io.disconnect();
   });
@@ -94,7 +94,7 @@ export default function SiteLayout({ cfg, children }: { cfg: SiteConfig; childre
     <div className="st" id="top-root">
       <header className="st-head">
         <nav className="st-nav" aria-label="Main">
-          <Link to="/" className="st-brand" aria-label={cfg.brand + ' home'}><img src="/favicon-192.png" alt="" width={44} height={44} /><b>{cfg.brand}</b></Link>
+          <Link to="/" className="st-brand" aria-label={cfg.brand + ' home'}><img className="st-mark" src="/favicon-192.png" alt="" width={34} height={34} /><b>{cfg.brand}</b></Link>
           <ul className="st-links">
             {NAV.map(([p, label]) => <li key={p}><Link to={p} className={on(p) ? 'is-on' : ''} aria-current={on(p) ? 'page' : undefined}>{label}</Link></li>)}
           </ul>
@@ -104,8 +104,8 @@ export default function SiteLayout({ cfg, children }: { cfg: SiteConfig; childre
       </header>
       <div className={'st-sheet' + (open ? ' is-open' : '')} aria-hidden={!open}>
         <ul>
-          {NAV.map(([p, label]) => <li key={p}><Link to={p} className={on(p) ? 'is-on' : ''} tabIndex={open ? 0 : -1}>{label}</Link></li>)}
-          <li><Link to="/login" className="st-sheet-cta" tabIndex={open ? 0 : -1}>Client login <ArrowUpRight size={20} aria-hidden="true" /></Link></li>
+          {NAV.map(([p, label], i) => <li key={p} style={{ transitionDelay: open ? i * 45 + 'ms' : '0ms' }}><Link to={p} tabIndex={open ? 0 : -1}>{label}</Link></li>)}
+          <li style={{ transitionDelay: open ? NAV.length * 45 + 'ms' : '0ms' }}><Link to="/login" className="st-sheet-cta" tabIndex={open ? 0 : -1}>Client login <ArrowUpRight size={22} aria-hidden="true" /></Link></li>
         </ul>
       </div>
 
@@ -114,13 +114,13 @@ export default function SiteLayout({ cfg, children }: { cfg: SiteConfig; childre
       <footer className="st-foot">
         <div className="st-wrap st-fgrid">
           <div className="st-fbrand">
-            <img className="st-flogo" src="/yaks-web.webp" alt={cfg.brand} width={190} height={178} loading="lazy" />
-            <p>Forex education, mentorship and community. Learn, trade and grow with discipline.</p>
-            <SocialRow links={cfg.socials} size={20} />
+            <h2>{cfg.brand}</h2>
+            <p>{cfg.traders.map((t) => t.name).join(' · ')}</p>
+            <SocialRow links={cfg.socials} size={20} all />
           </div>
           <div><h3>Explore</h3><ul>{NAV.map(([p, label]) => <li key={p}><Link to={p}>{label}</Link></li>)}</ul></div>
           <div><h3>Legal</h3><ul>{LEGAL_KINDS.map((k) => <li key={k}><Link to={'/legal/' + k}>{LEGAL_TITLE[k]}</Link></li>)}</ul></div>
-          <div><h3>Clients</h3><ul><li><Link to="/login">Client login</Link></li><li><Link to="/contact">Ask for access</Link></li><li><Link to="/academy">Join mentorship</Link></li><li><Link to="/forgot-password">Forgot password</Link></li></ul></div>
+          <div><h3>Clients</h3><ul><li><Link to="/login">Client login</Link></li><li><Link to="/contact">Ask for access</Link></li><li><Link to="/learn">Learn the markets</Link></li><li><Link to="/forgot-password">Forgot password</Link></li></ul></div>
         </div>
         <div className="st-wrap st-fine2">
           <p><ShieldAlert size={15} aria-hidden="true" /> <b>Risk warning:</b> trading forex, CFDs and crypto is high risk and you can lose all your money. Content here is education, not advice. <Link to="/legal/risk">Read the full warning</Link>.</p>

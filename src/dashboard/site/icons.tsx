@@ -20,13 +20,15 @@ export function safeUrl(v: unknown): string {
   try { const u = new URL(t); return u.protocol === 'https:' || u.protocol === 'http:' ? u.toString() : ''; } catch { return ''; }
 }
 
-export function SocialRow({ links, size = 18 }: { links: Partial<Record<SocialId, string>>; size?: number }) {
-  const on = SOCIALS.filter((s) => safeUrl(links[s.id]) !== '');
+export function SocialRow({ links, size = 18, all = false }: { links: Partial<Record<SocialId, string>>; size?: number; all?: boolean }) {
+  const on = SOCIALS.filter((s) => all || safeUrl(links[s.id]) !== '');
   if (on.length === 0) return null;
   return (
     <ul className="st-soc">
       {on.map(({ id, label, Icon }) => (
-        <li key={id}><a href={safeUrl(links[id])} target="_blank" rel="noopener noreferrer" aria-label={label} title={label}><Icon size={size} aria-hidden="true" /></a></li>
+        <li key={id} className={'is-' + id}>{safeUrl(links[id])
+          ? <a href={safeUrl(links[id])} target="_blank" rel="noopener noreferrer" aria-label={label} title={label}><Icon size={size} aria-hidden="true" /></a>
+          : <span role="img" aria-label={label + ' coming soon'} title={label + ' coming soon'}><Icon size={size} aria-hidden="true" /></span>}</li>
       ))}
     </ul>
   );

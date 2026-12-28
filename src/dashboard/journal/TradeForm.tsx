@@ -107,7 +107,7 @@ export default function TradeForm({ initial, closing, onDone }: { initial: Trade
         <Field label="Followed your plan?"><Seg label="Followed plan" value={t.followedPlan === null ? 'na' : t.followedPlan ? 'yes' : 'no'} onChange={(v) => set('followedPlan', v === 'na' ? null : v === 'yes')}
           options={[{ value: 'yes', label: 'Yes' }, { value: 'no', label: 'No' }, { value: 'na', label: 'Skip' }]} /></Field>
         <Field label="Execution rating (1 to 5)"><Seg label="Rating" value={String(t.rating)} onChange={(v) => set('rating', Number(v))}
-          options={['0', '1', '2', '3', '4', '5'].map((v) => ({ value: v, label: v === '0' ? '-' : v }))} /></Field>
+          options={['0', '1', '2', '3', '4', '5'].map((v) => ({ value: v, label: v === '0' ? '—' : v }))} /></Field>
       </div>
       <Field label="Notes" wide><textarea className="yk-in" value={t.notes} maxLength={2000} onChange={(e) => set('notes', e.target.value)} /></Field>
       <Field label="Lesson learned" wide hint={closed ? 'What will you do the same, or differently, next time?' : 'You can add this after the trade closes.'}><textarea className="yk-in" value={t.lesson} maxLength={2000} onChange={(e) => set('lesson', e.target.value)} /></Field>

@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { ArrowDownRight, ArrowUpRight, RefreshCw } from 'lucide-react';
-import { FLAG, PAIRS, cross, fmtCap, fmtPrice, fmtRate, useCoins, useFx } from './market';
+import { FLAG, PAIRS, cross, fmtCap, fmtPrice, fmtRate, useCoins, useFx, useLive } from './market';
 import type { Coin } from './market';
 
 const hm = (t: number): string => new Date(t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
@@ -27,6 +27,7 @@ export function CryptoTable() {
     if (!data) return [];
     return (mode === 'cap' ? [...data] : [...data].sort((a, b) => b.price - a.price)).slice(0, 10);
   }, [data, mode]);
+  const live = useLive(rows.map((c) => c.symbol).filter((x) => x !== 'USDT' && x !== 'USDC').sort().join(','));
   return (
     <div className="st-panel">
       <div className="st-ph">
@@ -42,7 +43,7 @@ export function CryptoTable() {
             <span className="st-rk">{i + 1}</span>
             <CoinLogo c={c} />
             <span className="st-nm"><b>{c.name}</b><small>{c.symbol}</small></span>
-            <span className="st-px">${fmtPrice(c.price)}<small>{fmtCap(c.cap)}</small></span>
+            <span className="st-px"><span key={live[c.symbol]?.p} className={live[c.symbol] ? (live[c.symbol].up ? 'st-up' : 'st-down') : ''}>${fmtPrice(live[c.symbol]?.p ?? c.price)}</span><small>{fmtCap(c.cap)}</small></span>
             <Chg v={c.change} />
           </div>
         ))}

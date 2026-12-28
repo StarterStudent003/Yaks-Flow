@@ -56,7 +56,7 @@ export function evaluate(): { base: Base | null; items: RiskItem[]; worst: Level
 
   const pctItem = (id: string, label: string, loss: number, pct: string, note: string) => {
     const p = num(pct);
-    if (!base || p === null || p <= 0) { items.push({ id, label, value: base ? fmt(loss, base.currency) : '-', limit: p === null ? 'Not set' : p + '%', pct: null, level: 'off', note: base ? 'Set a limit above 0.' : 'Choose an account or set a balance.' }); return; }
+    if (!base || p === null || p <= 0) { items.push({ id, label, value: base ? fmt(loss, base.currency) : '—', limit: p === null ? 'Not set' : p + '%', pct: null, level: 'off', note: base ? 'Set a limit above 0.' : 'Choose an account or set a balance.' }); return; }
     const limit = Math.round(base.balance * (p / 100));
     const ratio = limit > 0 ? loss / limit : 0;
     items.push({ id, label, value: fmt(loss, base.currency), limit: fmt(limit, base.currency) + ' (' + p + '%)', pct: ratio, level: lvl(ratio), note });
