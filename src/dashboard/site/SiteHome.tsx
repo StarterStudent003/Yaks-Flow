@@ -6,7 +6,7 @@ import type { SiteConfig } from './data';
 import { CryptoTable, FxPanel, Ticker } from './Markets';
 import LiveNews from './LiveNews';
 import LiveForex from './Tv';
-import { TraderCard } from './Pages';
+import TeamSlider from './TeamSlider';
 import SiteLayout from './SiteLayout';
 
 const PHOTOS = ['/hero/yaks1.png', '/hero/yaks2.png', '/hero/yaks3.png'];
@@ -68,7 +68,8 @@ export default function SiteHome() {
       <section className="st-sec st-dark">
         <div className="st-wrap">
           <div className="st-sh st-rv"><p className="st-eyebrow">Our team</p><h2 className="st-h2">We are a team.</h2><p className="st-lead">{cfg.about}</p></div>
-          <div className="st-tgrid">{cfg.traders.map((t, i) => <TraderCard key={t.name} t={t} i={i} />)}</div>
+          <TeamSlider traders={cfg.traders} />
+          <p className="st-mid"><Link to="/traders" className="st-btn">Meet our traders <ArrowUpRight size={17} aria-hidden="true" /></Link></p>
           <ul className="st-pillars">
             <li><b>01</b><span><strong>Education first</strong>We explain why we take a trade, not only what we took.</span></li>
             <li><b>02</b><span><strong>Risk before reward</strong>Every idea starts with how much can be lost and where it is wrong.</span></li>

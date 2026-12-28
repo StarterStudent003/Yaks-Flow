@@ -405,5 +405,27 @@ body.yk-site{background:#000!important;overflow-x:hidden}
 
 /* team photos and live forex */
 .st .st-tp>img{filter:none;object-position:62% 30%}
-.st-tv{height:520px;width:100%;overflow:hidden;background:#fff}
 .st-pg-fx>.st-fxlive{padding-top:calc(env(safe-area-inset-top,0px) + 130px)}
+.st-qgrid{display:grid;gap:12px;grid-template-columns:1fr}
+@media(min-width:620px){.st-qgrid{grid-template-columns:repeat(2,1fr)}}@media(min-width:1040px){.st-qgrid{grid-template-columns:repeat(4,1fr)}}
+.st-q{min-height:128px;border:1px solid var(--gold-lo);border-radius:16px;background:#fff;overflow:hidden}
+.st-fxlive .st-more{margin-top:18px;width:100%;max-width:320px;justify-content:center;background:transparent;color:inherit;cursor:pointer;font-family:inherit;display:flex;margin-inline:auto}
+.st .st-tp{aspect-ratio:1;width:min(74%,260px);margin:22px auto 0;border-radius:50%;border:3px solid var(--gold);box-shadow:0 0 0 7px rgba(201,162,75,.14)}
+.st-slide{max-width:420px;margin:0 auto}
+.st-sview{display:grid;overflow:hidden;touch-action:pan-y;user-select:none;cursor:grab}
+.st-man{grid-area:1/1;margin:0;padding:12px 0 4px;text-align:center;visibility:hidden;transform:translateX(100%)}
+.st-man.is-on{visibility:visible;transform:none;transition:transform .8s cubic-bezier(.65,0,.25,1)}
+.st-man.is-was{visibility:visible;transform:translateX(-100%);transition:transform .8s cubic-bezier(.65,0,.25,1)}
+.is-back .st-man.is-on{animation:st-inl .8s cubic-bezier(.65,0,.25,1)}
+.is-back .st-man.is-was{transform:translateX(100%)}
+@keyframes st-inl{from{transform:translateX(-100%)}to{transform:none}}
+.st-face{width:min(68vw,280px);aspect-ratio:1;margin:0 auto;border-radius:50%;overflow:hidden;display:grid;place-items:center;border:3px solid var(--gold);box-shadow:0 0 0 8px rgba(201,162,75,.16);background:linear-gradient(160deg,#1a1a1a,#050505);color:var(--silver)}
+.st-face img{width:100%;height:100%;object-fit:cover;object-position:62% 30%}
+.st-man h3{margin:24px 0 4px;font-family:var(--serif);font-weight:400;font-size:28px;line-height:1.15}
+.st-man p{margin:0;color:var(--gold);font-weight:700;font-size:14px}
+.st-dots{display:flex;justify-content:center;gap:4px;margin-top:10px}
+.st-dots button{width:32px;height:32px;border:0;padding:0;background:transparent;display:grid;place-items:center;cursor:pointer}
+.st-dots button::before{content:"";width:9px;height:9px;border-radius:9px;background:var(--ln);transition:width .3s,background .3s}
+.st-dots button.is-on::before{width:24px;background:var(--gold)}
+.st-mid{text-align:center;margin:18px 0 0}
+.st .st-tb{text-align:center}.st .st-tb .st-soc{justify-content:center}
