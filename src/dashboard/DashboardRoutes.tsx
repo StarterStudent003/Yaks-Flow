@@ -1,6 +1,6 @@
 import { lazy, Suspense } from 'react';
 import { Route, Routes } from 'react-router-dom';
-import DashboardLayout from './DashboardLayout';
+import DashboardShell from './client/DashboardShell';
 import LockGate from './lock/LockGate';
 import OverviewPage from './OverviewPage';
 import SectionPage from './SectionPage';
@@ -30,7 +30,7 @@ const PostsPage = lazy(() => import('./posts/PostsPage'));
 export default function DashboardRoutes() {
   return (
     <Routes>
-      <Route element={<LockGate><DashboardLayout /></LockGate>}>
+      <Route element={<LockGate><DashboardShell /></LockGate>}>
         <Route index element={<OverviewPage />} />
         <Route path="daily-setup" element={<Suspense fallback={<SectionSkeleton />}><DailySetupPage /></Suspense>} />
         <Route path="analysis-perfecta" element={<Suspense fallback={<SectionSkeleton />}><PerfectaPage /></Suspense>} />

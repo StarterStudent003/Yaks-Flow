@@ -3,6 +3,7 @@ import type { FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Eye, EyeOff, KeyRound, Lock, Mail, ShieldCheck, User } from 'lucide-react';
 import BrandLogo from '../../components/BrandLogo';
+import GoldMark from '../site/GoldMark';
 import { useAuth } from '../../contexts/AuthContext';
 import { NOT_YOUR_PORTAL, wrongPortal } from './portal';
 import { supabase } from '../../lib/supabase';
@@ -94,6 +95,7 @@ export default function ClientLogin() {
   return (
     <div className="cx">
       <div className="cx-glow" aria-hidden="true" />
+      <GoldMark className="cx-wm" size={640} />
       <main className="cx-card">
         <Link to="/" className="cx-back"><ArrowLeft size={16} aria-hidden="true" /> Website</Link>
         <div className="cx-logo"><BrandLogo size="lg" showWordmark={false} /></div>

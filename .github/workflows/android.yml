@@ -49,6 +49,18 @@ jobs:
         with:
           name: yaks-trading-flow-apk
           path: yaks-trading-flow-v*.apk
+      - name: Build the separate Client app
+        continue-on-error: true
+        run: |
+          git checkout -- android capacitor.config.json
+          bash scripts/build-client-apk.sh
+      - uses: actions/upload-artifact@v4
+        if: ${{ hashFiles('yaks-client-v*.apk') != '' }}
+        with:
+          name: yaks-client-apk
+          path: yaks-client-v*.apk
+      - name: Reset before the Owner app
+        run: git checkout -- android capacitor.config.json
       - name: Build the separate Owner app
         continue-on-error: true
         run: bash scripts/build-owner-apk.sh
@@ -62,8 +74,9 @@ jobs:
           tag_name: v${{ steps.v.outputs.v }}
           name: Yaks Trading Flow v${{ steps.v.outputs.v }}
           prerelease: true
-          body: "Test builds for Android. yaks-trading-flow is the main app. yaks-owner is the separate Owner app. Open the APK on your phone and allow installs from this source."
+          body: "Test builds for Android. yaks-trading-flow is the Administrator app. yaks-client is the Client app. yaks-owner is the separate Owner app. Open the APK on your phone and allow installs from this source."
           files: |
             yaks-trading-flow-v*.apk
+            yaks-client-v*.apk
             yaks-owner-v*.apk
 # yk-eof

@@ -21,19 +21,21 @@ const NewsPage = lazy(() => sitePages().then((m) => ({ default: m.NewsPage })));
 const UpdatesPage = lazy(() => import('./dashboard/site/FeedPage'));
 const ContactPage = lazy(() => sitePages().then((m) => ({ default: m.ContactPage })));
 import { isNativeApp } from './dashboard/site/mode';
+import SiteLoader from './dashboard/site/SiteLoader';
 import { lazy, Suspense } from 'react';
 /** The Owner app is built with VITE_APP_MODE=owner and opens the owner page directly. */
 const OWNER = import.meta.env.VITE_APP_MODE === 'owner';
-const HOME = OWNER ? '/maintainer' : '/login';
+const CLIENT = import.meta.env.VITE_APP_MODE === 'client';
+const HOME = OWNER ? '/maintainer' : CLIENT ? '/client' : '/login';
 const DashboardRoutes = lazy(() => import('./dashboard/DashboardRoutes'));
 
 export const App: React.FC = () => {
   return (
     <AuthProvider>
       <BrowserRouter><AppConfig>
-        <Suspense fallback={null}><Routes>
-          <Route path="/login" element={OWNER ? <Navigate to="/maintainer/login" replace /> : <Login />} />
-          <Route path="/client" element={OWNER ? <Navigate to="/maintainer/login" replace /> : <ClientLogin />} />
+        <Suspense fallback={OWNER || CLIENT || isNativeApp() ? null : <SiteLoader />}><Routes>
+          <Route path="/login" element={OWNER ? <Navigate to="/maintainer/login" replace /> : CLIENT ? <Navigate to="/client" replace /> : <Login />} />
+          <Route path="/client" element={OWNER ? <Navigate to="/maintainer/login" replace /> : isNativeApp() && !CLIENT ? <Navigate to="/login" replace /> : <ClientLogin />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/verify-2fa" element={<TwoFactorAuth />} />
           <Route path="/maintainer/login" element={<MaintainerLogin />} />

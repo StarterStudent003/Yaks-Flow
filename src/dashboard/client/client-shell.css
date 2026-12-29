@@ -1,0 +1,36 @@
+/* Client dashboard: brown, silver and gold, with a gold bars watermark. Different arrangement from the staff dashboard. */
+html.yk-dash-on.yk-client-on,html.yk-dash-on.yk-client-on body{background:#1a0f08!important}
+.yk-dash.yk-client{--ink:#F3EBDD;--muted:#C2B7A4;--silver:#CFD3DA;--glass-brd:rgba(207,211,218,.22);--red:#E3C25E;--red-dark:#B98A1E;--yk-blue:#E3C25E;--gold:#E8C766;
+  display:block;min-height:100dvh;background:linear-gradient(180deg,#2a1a0f 0,#1a0f08 55%,#120a05 100%);color:var(--ink);padding-bottom:40px}
+.yk-dash.yk-client::before{background:radial-gradient(800px 420px at 85% -5%,rgba(232,199,102,.16),transparent 60%),radial-gradient(700px 420px at 0 100%,rgba(120,80,50,.30),transparent 60%)!important}
+.yk-cwm{position:fixed;right:-90px;bottom:-30px;opacity:.11;pointer-events:none;z-index:0;max-width:90vw;height:auto}
+.yk-client a{color:var(--gold)}
+.yk-ctop{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:10px clamp(14px,3vw,32px);background:linear-gradient(180deg,#3a2415,#2a190d);border-bottom:2px solid rgba(232,199,102,.6);box-shadow:0 10px 30px -14px rgba(0,0,0,.7)}
+.yk-cbrand{display:flex;align-items:center;gap:10px;margin-right:auto;text-decoration:none;color:#F6E7B4!important;font-weight:800;letter-spacing:.04em}
+.yk-cbrand img{height:36px;width:auto}
+.yk-cbtn{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border-radius:12px;background:linear-gradient(180deg,#F7E4A0,#E3C25E 55%,#C9A23A);color:#241705!important;font-weight:800;font-size:.88rem;text-decoration:none;border:1px solid #A8841F}
+.yk-cuser{width:42px;height:42px;display:grid;place-items:center;border-radius:50%;background:linear-gradient(180deg,#E8EAEE,#AEB3BF);color:#2a190d!important;border:1px solid #8c919c}
+.yk-client .yk-iconbtn{background:rgba(255,255,255,.08);color:#F3EBDD;border-color:rgba(207,211,218,.3)}
+.yk-crail{position:sticky;top:62px;z-index:18;display:flex;gap:8px;overflow-x:auto;padding:10px clamp(14px,3vw,32px);background:rgba(26,15,8,.94);border-bottom:1px solid rgba(207,211,218,.18);scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.yk-crail::-webkit-scrollbar{display:none}
+.yk-cpill{flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:0 14px;border-radius:999px;border:1px solid rgba(207,211,218,.35);background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.03));color:#E4E6EA!important;text-decoration:none!important;font-size:.84rem;font-weight:700;white-space:nowrap}
+.yk-cpill.is-active{background:linear-gradient(180deg,#F7E4A0,#E3C25E 55%,#C9A23A);color:#241705!important;border-color:#A8841F;box-shadow:0 6px 16px -6px rgba(232,199,102,.6)}
+.yk-ctitle{position:relative;z-index:1;margin:18px clamp(14px,3vw,32px) 0;font-size:1.35rem;font-weight:800;color:#F6E7B4;letter-spacing:.01em}
+.yk-ctitle::after{content:"";display:block;width:54px;height:3px;margin-top:6px;border-radius:3px;background:linear-gradient(90deg,#F0D78A,#CFD3DA)}
+.yk-cmain{position:relative;z-index:1;padding:8px 0 0}
+.yk-cfoot{position:relative;z-index:1;margin-top:24px;text-align:center;font-size:.8rem;color:#9a8e7a}
+.yk-client .yk-card,.yk-client .cl-panel,.yk-client .yk-panel{background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.03))!important;border:1px solid rgba(207,211,218,.22)!important;color:#F3EBDD!important}
+.yk-client .cl-panel h2,.yk-client .yk-hero h1,.yk-client h2{color:#F6E7B4}
+.yk-client .cl-in,.yk-client input,.yk-client textarea,.yk-client select{background:rgba(0,0,0,.3);color:#F3EBDD;border:1px solid rgba(207,211,218,.3)}
+.yk-client .cl-btn,.yk-client .yk-btn{background:linear-gradient(180deg,#F7E4A0,#E3C25E 55%,#C9A23A)!important;color:#241705!important;border:1px solid #A8841F!important}
+.yk-client .cl-ghost{background:transparent!important;color:#F1E2AE!important;border:1px solid rgba(232,199,102,.5)!important}
+.yk-client .cl-note.is-ok{color:#d9f5df}.yk-client .cl-fine,.yk-client small{color:#B9AD98}
+.yk-client .yk-dock,.yk-client .yk-side{display:none!important}
+.yk-dash.yk-client .yk-kpi,.yk-dash.yk-client .yk-panel,.yk-dash.yk-client .yk-card{background:linear-gradient(180deg,rgba(74,44,26,.85),rgba(42,25,14,.92))!important;border:1px solid rgba(207,211,218,.28)!important;box-shadow:0 14px 30px -18px rgba(0,0,0,.8)!important;color:#F3EBDD!important}
+.yk-dash.yk-client .yk-kpi-value,.yk-dash.yk-client .yk-panel h2,.yk-dash.yk-client .yk-hero h1{color:#F6E7B4!important}
+.yk-dash.yk-client .yk-kpi-label,.yk-dash.yk-client .yk-kpi-note,.yk-dash.yk-client .yk-empty,.yk-dash.yk-client .yk-fhint{color:#C9BDA8!important}
+.yk-dash.yk-client .yk-ico{background:rgba(232,199,102,.16)!important;color:#F0D78A!important}
+.yk-dash.yk-client .yk-chip{background:rgba(207,211,218,.14)!important;color:#E4E6EA!important;border-color:rgba(207,211,218,.3)!important}
+.yk-dash.yk-client .yk-hero{background:none!important}
+.yk-dash.yk-client .yk-page{background:none}
+/* yk-eof */
