@@ -1,3 +1,4 @@
+import { keep } from './consent';
 import { useEffect, useMemo, useState } from 'react';
 import { RefreshCw } from 'lucide-react';
 import { FLAG, PAIRS, cross, fmtCap, fmtPrice, fmtRate, useCoins, useFx, useLive } from './market';
@@ -26,7 +27,7 @@ export function CryptoTable() {
   const [mode, setMode] = useState<'cap' | 'price' | 'up' | 'down' | 'fav'>('cap');
   const [q, setQ] = useState('');
   const [fav, setFav] = useState<string[]>(() => { try { const a = JSON.parse(localStorage.getItem('yk.site.fav.v1') ?? '[]') as unknown; return Array.isArray(a) ? a.filter((x): x is string => typeof x === 'string') : []; } catch { return []; } });
-  useEffect(() => { try { localStorage.setItem('yk.site.fav.v1', JSON.stringify(fav)); } catch { /* full */ } }, [fav]);
+  useEffect(() => { keep('yk.site.fav.v1', JSON.stringify(fav)); }, [fav]);
   const rows = useMemo(() => {
     if (!data) return [];
     const s = q.trim().toLowerCase();

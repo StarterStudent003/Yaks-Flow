@@ -7,4 +7,10 @@
 .ws-photo>span{display:grid;place-items:center;width:64px;height:64px;border-radius:12px;border:1px dashed rgba(191,195,204,.4);font-size:.7rem;color:#9AA0B0;text-align:center}
 .ws-sw{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#fff;font-size:.95rem}
 .ws-save{position:sticky;bottom:12px;z-index:3}
+.ws-views{display:flex;gap:8px;overflow-x:auto}
+.ws-views button{flex:0 0 auto}
+.ws-counts{display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:center}
+.ws-counts div{padding:14px;border-radius:14px;border:1px solid rgba(191,195,204,.25)}
+.ws-counts b{display:block;font-size:1.8rem;color:#fff}.ws-counts span{color:#B4B9C6;font-size:.85rem}
+.ws input[type=color]{height:48px;padding:4px}
 /* yk-eof */

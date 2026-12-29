@@ -1,8 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, Navigate, useLocation } from 'react-router-dom';
 import { Menu, ShieldAlert, X } from 'lucide-react';
-import { LEGAL_KINDS, LEGAL_TITLE, legalDoc } from './legal';
+import { LEGAL_KINDS, LEGAL_TITLE } from './legal';
+import { DEFAULT_LOOK, legalFor, useManaged } from './manage';
+import type { Managed } from './manage';
+import CookieBanner from './CookieBanner';
 import { SocialRow, safeUrl } from './icons';
 import PageExtras from './PageExtras';
 import { FaWhatsapp } from 'react-icons/fa6';
@@ -25,11 +28,11 @@ export function useReveal(): void {
 }
 
 /** The risk warning: a capsule at the bottom that opens the full text in a sheet. */
-function RiskWarning({ brand, email }: { brand: string; email: string }) {
+function RiskWarning({ brand, email, m }: { brand: string; email: string; m: Managed }) {
   const [open, setOpen] = useState(false);
   const close = useRef<HTMLButtonElement | null>(null);
   const pill = useRef<HTMLButtonElement | null>(null);
-  const d = legalDoc('risk', brand, email);
+  const d = legalFor(m, 'risk', brand, email);
   useEffect(() => {
     if (!open) return;
     const prev = document.body.style.overflow;
@@ -97,15 +100,26 @@ export default function SiteLayout({ cfg, children }: { cfg: SiteConfig; childre
     document.head.appendChild(l);
   }, []);
   useReveal();
+  const m = useManaged();
+  const nav = NAV.filter(([p]) => m.sections.pages[p.slice(1)] !== false);
+  if (m.sections.pages[loc.pathname.slice(1)] === false) return <Navigate to="/" replace />;
+  const lk = m.look;
+  const a = lk.accent;
+  const style = (lk.font !== DEFAULT_LOOK.font ? '.st{--serif:"' + lk.font + '",Georgia,serif}' : '')
+    + (a.toLowerCase() !== DEFAULT_LOOK.accent.toLowerCase() ? '.st{--gold:' + a + ';--gold-hi:color-mix(in srgb,' + a + ' 60%,#fff);--gold-lo:color-mix(in srgb,' + a + ' 70%,#000);--goldg:linear-gradient(135deg,color-mix(in srgb,' + a + ' 55%,#fff),' + a + ' 45%,color-mix(in srgb,' + a + ' 75%,#000))}' : '')
+    + (lk.scale !== 1 ? '.st main,.st .st-foot{zoom:' + lk.scale + '}' : '')
+    + (lk.motion ? '' : '.st *,.st *::before,.st *::after{animation:none!important;transition:none!important}.st .st-rv,.st .st-in,.st .st-line1>span{opacity:1!important;transform:none!important}.st .st-track{animation:none}')
+    + lk.css;
 
   const on = (p: string): boolean => loc.pathname === p;
   return (
     <div className="st" id="top-root">
+      {style && <style>{style}</style>}
       <header className="st-head">
         <nav className="st-nav" aria-label="Main">
           <Link to="/" className="st-brand" aria-label={cfg.brand + ' home'}><img className="st-mark" src="/favicon-192.png" alt="" width={34} height={34} /><b>{cfg.brand}</b></Link>
           <ul className="st-links">
-            {NAV.map(([p, label]) => <li key={p}><Link to={p} className={on(p) ? 'is-on' : ''} aria-current={on(p) ? 'page' : undefined}>{label}</Link></li>)}
+            {nav.map(([p, label]) => <li key={p}><Link to={p} className={on(p) ? 'is-on' : ''} aria-current={on(p) ? 'page' : undefined}>{label}</Link></li>)}
           </ul>
           <Link to="/login" className="st-cta">Client login</Link>
           <button type="button" className="st-burger" aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} onClick={() => setOpen((v) => !v)}>{open ? <X size={22} /> : <Menu size={22} />}</button>
@@ -113,21 +127,21 @@ export default function SiteLayout({ cfg, children }: { cfg: SiteConfig; childre
       </header>
       <div className={'st-sheet' + (open ? ' is-open' : '')} aria-hidden={!open}>
         <ul>
-          {NAV.map(([p, label], i) => <li key={p} style={{ transitionDelay: open ? i * 45 + 'ms' : '0ms' }}><Link to={p} tabIndex={open ? 0 : -1}>{label}</Link></li>)}
-          <li style={{ transitionDelay: open ? NAV.length * 45 + 'ms' : '0ms' }}><Link to="/login" className="st-sheet-cta" tabIndex={open ? 0 : -1}>Client login</Link></li>
+          {nav.map(([p, label], i) => <li key={p} style={{ transitionDelay: open ? i * 45 + 'ms' : '0ms' }}><Link to={p} tabIndex={open ? 0 : -1}>{label}</Link></li>)}
+          <li style={{ transitionDelay: open ? nav.length * 45 + 'ms' : '0ms' }}><Link to="/login" className="st-sheet-cta" tabIndex={open ? 0 : -1}>Client login</Link></li>
         </ul>
       </div>
 
       <div className="st-bgfx" aria-hidden="true"><i /><i /><i /></div>
-      <main id="main">{children}<PageExtras path={loc.pathname} cfg={cfg} /></main>
+      <main id="main">{children}<PageExtras path={loc.pathname} cfg={cfg} sections={m.sections} /></main>
 
       <footer className="st-foot st-foot2">
         <div className="st-wrap">
-          <div className="st-fcta st-rv"><h2>Ready to learn with us?</h2><Link to="/contact" className="st-btn is-solid">Contact the team</Link></div>
+          <div className="st-fcta st-rv"><h2>{m.sections.cta}</h2>{m.sections.pages.contact !== false && <Link to="/contact" className="st-btn is-solid">Contact the team</Link>}</div>
           <div className="st-fmid">
-            <div className="st-fbrand"><h2>{cfg.brand}</h2><p>We are a team of forex traders.</p><SocialRow links={cfg.socials} size={20} all /></div>
+            <div className="st-fbrand"><h2>{cfg.brand}</h2><p>{m.sections.footLine}</p><SocialRow links={cfg.socials} size={20} all /></div>
             <div className="st-fcols">
-              <div><h3>Explore</h3><ul>{NAV.map(([p, label]) => <li key={p}><Link to={p}>{label}</Link></li>)}</ul></div>
+              <div><h3>Explore</h3><ul>{nav.map(([p, label]) => <li key={p}><Link to={p}>{label}</Link></li>)}</ul></div>
               <div><h3>Legal</h3><ul>{LEGAL_KINDS.map((k) => <li key={k}><Link to={'/legal/' + k}>{LEGAL_TITLE[k]}</Link></li>)}</ul><h3>Clients</h3><ul><li><Link to="/login">Client login</Link></li><li><Link to="/forgot-password">Forgot password</Link></li></ul></div>
             </div>
           </div>
@@ -138,9 +152,10 @@ export default function SiteLayout({ cfg, children }: { cfg: SiteConfig; childre
           </div>
         </div>
       </footer>
-      <a className="st-wa" href={safeUrl(cfg.socials.whatsapp) || 'https://www.whatsapp.com/'} target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp"><FaWhatsapp size={24} aria-hidden="true" /></a>
+      {m.sections.parts.whatsapp !== false && <a className="st-wa" href={safeUrl(cfg.socials.whatsapp) || 'https://www.whatsapp.com/'} target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp"><FaWhatsapp size={24} aria-hidden="true" /></a>}
 
-      <RiskWarning brand={cfg.brand} email={cfg.email} />
+      <RiskWarning brand={cfg.brand} email={cfg.email} m={m} />
+      {m.ready && m.cookies.on && <CookieBanner key={m.cookies.version} c={m.cookies} />}
       <button type="button" className={'st-top' + (far ? ' is-on' : '')} aria-label="Back to top" tabIndex={far ? 0 : -1} onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>Top</button>
     </div>
   );

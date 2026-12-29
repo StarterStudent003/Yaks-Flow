@@ -1,3 +1,4 @@
+import { keep } from './consent';
 import { useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { safeUrl } from './icons';
@@ -61,7 +62,7 @@ export function useSiteConfig(): SiteConfig {
         if (error || !data || !on) return;
         const c = cleanConfig((data as { value: unknown }).value);
         setCfg(c);
-        try { localStorage.setItem(KEY, JSON.stringify(c)); } catch { /* full */ }
+        keep(KEY, JSON.stringify(c));
       } catch { /* offline: keep what we have */ }
     })();
     return () => { on = false; };

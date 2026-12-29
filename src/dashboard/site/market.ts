@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { keep } from './consent';
 
 export interface Coin { id: string; symbol: string; name: string; image: string; price: number; change: number | null; cap: number }
 export interface FxData { date: string; rates: Record<string, number> }
@@ -53,7 +54,7 @@ function useFeed<T>(key: string, load: () => Promise<T>, every: number): { data:
       const d = await load();
       const t = Date.now();
       setData(d); setAt(t); setState('ok');
-      try { localStorage.setItem(key, JSON.stringify({ d, at: t })); } catch { /* full */ }
+      keep(key, JSON.stringify({ d, at: t }));
     } catch { setState('error'); } finally { busy.current = false; }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);

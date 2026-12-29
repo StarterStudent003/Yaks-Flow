@@ -20,12 +20,12 @@ export function legalDoc(kind: LegalKind, brand: string, email: string): LegalDo
     case 'privacy': return {
       title: 'Privacy Policy', intro: brand + ' respects your privacy. This page explains what we collect, why, and the choices you have.',
       sections: [
-        { h: 'What we collect', p: ['Visitors: the website does not ask you to register. Your browser may send standard technical data (such as device type and the pages opened) to our hosting provider.', 'Clients: when administrators create your account we hold your name, email address, the role we gave you, your sign-in history, and the content you add inside the app (for example setups, journal entries and messages).'] },
+        { h: 'What we collect', p: ['If you answer the cookie question, we may record accept or reject, the date and a random number that does not name you.', 'Visitors: the website does not ask you to register. Your browser may send standard technical data (such as device type and the pages opened) to our hosting provider.', 'Clients: when administrators create your account we hold your name, email address, the role we gave you, your sign-in history, and the content you add inside the app (for example setups, journal entries and messages).'] },
         { h: 'Why we use it', p: ['To run your account, keep it secure, show you the features you use, send alerts you asked for, and answer your messages. We do not sell your personal data.'] },
         { h: 'Where it is kept', p: ['Account data is stored with our infrastructure providers (database and hosting). They process it for us under their own security and privacy terms.'] },
         { h: 'Passwords and banking details', p: ['We never ask for your bank password, card PIN or online banking login. If someone claiming to be us asks, do not give it.'] },
         { h: 'Your choices', p: ['You can ask to see, correct or delete your data, or close your account. ' + contact], },
-        { h: 'Third-party services', p: ['This website loads market prices from CoinGecko, daily exchange rates from the European Central Bank (through frankfurter.app), country flags from flagcdn.com, and live news video from YouTube. Those services receive your device\u2019s network address when your browser contacts them, and apply their own policies.'] },
+        { h: 'Third-party services', p: ['This website loads market prices from CoinGecko, Coinbase, Kraken and TradingView, fonts from Google, daily exchange rates from the European Central Bank (through frankfurter.app), country flags from flagcdn.com, and live news video from YouTube. Those services receive your device\u2019s network address when your browser contacts them, and apply their own policies.'] },
         { h: 'Children', p: ['Our services are for adults. We do not knowingly collect data from anyone under 18.'] },
         { h: 'Changes', p: ['We may update this policy. The date at the bottom of the page shows the last change.'] },
       ],
@@ -55,9 +55,9 @@ export function legalDoc(kind: LegalKind, brand: string, email: string): LegalDo
     default: return {
       title: 'Cookies and Storage', intro: 'This page explains what small pieces of data this website keeps on your device.',
       sections: [
-        { h: 'What is stored', p: ['This website stores a few items in your browser\u2019s local storage so it loads faster: the last prices it showed, and the website text we last fetched. They are not used for advertising or tracking.', 'When you sign in as a client, the sign-in session is also stored in your browser so you stay signed in.'] },
+        { h: 'What is stored', p: ['If you accept, this website keeps a few items in your browser\u2019s local storage: the last prices and website text it fetched, and choices you make such as saved coins, lesson progress, your checklist, trading notes and news channel. They are not used for advertising.', 'Your accept or reject choice is always kept on your device. We may also record it on our server with a random number that does not name you.', 'When you sign in as a client, the sign-in session is also stored in your browser so you stay signed in.'] },
         { h: 'Third parties', p: ['The live news video is provided by YouTube. If you press play, YouTube may set its own cookies. We do not control them.'] },
-        { h: 'Your choice', p: ['You can clear site data at any time in your browser settings. The website still works afterwards.'] },
+        { h: 'Your choice', p: ['Use Cookie choices at the bottom of the website to change your answer. You can also clear site data in your browser settings. The website still works afterwards.'] },
       ],
     };
   }

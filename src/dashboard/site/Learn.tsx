@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Check, Plus, Search } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useSiteConfig } from './data';
+import { keep } from './consent';
 import SiteLayout from './SiteLayout';
 import PageHead from './PageHead';
 import { ContinueLesson, Jump, LETTERS } from './PageExtras';
@@ -10,7 +11,7 @@ import { FAQ, GLOSSARY, LESSONS, MARKETS } from './learn/content';
 const KEY = 'yk.site.read.v1';
 function useRead(): [string[], (id: string) => void] {
   const [r, setR] = useState<string[]>(() => { try { const a = JSON.parse(localStorage.getItem(KEY) ?? '[]') as unknown; return Array.isArray(a) ? a.filter((x): x is string => typeof x === 'string') : []; } catch { return []; } });
-  useEffect(() => { try { localStorage.setItem(KEY, JSON.stringify(r)); } catch { /* full */ } }, [r]);
+  useEffect(() => { keep(KEY, JSON.stringify(r)); }, [r]);
   return [r, (id) => setR((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]))];
 }
 
@@ -32,7 +33,7 @@ export default function LearnPage() {
 
       <section className="st-sec st-light" id="course">
         <div className="st-wrap st-two top">
-          <div className="st-rv"><p className="st-eyebrow">The course</p><h2 className="st-h2">Eight lessons, in order.</h2><p className="st-lead">Each takes about five minutes. Tick a lesson when you have read it. Your progress is saved on this device only.</p><ContinueLesson read={read} open={setOpen} /> <Link to="/tools" className="st-btn st-sm">Open the calculators</Link></div>
+          <div className="st-rv"><p className="st-eyebrow">The course</p><h2 className="st-h2">Eight lessons, in order.</h2><p className="st-lead">Each takes about five minutes. Tick a lesson when you have read it. If you accept storage, your progress is saved on this device.</p><ContinueLesson read={read} open={setOpen} /> <Link to="/tools" className="st-btn st-sm">Open the calculators</Link></div>
           <ol className="st-lessons">
             {LESSONS.map((l, i) => { const isOpen = open === l.id; const isRead = read.includes(l.id); return (
               <li key={l.id} className={isOpen ? 'is-open' : ''}>

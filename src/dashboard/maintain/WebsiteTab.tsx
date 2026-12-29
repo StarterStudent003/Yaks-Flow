@@ -6,6 +6,8 @@ import { SOCIALS, safeUrl } from '../site/icons';
 import type { SocialId } from '../site/icons';
 import { DEFAULT_CONFIG, cleanConfig } from '../site/data';
 import type { SiteConfig, Trader } from '../site/data';
+import SiteManage from './SiteManage';
+import type { ManageView } from './SiteManage';
 import './website.css';
 
 interface Row { id: string; title: string; body: string; kind: string; image: string; pinned: boolean; published: boolean; created_at: string }
@@ -51,7 +53,10 @@ function Links({ v, onChange }: { v: Partial<Record<SocialId, string>>; onChange
   );
 }
 
+const VIEWS = [['content', 'Content'], ['pages', 'Pages'], ['legal', 'Legal'], ['cookies', 'Cookies'], ['look', 'Design']] as const;
+
 export default function WebsiteTab() {
+  const [view, setView] = useState<'content' | ManageView>('content');
   const [cfg, setCfg] = useState<SiteConfig>(DEFAULT_CONFIG);
   const [note, setNote] = useState<Note>(null);
   const [busy, setBusy] = useState(false);
@@ -99,6 +104,9 @@ export default function WebsiteTab() {
 
   return (
     <div className="mt-stack ws">
+      <div className="ws-views" role="tablist" aria-label="Website areas">{VIEWS.map(([k, label]) => <button key={k} type="button" role="tab" aria-selected={view === k} className={'mt-btn mt-small' + (view === k ? '' : ' is-ghost')} onClick={() => setView(k)}>{label}</button>)}</div>
+      {view !== 'content' && <SiteManage view={view} brand={cfg.brand} email={cfg.email} photo={(value, label, onChange, onErr) => <Photo value={value} label={label} onChange={onChange} onErr={onErr} />} />}
+      {view === 'content' && <>
       <NoteBar note={note} />
       <Panel title="Website updates" sub="Posts appear in the Updates section of the public website.">
         <div className="mt-form">
@@ -150,6 +158,7 @@ export default function WebsiteTab() {
         </Panel>
       ))}
       <div className="mt-bar ws-save"><button type="button" className="mt-btn" disabled={busy} onClick={() => void saveCfg()}>{busy ? 'Saving...' : 'Save website details'}</button></div>
+      </>}
     </div>
   );
 }

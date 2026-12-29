@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { SiteConfig } from './data';
+import { pairs } from './manage';
+import type { Sections } from './manage';
+import { keep } from './consent';
 import { safeUrl } from './icons';
 import { useCoins } from './market';
 import { GLOSSARY, LESSONS } from './learn/content';
@@ -60,12 +63,12 @@ function Quiz() {
 function Plan() {
   const KEY = 'yk.site.plan.v1';
   const [t, setT] = useState(() => { try { return localStorage.getItem(KEY) ?? ''; } catch { return ''; } });
-  useEffect(() => { try { localStorage.setItem(KEY, t); } catch { /* full */ } }, [t]);
+  useEffect(() => { keep(KEY, t); }, [t]);
   return (
     <section className="st-sec st-dark st-plan"><div className="st-wrap st-duo">
       <div className="st-card st-rv"><p className="st-eyebrow">My trading plan</p><h3>Write it before you trade.</h3>
         <textarea rows={7} value={t} maxLength={3000} onChange={(e) => setT(e.target.value)} placeholder="Pairs I trade, when I trade, how much I risk, when I stop." aria-label="My trading plan" />
-        <p>Saved on this device only.</p></div>
+        <p>Saved on this device only, and only if you accepted storage.</p></div>
       <div className="st-card st-rv"><p className="st-eyebrow">Pip values</p><h3>One pip, three sizes.</h3>
         <table className="st-table"><thead><tr><th>Lot</th><th>Units</th><th>One pip</th></tr></thead>
           <tbody><tr><td>Standard</td><td>100,000</td><td>$10</td></tr><tr><td>Mini</td><td>10,000</td><td>$1</td></tr><tr><td>Micro</td><td>1,000</td><td>$0.10</td></tr></tbody></table>
@@ -75,11 +78,13 @@ function Plan() {
 }
 
 const RULES: [string, string][] = [['We explain', 'Ideas come with the reason and the point where they are wrong.'], ['No promises', 'Nobody can guarantee profit. Anyone who does should not be trusted.'], ['Your money stays yours', 'We will never ask for your bank password, card PIN or one time code.'], ['Respect', 'Members treat each other with patience, whatever their level.']];
-function Conduct() {
+function Conduct({ text }: { text: string }) {
+  const own = pairs(text);
+  const rules = own.length ? own : RULES;
   return (
     <section className="st-sec st-light"><div className="st-wrap">
       <div className="st-sh st-rv"><p className="st-eyebrow">Our code</p><h2 className="st-h2">What you can expect from us.</h2></div>
-      <div className="st-faq st-rv">{RULES.map(([h, p]) => <details key={h}><summary>{h}</summary><p>{p}</p></details>)}</div>
+      <div className="st-faq st-rv">{rules.map(([h, p]) => <details key={h}><summary>{h}</summary><p>{p}</p></details>)}</div>
     </div></section>
   );
 }
@@ -105,15 +110,15 @@ function Compose({ cfg }: { cfg: SiteConfig }) {
   );
 }
 
-export default function PageExtras({ path, cfg }: { path: string; cfg: SiteConfig }) {
-  const next = NEXT[path];
-  if (!next) return null;
+export default function PageExtras({ path, cfg, sections }: { path: string; cfg: SiteConfig; sections: Sections }) {
+  if (!NEXT[path]) return null;
+  const next = NEXT[path].filter(([to]) => sections.pages[to.slice(1)] !== false);
   return (
     <>
       {path === '/markets' && <Mood />}
       {path === '/learn' && <Quiz />}
       {path === '/tools' && <Plan />}
-      {path === '/traders' && <Conduct />}
+      {path === '/traders' && <Conduct text={sections.rules} />}
       {path === '/contact' && <Compose cfg={cfg} />}
       <nav className="st-next st-dark" aria-label="Where next"><div className="st-wrap">{next.map(([to, label]) => <Link key={to} to={to} className="st-rv"><small>Next</small><b>{label}</b></Link>)}</div></nav>
     </>

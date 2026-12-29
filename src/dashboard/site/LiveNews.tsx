@@ -1,3 +1,4 @@
+import { keep } from './consent';
 import { useEffect, useRef, useState } from 'react';
 import { ExternalLink, Play } from 'lucide-react';
 import { PRESETS, asSource } from '../live/presets';
@@ -8,7 +9,7 @@ const SITE = PRESETS.filter((p) => ['Bloomberg TV', 'CNBC Television', 'Sky News
 
 export default function LiveNews() {
   const [ref, setRef] = useState<string>(() => { let last = ''; try { last = localStorage.getItem('yk.site.tv.v1') ?? ''; } catch { /* none */ } return SITE.find((p) => p.ref === last)?.ref ?? SITE.find((p) => p.name === 'Al Jazeera English')?.ref ?? SITE[0].ref; });
-  useEffect(() => { try { localStorage.setItem('yk.site.tv.v1', ref); } catch { /* full */ } }, [ref]);
+  useEffect(() => { keep('yk.site.tv.v1', ref); }, [ref]);
   const [on, setOn] = useState<boolean>(false);
   const [st, setSt] = useState<St>('idle');
   const fr = useRef<HTMLIFrameElement | null>(null);

@@ -536,3 +536,11 @@ body.yk-site{background:#000!important;overflow-x:hidden}
 @keyframes stBob{50%{transform:translateY(-6px)}}
 .st .st-top{bottom:calc(max(14px,env(safe-area-inset-bottom,0px)) + 62px)}
 @media(prefers-reduced-motion:reduce){.st-bgfx i,.st-wa,.st-digits i{animation:none!important}}
+.st-ck{position:fixed;z-index:70;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 76px);max-width:520px;margin:0 auto;max-height:60vh;overflow:auto;background:#fff;color:#0a0a0a;border:1px solid var(--gold);border-radius:22px;padding:18px;box-shadow:0 24px 60px -20px rgba(0,0,0,.7);animation:stPageIn .4s backwards}
+.st-ck h2{margin:0 0 6px;font:600 20px var(--serif)}.st-ck p{margin:0 0 12px;font-size:14px;line-height:1.55}
+.st .st-ck a{color:#0a0a0a;font-weight:700}
+.st-ck div{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.st-ck .st-btn{justify-content:center;min-height:46px;background:#fff;color:#000;border-color:#000;cursor:pointer;font-family:inherit}
+.st-ck .st-btn.is-solid{background:var(--goldg);border-color:transparent}
+.st-cklink{position:relative;z-index:1;display:block;width:100%;padding:12px 12px 78px;border:0;background:#050505;color:var(--gold);font:700 13px var(--sans);cursor:pointer}
+.st .st-foot2{padding-bottom:12px}

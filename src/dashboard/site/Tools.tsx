@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { RotateCcw } from 'lucide-react';
 import { useSiteConfig } from './data';
+import { keep } from './consent';
 import SiteLayout from './SiteLayout';
 import PageHead from './PageHead';
 import { Jump } from './PageExtras';
@@ -106,7 +107,7 @@ function DrawCalc() {
 function Checklist() {
   const KEY = 'yk.site.check.v1';
   const [on, setOn] = useState<boolean[]>(() => { try { const a = JSON.parse(localStorage.getItem(KEY) ?? '[]') as unknown; if (Array.isArray(a)) return CHECKLIST.map((_, i) => a[i] === true); } catch { /* none */ } return CHECKLIST.map(() => false); });
-  useEffect(() => { try { localStorage.setItem(KEY, JSON.stringify(on)); } catch { /* full */ } }, [on]);
+  useEffect(() => { keep(KEY, JSON.stringify(on)); }, [on]);
   const n = on.filter(Boolean).length;
   return (
     <Card title="Before every trade" lead="Tick each line honestly. If you cannot, do not trade.">

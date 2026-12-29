@@ -55,11 +55,13 @@ function Count({ to }: { to: number }) {
 
 const TIPS = ['Decide your stop loss before you enter.', 'Risk a small part of the account on any one trade.', 'No setup, no trade.', 'Write down why you entered and why you left.', 'Do not chase a move you missed.', 'A loss inside your plan is a good trade.', 'Check the news calendar before you trade.'];
 
-export default function HomeExtras({ traders, brand }: { traders: number; brand: string }) {
+export default function HomeExtras({ traders, brand, parts, tips: own, faq: ownFaq }: { traders: number; brand: string; parts: Record<string, boolean>; tips: string[]; faq: [string, string][] }) {
+  const tips = own.length ? own : TIPS;
+  const faq = ownFaq.length ? ownFaq.map(([q, a]) => ({ q, a })) : FAQ.slice(0, 3);
   const day = Math.floor(Date.now() / 86400000);
   const term = GLOSSARY[day % GLOSSARY.length];
-  const [tip, setTip] = useState(day % TIPS.length);
-  useEffect(() => { const t = window.setInterval(() => setTip((v) => (v + 1) % TIPS.length), 5000); return () => window.clearInterval(t); }, []);
+  const [tip, setTip] = useState(day % tips.length);
+  useEffect(() => { const t = window.setInterval(() => setTip((v) => v + 1), 5000); return () => window.clearInterval(t); }, []);
   const [bal, setBal] = useState('1000'); const [risk, setRisk] = useState('1'); const [stop, setStop] = useState('20');
   const size = positionSize(num(bal), num(risk), num(stop), 10);
   const [said, setSaid] = useState('');
@@ -72,7 +74,7 @@ export default function HomeExtras({ traders, brand }: { traders: number; brand:
   };
   return (
     <>
-      <section className="st-sec st-light">
+      {parts.facts !== false && <section className="st-sec st-light">
         <div className="st-wrap">
           <ul className="st-counts st-rv">
             <li><Count to={traders} /><span>traders in the team</span></li>
@@ -86,11 +88,11 @@ export default function HomeExtras({ traders, brand }: { traders: number; brand:
             <li className="st-rv"><b>3</b><h3>Join as a client</h3><p>An administrator creates your private login.</p></li>
           </ol>
         </div>
-      </section>
-      <section className="st-sec st-dark">
+      </section>}
+      {parts.cards !== false && <section className="st-sec st-dark">
         <div className="st-wrap st-duo">
           <div className="st-card st-rv"><p className="st-eyebrow">Word of the day</p><h3>{term.t}</h3><p>{term.d}</p><Link to="/learn">See the glossary</Link></div>
-          <div className="st-card st-rv"><p className="st-eyebrow">Discipline</p><h3 key={tip} className="st-tip">{TIPS[tip]}</h3><p>A reminder from the trading desk.</p></div>
+          <div className="st-card st-rv"><p className="st-eyebrow">Discipline</p><h3 key={tip} className="st-tip">{tips[tip % tips.length]}</h3><p>A reminder from the trading desk.</p></div>
           <div className="st-card st-rv"><p className="st-eyebrow">Quick lot size</p>
             <div className="st-mini">
               <label>Balance $<input inputMode="decimal" value={bal} onChange={(e) => setBal(e.target.value)} /></label>
@@ -100,15 +102,15 @@ export default function HomeExtras({ traders, brand }: { traders: number; brand:
             <h3 aria-live="polite">{size ? size.lots.toFixed(2) + ' lots' : 'Fill all three'}</h3><p>For EUR/USD and similar pairs. <Link to="/tools">All calculators</Link></p>
           </div>
         </div>
-      </section>
-      <section className="st-sec st-light">
+      </section>}
+      {parts.faq !== false && <section className="st-sec st-light">
         <div className="st-wrap">
           <div className="st-sh st-rv"><p className="st-eyebrow">Before you ask</p><h2 className="st-h2">Common questions.</h2></div>
-          <div className="st-faq st-rv">{FAQ.slice(0, 3).map((f) => <details key={f.q}><summary>{f.q}</summary><p>{f.a}</p></details>)}</div>
+          <div className="st-faq st-rv">{faq.map((f) => <details key={f.q}><summary>{f.q}</summary><p>{f.a}</p></details>)}</div>
           <p className="st-mid"><button type="button" className="st-btn st-share" onClick={() => { void share(); }}>Share this website</button></p>
           <p className="st-fine st-mid" role="status">{said}</p>
         </div>
-      </section>
+      </section>}
     </>
   );
 }
