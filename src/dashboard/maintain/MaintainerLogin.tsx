@@ -10,6 +10,7 @@ import { supabase } from '../../lib/supabase';
 import { errMsg } from './admin';
 import '../../styles/login.css';
 import './maintain.css';
+import './console-login.css';
 
 const OWNER_EMAIL = 'owner@yaks.com';
 type Step = 'creds' | 'code' | 'enroll';

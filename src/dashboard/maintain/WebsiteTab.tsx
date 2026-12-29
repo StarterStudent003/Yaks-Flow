@@ -7,12 +7,13 @@ import type { SocialId } from '../site/icons';
 import { DEFAULT_CONFIG, cleanConfig } from '../site/data';
 import type { SiteConfig, Trader } from '../site/data';
 import SiteManage from './SiteManage';
+import FeedManage from './FeedManage';
 import type { ManageView } from './SiteManage';
 import './website.css';
 
-interface Row { id: string; title: string; body: string; kind: string; image: string; pinned: boolean; published: boolean; created_at: string }
+interface Row { id: string; title: string; body: string; kind: string; image: string; pinned: boolean; published: boolean; created_at: string; author?: string; repost_from?: string; source_url?: string; comments_open?: boolean; like_count?: number; comment_count?: number; share_count?: number }
 const KINDS = ['update', 'market', 'education', 'notice'] as const;
-const BLANK = { title: '', body: '', kind: 'update', image: '', pinned: false, published: true };
+const BLANK = { title: '', body: '', kind: 'update', image: '', pinned: false, published: true, author: '', repost_from: '', source_url: '', comments_open: true };
 
 /** Makes a big photo small before it is uploaded, so the website loads fast. A failure keeps the original. */
 async function shrink(file: File): Promise<File> {
@@ -70,10 +71,10 @@ function Links({ v, onChange }: { v: Partial<Record<SocialId, string>>; onChange
   );
 }
 
-const VIEWS = [['content', 'Content'], ['pages', 'Pages'], ['legal', 'Legal'], ['cookies', 'Cookies'], ['look', 'Design'], ['history', 'History']] as const;
+const VIEWS = [['content', 'Content'], ['pages', 'Pages'], ['legal', 'Legal'], ['cookies', 'Cookies'], ['look', 'Design'], ['history', 'History'], ['feed', 'Feed']] as const;
 
 export default function WebsiteTab() {
-  const [view, setView] = useState<'content' | ManageView>('content');
+  const [view, setView] = useState<'content' | 'feed' | ManageView>('content');
   const [cfg, setCfg] = useState<SiteConfig>(DEFAULT_CONFIG);
   const [note, setNote] = useState<Note>(null);
   const [busy, setBusy] = useState(false);
@@ -84,7 +85,7 @@ export default function WebsiteTab() {
   const load = useCallback(async () => {
     const [c, p] = await Promise.all([
       supabase.from('site_config').select('value').eq('key', 'site').maybeSingle(),
-      supabase.from('site_posts').select('id,title,body,kind,image,pinned,published,created_at').order('created_at', { ascending: false }).limit(60),
+      supabase.from('site_posts').select('*').order('created_at', { ascending: false }).limit(60),
     ]);
     if (c.error || p.error) { setNote({ kind: 'err', text: 'Could not load the website data. Run the 1.0.36 SQL file in Supabase first.' }); return; }
     if (c.data) setCfg(cleanConfig((c.data as { value: unknown }).value));
@@ -107,11 +108,17 @@ export default function WebsiteTab() {
   const savePost = async () => {
     if (f.title.trim().length < 2 || f.body.trim().length < 2) { err('Write a title and a message.'); return; }
     setBusy(true); setNote(null);
-    const rec = { title: f.title.trim().slice(0, 140), body: f.body.trim().slice(0, 4000), kind: f.kind, image: safeUrl(f.image), pinned: f.pinned, published: f.published };
-    const { error } = edit ? await supabase.from('site_posts').update(rec).eq('id', edit) : await supabase.from('site_posts').insert(rec);
+    const rec = { title: f.title.trim().slice(0, 140), body: f.body.trim().slice(0, 4000), kind: f.kind, image: safeUrl(f.image), pinned: f.pinned, published: f.published, author: f.author.trim().slice(0, 60), repost_from: f.repost_from.trim().slice(0, 80), source_url: safeUrl(f.source_url), comments_open: f.comments_open };
+    const run = (r: Record<string, unknown>) => (edit ? supabase.from('site_posts').update(r).eq('id', edit) : supabase.from('site_posts').insert(r));
+    let { error } = await run(rec);
+    let plain = false;
+    if (error && /column|schema cache/i.test(error.message)) { // the feed SQL has not been run yet: save the basic post
+      const { title, body, kind, image, pinned, published } = rec;
+      ({ error } = await run({ title, body, kind, image, pinned, published })); plain = !error;
+    }
     setBusy(false);
     if (error) { err('Not saved: ' + error.message); return; }
-    setF(BLANK); setEdit(null); setNote({ kind: 'ok', text: edit ? 'Post updated.' : 'Post added.' }); void load();
+    setF(BLANK); setEdit(null); setNote({ kind: 'ok', text: (edit ? 'Post updated.' : 'Post added.') + (plain ? ' Run yaks-supabase-feed.sql in Supabase to turn on reposts and comments.' : '') }); void load();
   };
   const del = async (id: string) => {
     const { error } = await supabase.from('site_posts').delete().eq('id', id);
@@ -123,7 +130,8 @@ export default function WebsiteTab() {
     <div className="mt-stack ws">
       <div className="ws-views" role="tablist" aria-label="Website areas">{VIEWS.map(([k, label]) => <button key={k} type="button" role="tab" aria-selected={view === k} className={'mt-btn mt-small' + (view === k ? '' : ' is-ghost')} onClick={() => setView(k)}>{label}</button>)}</div>
       <div className="ws-sw"><span>The public website</span><a className="mt-btn is-ghost mt-small" href="https://yaks-trading-flow.web.app" target="_blank" rel="noopener noreferrer">Open the website</a></div>
-      {view !== 'content' && <SiteManage view={view} brand={cfg.brand} email={cfg.email} photo={(value, label, onChange, onErr) => <Photo value={value} label={label} onChange={onChange} onErr={onErr} />} />}
+      {view === 'feed' && <FeedManage brand={cfg.brand} />}
+      {view !== 'content' && view !== 'feed' && <SiteManage view={view} brand={cfg.brand} email={cfg.email} photo={(value, label, onChange, onErr) => <Photo value={value} label={label} onChange={onChange} onErr={onErr} />} />}
       {view === 'content' && <>
       <NoteBar note={note} />
       <Panel title="Website updates" sub="Posts appear in the Updates section of the public website.">
@@ -132,6 +140,10 @@ export default function WebsiteTab() {
           <label>Message<textarea className="mt-in" rows={4} value={f.body} maxLength={4000} onChange={(ev) => setF({ ...f, body: ev.target.value })} /></label>
           <label>Type<select className="mt-in" value={f.kind} onChange={(ev) => setF({ ...f, kind: ev.target.value })}>{KINDS.map((k) => <option key={k} value={k}>{k}</option>)}</select></label>
           <Photo value={f.image} label="picture" onChange={(u) => setF({ ...f, image: u })} onErr={err} />
+          <label>Posted by (empty = the group name)<input className="mt-in" value={f.author} maxLength={60} onChange={(ev) => setF({ ...f, author: ev.target.value })} /></label>
+          <label>Repost from (empty = not a repost)<input className="mt-in" value={f.repost_from} maxLength={80} placeholder="For example Yalerimafx" onChange={(ev) => setF({ ...f, repost_from: ev.target.value })} /></label>
+          <label>Link to the original (optional)<input className="mt-in" inputMode="url" autoCapitalize="none" value={f.source_url} maxLength={600} placeholder="https://" onChange={(ev) => setF({ ...f, source_url: ev.target.value })} /></label>
+          <div className="ws-sw"><span>Visitors can comment</span><Switch checked={f.comments_open} onChange={(v) => setF({ ...f, comments_open: v })} label="Comments open" /></div>
           <div className="ws-sw"><span>Pinned to the top</span><Switch checked={f.pinned} onChange={(v) => setF({ ...f, pinned: v })} label="Pinned" /></div>
           <div className="ws-sw"><span>Published (visible)</span><Switch checked={f.published} onChange={(v) => setF({ ...f, published: v })} label="Published" /></div>
           <div className="mt-bar">
@@ -142,9 +154,10 @@ export default function WebsiteTab() {
         {rows.length === 0 && <p className="mt-fine">No posts yet.</p>}
         {rows.map((r) => (
           <div key={r.id} className="mt-user">
-            <div><strong>{r.title}</strong> <span className="mt-pill">{r.kind}</span> {r.pinned && <span className="mt-pill">pinned</span>} {!r.published && <span className="mt-pill is-bad">hidden</span>}</div>
+            <div><strong>{r.title}</strong> <span className="mt-pill">{r.kind}</span> {r.pinned && <span className="mt-pill">pinned</span>} {!r.published && <span className="mt-pill is-bad">hidden</span>} {r.repost_from && <span className="mt-pill">repost</span>}</div>
+            <p className="mt-fine">Likes {r.like_count ?? 0} · Comments {r.comment_count ?? 0} · Reposts {r.share_count ?? 0}</p>
             <div className="mt-bar">
-              <button type="button" className="mt-btn is-ghost" onClick={() => { setEdit(r.id); setF({ title: r.title, body: r.body, kind: r.kind, image: r.image, pinned: r.pinned, published: r.published }); window.scrollTo({ top: 0 }); }}>Edit</button>
+              <button type="button" className="mt-btn is-ghost" onClick={() => { setEdit(r.id); setF({ title: r.title, body: r.body, kind: r.kind, image: r.image, pinned: r.pinned, published: r.published, author: r.author ?? '', repost_from: r.repost_from ?? '', source_url: r.source_url ?? '', comments_open: r.comments_open !== false }); window.scrollTo({ top: 0 }); }}>Edit</button>
               <Confirm label="Delete" again="Tap again to delete" danger onYes={() => void del(r.id)} />
             </div>
           </div>

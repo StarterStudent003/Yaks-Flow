@@ -18,7 +18,7 @@ const sitePages = () => import('./dashboard/site/Pages');
 const TradersPage = lazy(() => sitePages().then((m) => ({ default: m.TradersPage })));
 const MarketsPage = lazy(() => sitePages().then((m) => ({ default: m.MarketsPage })));
 const NewsPage = lazy(() => sitePages().then((m) => ({ default: m.NewsPage })));
-const UpdatesPage = lazy(() => sitePages().then((m) => ({ default: m.UpdatesPage })));
+const UpdatesPage = lazy(() => import('./dashboard/site/FeedPage'));
 const ContactPage = lazy(() => sitePages().then((m) => ({ default: m.ContactPage })));
 import { isNativeApp } from './dashboard/site/mode';
 import { lazy, Suspense } from 'react';

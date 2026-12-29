@@ -1,0 +1,16 @@
+/* Maintainer sign-in: readable on its dark card, and one clean blue button. */
+.mt-login .mt-card .brand-logo-container{--color-white:#FFFFFF;--color-silver:#C9D6F5;--color-crimson:#4D8DFF}
+.mt-login .mt-card .brand-logo-container *{text-shadow:none}
+.mt-login .mt-card .field-label{color:#CFE0FF;letter-spacing:.08em}
+.mt-login .mt-card .field-error-hint{color:#FFB3BC}
+.mt-login .mt-card .mt-btn{min-height:50px;border-radius:14px;font-size:1rem}
+.mt-login .mt-card .mt-btn.is-main,.mt-login .mt-card .mt-btn.is-main[type="submit"]{background:linear-gradient(180deg,#5B96FF 0,#2A6BF0 48%,#1457E8 52%,#0E43BD 100%)!important;border:1px solid #0A3FBF!important;color:#fff!important;box-shadow:0 12px 24px -12px rgba(20,87,232,.9),inset 0 1px 0 rgba(255,255,255,.45)!important;text-shadow:0 1px 0 rgba(0,0,0,.25)}
+.mt-login .mt-card .mt-btn.is-main:hover:not(:disabled){filter:brightness(1.07)}
+.mt-login .mt-card .mt-btn.is-main:active:not(:disabled){transform:translateY(2px)}
+.mt-login .mt-card .mt-btn.is-ghost,.mt-login .mt-card .mt-btn.is-ghost[type="button"]{background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.28)!important;color:#E6EEFF!important;box-shadow:none!important}
+.mt-login .mt-card .mt-fine{color:#C4CDE4}
+html body .mt-login .mt-card .field-label{color:#CFE0FF!important}
+html body .mt-login .mt-card .brand-logo-container > div:nth-of-type(2) > div{color:#FFFFFF!important;text-shadow:0 2px 12px rgba(0,0,0,.6)!important}
+html body .mt-login .mt-card .brand-logo-container > div:nth-of-type(2) > span{color:#9DBBFF!important}
+html body .mt-login .mt-card .input-icon-prefix{color:#1457E8}
+/* yk-eof */
