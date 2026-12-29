@@ -3,12 +3,12 @@ import type { ReactNode } from 'react';
 import { Link, Navigate, useLocation } from 'react-router-dom';
 import { Menu, ShieldAlert, X } from 'lucide-react';
 import { LEGAL_KINDS, LEGAL_TITLE } from './legal';
-import { DEFAULT_LOOK, legalFor, useManaged } from './manage';
+import { DEFAULT_LOOK, legalFor, useManaged, waLink } from './manage';
 import type { Managed } from './manage';
 import CookieBanner from './CookieBanner';
-import { SocialRow, safeUrl } from './icons';
+import { SocialRow } from './icons';
 import PageExtras from './PageExtras';
-import { FaWhatsapp } from 'react-icons/fa6';
+import WaFloat from './WaFloat';
 import type { SiteConfig } from './data';
 import './site.css';
 
@@ -121,14 +121,14 @@ export default function SiteLayout({ cfg, children }: { cfg: SiteConfig; childre
           <ul className="st-links">
             {nav.map(([p, label]) => <li key={p}><Link to={p} className={on(p) ? 'is-on' : ''} aria-current={on(p) ? 'page' : undefined}>{label}</Link></li>)}
           </ul>
-          <Link to="/login" className="st-cta">Client login</Link>
+          <Link to="/client" className="st-cta">Client login</Link>
           <button type="button" className="st-burger" aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} onClick={() => setOpen((v) => !v)}>{open ? <X size={22} /> : <Menu size={22} />}</button>
         </nav>
       </header>
       <div className={'st-sheet' + (open ? ' is-open' : '')} aria-hidden={!open}>
         <ul>
           {nav.map(([p, label], i) => <li key={p} style={{ transitionDelay: open ? i * 45 + 'ms' : '0ms' }}><Link to={p} tabIndex={open ? 0 : -1}>{label}</Link></li>)}
-          <li style={{ transitionDelay: open ? nav.length * 45 + 'ms' : '0ms' }}><Link to="/login" className="st-sheet-cta" tabIndex={open ? 0 : -1}>Client login</Link></li>
+          <li style={{ transitionDelay: open ? nav.length * 45 + 'ms' : '0ms' }}><Link to="/client" className="st-sheet-cta" tabIndex={open ? 0 : -1}>Client login</Link></li>
         </ul>
       </div>
 
@@ -139,10 +139,10 @@ export default function SiteLayout({ cfg, children }: { cfg: SiteConfig; childre
         <div className="st-wrap">
           <div className="st-fcta st-rv"><h2>{m.sections.cta}</h2>{m.sections.pages.contact !== false && <Link to="/contact" className="st-btn is-solid">Contact the team</Link>}</div>
           <div className="st-fmid">
-            <div className="st-fbrand"><h2>{cfg.brand}</h2><p>{m.sections.footLine}</p><SocialRow links={cfg.socials} size={20} all /></div>
+            <div className="st-fbrand"><h2>{cfg.brand}</h2><p>{m.sections.footLine}</p><SocialRow links={cfg.socials} size={22} all wa={waLink(m.sections)} /></div>
             <div className="st-fcols">
               <div><h3>Explore</h3><ul>{nav.map(([p, label]) => <li key={p}><Link to={p}>{label}</Link></li>)}</ul></div>
-              <div><h3>Legal</h3><ul>{LEGAL_KINDS.map((k) => <li key={k}><Link to={'/legal/' + k}>{LEGAL_TITLE[k]}</Link></li>)}</ul><h3>Clients</h3><ul><li><Link to="/login">Client login</Link></li><li><Link to="/forgot-password">Forgot password</Link></li></ul></div>
+              <div><h3>Legal</h3><ul>{LEGAL_KINDS.map((k) => <li key={k}><Link to={'/legal/' + k}>{LEGAL_TITLE[k]}</Link></li>)}</ul><h3>Clients</h3><ul><li><Link to="/client">Client login</Link></li><li><Link to="/forgot-password">Forgot password</Link></li></ul></div>
             </div>
           </div>
           <div className="st-fine2">
@@ -152,7 +152,7 @@ export default function SiteLayout({ cfg, children }: { cfg: SiteConfig; childre
           </div>
         </div>
       </footer>
-      {m.sections.parts.whatsapp !== false && <a className="st-wa" href={safeUrl(cfg.socials.whatsapp) || 'https://www.whatsapp.com/'} target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp"><FaWhatsapp size={24} aria-hidden="true" /></a>}
+      {m.sections.parts.whatsapp !== false && <WaFloat key={loc.pathname} href={waLink(m.sections)} hideAfter={m.sections.waHide} />}
 
       <RiskWarning brand={cfg.brand} email={cfg.email} m={m} />
       {m.ready && m.cookies.on && <CookieBanner key={m.cookies.version} c={m.cookies} />}

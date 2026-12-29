@@ -321,7 +321,7 @@ body.yk-site{background:#000!important;overflow-x:hidden}
 .st-check input{width:22px;height:22px;margin-top:1px;accent-color:#000;flex:0 0 auto}
 .st-sess .st-sh{margin-bottom:26px}
 @media(prefers-reduced-motion:reduce){.st-sc.is-open .st-dot{animation:none}}
-/* yk-eof */
+
 
 /* ---- 1.0.41: pages, changing hero photos, risk warning ---- */
 .st{--blue:#C9A24B;--red:#C9A24B}
@@ -365,7 +365,7 @@ body.yk-site{background:#000!important;overflow-x:hidden}
 .st-foot .st-soc span{opacity:.55}
 .st-foot .st-soc .is-facebook>*{background:#1877F2}.st-foot .st-soc .is-youtube>*{background:#FF0000}.st-foot .st-soc .is-tiktok>*{background:#111;box-shadow:inset 2px 0 0 #25F4EE,inset -2px 0 0 #FE2C55}
 .st-foot .st-soc .is-instagram>*{background:linear-gradient(45deg,#F58529,#DD2A7B,#8134AF)}.st-foot .st-soc .is-telegram>*{background:#229ED9}.st-foot .st-soc .is-whatsapp>*{background:#1FA855}.st-foot .st-soc .is-linkedin>*{background:#0A66C2}.st-foot .st-soc .is-x>*{background:#222}
-/* yk-eof */
+
 
 /* ---- 1.0.42: the name written on the changing photos ---- */
 .st-hero{padding-top:0}
@@ -389,7 +389,7 @@ body.yk-site{background:#000!important;overflow-x:hidden}
   .st-team{padding-left:0}.st-why{margin:0}
   .st-stage .st-bg::after{background:linear-gradient(90deg,rgba(0,0,0,.92) 0%,rgba(0,0,0,.7) 28%,transparent 55%),linear-gradient(0deg,#000 0%,transparent 34%)}
 }
-/* yk-eof */
+
 /* social colours on the contact page too */
 .st-light .st-soc a{color:#fff;border-color:transparent;background:#222}
 .st-light .st-soc .is-facebook a{background:#1877F2}.st-light .st-soc .is-youtube a{background:#FF0000}.st-light .st-soc .is-instagram a{background:linear-gradient(45deg,#F58529,#DD2A7B,#8134AF)}.st-light .st-soc .is-telegram a{background:#229ED9}.st-light .st-soc .is-whatsapp a{background:#1FA855}.st-light .st-soc .is-linkedin a{background:#0A66C2}
@@ -544,3 +544,24 @@ body.yk-site{background:#000!important;overflow-x:hidden}
 .st-ck .st-btn.is-solid{background:var(--goldg);border-color:transparent}
 .st-cklink{position:relative;z-index:1;display:block;width:100%;padding:12px 12px 78px;border:0;background:#050505;color:var(--gold);font:700 13px var(--sans);cursor:pointer}
 .st .st-foot2{padding-bottom:12px}
+/* 1.0.47b: WhatsApp button, small and shy */
+.st-wa{width:40px;height:40px;animation:none;opacity:0;transform:translateY(14px) scale(.6);pointer-events:none;transition:opacity .35s,transform .35s;box-shadow:0 8px 18px -8px rgba(0,0,0,.65),0 0 0 2px rgba(255,255,255,.14)}
+.st-wa.is-on{opacity:1;transform:none;pointer-events:auto}
+.st-wa.is-on:hover{transform:scale(1.08)}
+.st .st-top{bottom:calc(max(14px,env(safe-area-inset-bottom,0px)) + 52px)}
+/* footer social icons: brand colours, soft rounded shape */
+.st .st-foot .st-soc{gap:12px}
+.st .st-foot .st-soc li>a{position:relative;width:48px;height:48px;border-radius:16px;color:#fff;border:1px solid rgba(255,255,255,.22);box-shadow:0 10px 22px -12px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.35);transition:transform .25s,box-shadow .25s,filter .25s}
+.st .st-foot .st-soc li>a:hover,.st .st-foot .st-soc li>a:focus-visible{transform:translateY(-4px) scale(1.06);filter:saturate(1.15) brightness(1.06);color:#fff;border-color:rgba(255,255,255,.5)}
+.st .st-foot .st-soc li>a svg{display:block;width:22px;height:22px}
+.st .st-foot .st-soc .is-x>a{background:#000;border-color:rgba(255,255,255,.55)}
+.st .st-foot .st-soc .is-facebook>a{background:linear-gradient(160deg,#3b8cff,#1264e6)}
+.st .st-foot .st-soc .is-youtube>a{background:linear-gradient(160deg,#ff4b4b,#d90000)}
+.st .st-foot .st-soc .is-instagram>a{background:radial-gradient(circle at 30% 107%,#fdf497 0,#fdf497 5%,#fd5949 45%,#d6249f 60%,#285AEB 90%)}
+.st .st-foot .st-soc .is-tiktok>a{background:#000;box-shadow:0 10px 22px -12px rgba(0,0,0,.9),inset 2px 0 0 #25F4EE,inset -2px 0 0 #FE2C55}
+.st .st-foot .st-soc .is-whatsapp>a{background:linear-gradient(160deg,#3be07a,#12a550)}
+.st .st-foot .st-soc .is-telegram>a{background:linear-gradient(160deg,#36b5ec,#1b8fd0)}
+.st .st-foot .st-soc .is-linkedin>a{background:linear-gradient(160deg,#1a86e0,#0a569e)}
+@media(max-width:480px){.st .st-foot .st-soc{gap:9px}.st .st-foot .st-soc li>a{width:44px;height:44px;border-radius:15px}}
+.st-wa{right:calc(max(14px,env(safe-area-inset-right,0px)) + 3px)}
+/* yk-eof */

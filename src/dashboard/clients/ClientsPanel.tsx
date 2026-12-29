@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { makePassword, passwordProblem } from '../maintain/TeamTab';
+import ClientRequests from './ClientRequests';
 import './clients.css';
 
 interface C { id: string; email: string; full_name: string | null; created_at: string; last_sign_in_at: string | null; blocked: boolean; reason: string }
@@ -112,6 +113,7 @@ export default function ClientsPanel() {
 
   return (
     <div className="cl-stack">
+      <ClientRequests onDone={() => void load(q)} />
       {note && <div className={'cl-note is-' + note.kind} role={note.kind === 'err' ? 'alert' : 'status'}>{note.text}</div>}
       {cred && (
         <section className="cl-panel">

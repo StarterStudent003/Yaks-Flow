@@ -14,9 +14,26 @@ interface Row { id: string; title: string; body: string; kind: string; image: st
 const KINDS = ['update', 'market', 'education', 'notice'] as const;
 const BLANK = { title: '', body: '', kind: 'update', image: '', pinned: false, published: true };
 
-async function upload(file: File): Promise<string> {
-  if (!/^image\/(jpeg|png|webp)$/.test(file.type)) throw new Error('Use a JPG, PNG or WebP photo.');
-  if (file.size > 5 * 1024 * 1024) throw new Error('The photo is over 5 MB. Choose a smaller one.');
+/** Makes a big photo small before it is uploaded, so the website loads fast. A failure keeps the original. */
+async function shrink(file: File): Promise<File> {
+  try {
+    const bmp = await createImageBitmap(file);
+    const k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+    const c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(bmp.width * k)); c.height = Math.max(1, Math.round(bmp.height * k));
+    const g = c.getContext('2d');
+    if (!g) return file;
+    g.drawImage(bmp, 0, 0, c.width, c.height); bmp.close();
+    const blob = await new Promise<Blob | null>((ok) => c.toBlob(ok, 'image/webp', 0.82));
+    return blob && blob.type === 'image/webp' && blob.size < file.size ? new File([blob], 'photo.webp', { type: 'image/webp' }) : file;
+  } catch { return file; }
+}
+
+async function upload(original: File): Promise<string> {
+  if (!/^image\/(jpeg|png|webp)$/.test(original.type)) throw new Error('Use a JPG, PNG or WebP photo.');
+  if (original.size > 25 * 1024 * 1024) throw new Error('The photo is over 25 MB. Choose a smaller one.');
+  const file = await shrink(original);
+  if (file.size > 5 * 1024 * 1024) throw new Error('The photo is still over 5 MB. Choose a smaller one.');
   const ext = file.type === 'image/png' ? 'png' : file.type === 'image/webp' ? 'webp' : 'jpg';
   const path = Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8) + '.' + ext;
   const { error } = await supabase.storage.from('site-media').upload(path, file, { contentType: file.type, cacheControl: '31536000' });
@@ -28,7 +45,7 @@ function Photo({ value, label, onChange, onErr }: { value: string; label: string
   const [busy, setBusy] = useState(false);
   return (
     <div className="ws-photo">
-      {value ? <img src={value} alt="" width={64} height={64} /> : <span aria-hidden="true">No photo</span>}
+      {value ? <img src={value} alt="" width={96} height={64} style={{ objectFit: 'cover' }} /> : <span aria-hidden="true">No photo</span>}
       <label className="mt-btn is-ghost mt-small">{busy ? 'Uploading...' : 'Upload ' + label}
         <input type="file" accept="image/jpeg,image/png,image/webp" hidden disabled={busy} onChange={(ev) => {
           const f = ev.target.files?.[0]; ev.target.value = '';
@@ -53,7 +70,7 @@ function Links({ v, onChange }: { v: Partial<Record<SocialId, string>>; onChange
   );
 }
 
-const VIEWS = [['content', 'Content'], ['pages', 'Pages'], ['legal', 'Legal'], ['cookies', 'Cookies'], ['look', 'Design']] as const;
+const VIEWS = [['content', 'Content'], ['pages', 'Pages'], ['legal', 'Legal'], ['cookies', 'Cookies'], ['look', 'Design'], ['history', 'History']] as const;
 
 export default function WebsiteTab() {
   const [view, setView] = useState<'content' | ManageView>('content');
@@ -105,6 +122,7 @@ export default function WebsiteTab() {
   return (
     <div className="mt-stack ws">
       <div className="ws-views" role="tablist" aria-label="Website areas">{VIEWS.map(([k, label]) => <button key={k} type="button" role="tab" aria-selected={view === k} className={'mt-btn mt-small' + (view === k ? '' : ' is-ghost')} onClick={() => setView(k)}>{label}</button>)}</div>
+      <div className="ws-sw"><span>The public website</span><a className="mt-btn is-ghost mt-small" href="https://yaks-trading-flow.web.app" target="_blank" rel="noopener noreferrer">Open the website</a></div>
       {view !== 'content' && <SiteManage view={view} brand={cfg.brand} email={cfg.email} photo={(value, label, onChange, onErr) => <Photo value={value} label={label} onChange={onChange} onErr={onErr} />} />}
       {view === 'content' && <>
       <NoteBar note={note} />

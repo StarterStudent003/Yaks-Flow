@@ -13,18 +13,18 @@ import type { Sections } from './manage';
 const PHOTOS = ['/hero/yaks1.webp', '/hero/yaks2.webp', '/hero/yaks3.webp'];
 
 /** The changing photos behind the hero. A photo is only downloaded shortly before it is shown. */
-function HeroPhotos({ i, setI, photos }: { i: number; setI: (f: (v: number) => number) => void; photos: string[] }) {
+function HeroPhotos({ i, setI, photos, secs }: { i: number; setI: (f: (v: number) => number) => void; photos: string[]; secs: number }) {
   const [was, setWas] = useState(-1);
   const [seen, setSeen] = useState(1);
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const next = window.setTimeout(() => setSeen((n) => Math.max(n, i + 2)), 2500);
-    const turn = window.setTimeout(() => { if (!document.hidden) { setWas(i); setI((v) => (v + 1) % photos.length); } }, 6000);
+    const turn = window.setTimeout(() => { if (!document.hidden) { setWas(i); setI((v) => (v + 1) % photos.length); } }, secs * 1000);
     return () => { window.clearTimeout(next); window.clearTimeout(turn); };
-  }, [i, setI, photos.length]);
+  }, [i, setI, photos.length, secs]);
   return (
     <div className="st-bg" aria-hidden="true">
-      {photos.slice(0, seen).map((src, k) => <img key={k} src={src} alt="" decoding="async" className={k === i ? 'is-on' : k === was ? 'is-was' : ''} />)}
+      {photos.slice(0, seen).map((src, k) => <img key={k} src={src} alt="" decoding="async" fetchPriority={k === 0 ? 'high' : 'low'} className={k === i ? 'is-on' : k === was ? 'is-was' : ''} />)}
     </div>
   );
 }
@@ -44,7 +44,7 @@ function Hero({ cfg, s }: { cfg: SiteConfig; s: Sections }) {
   return (
     <section id="top" className="st-hero st-dark">
       <div className="st-stage">
-        <HeroPhotos i={i} setI={setI} photos={photos} />
+        <HeroPhotos i={i} setI={setI} photos={photos} secs={s.heroSecs} />
         <div className="st-name">
           <h1 aria-label={cfg.brand}><span className="st-n1">Yaks</span><span className="st-n2">Trading Flow</span></h1>
           <p className="st-team">{s.teamLine}</p>

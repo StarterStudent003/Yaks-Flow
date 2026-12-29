@@ -28,13 +28,13 @@ export function safeUrl(v: unknown): string {
 
 const SHOWN: SocialId[] = ['x', 'facebook', 'instagram', 'youtube', 'tiktok', 'whatsapp'];
 
-export function SocialRow({ links, size = 18, all = false }: { links: Partial<Record<SocialId, string>>; size?: number; all?: boolean }) {
+export function SocialRow({ links, size = 18, all = false, wa = '' }: { links: Partial<Record<SocialId, string>>; size?: number; all?: boolean; wa?: string }) {
   const on = SOCIALS.filter((s) => SHOWN.indexOf(s.id) >= 0 && (all || safeUrl(links[s.id]) !== ''));
   if (on.length === 0) return null;
   return (
     <ul className="st-soc">
       {on.map(({ id, label, Icon }) => (
-        <li key={id} className={'is-' + id}><a href={safeUrl(links[id]) || HOME_LINK[id]} target="_blank" rel="noopener noreferrer" aria-label={label} title={label}><Icon size={size} aria-hidden="true" /></a></li>
+        <li key={id} className={'is-' + id}><a href={safeUrl(links[id]) || (id === 'whatsapp' && wa ? wa : HOME_LINK[id])} target="_blank" rel="noopener noreferrer" aria-label={label} title={label}><Icon size={size} aria-hidden="true" /></a></li>
       ))}
     </ul>
   );

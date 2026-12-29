@@ -8,7 +8,7 @@ import type { Cookies, Look, Managed, Sections } from '../site/manage';
 import { LEGAL_KINDS, LEGAL_TITLE, legalDoc } from '../site/legal';
 import type { LegalDoc, LegalKind } from '../site/legal';
 
-export type ManageView = 'pages' | 'legal' | 'cookies' | 'look';
+export type ManageView = 'pages' | 'legal' | 'cookies' | 'look' | 'history';
 type Say = (n: Note) => void;
 
 async function save(key: string, value: unknown, say: Say): Promise<boolean> {
@@ -39,9 +39,18 @@ function Pages({ start, say, photo }: { start: Sections; say: Say; photo: (value
       <Panel title="Top photos and words" sub="An empty photo uses the one that came with the website.">
         <div className="mt-form">
           {[0, 1, 2].map((i) => <div key={i} className="mt-form">{photo(s.photos[i], 'photo ' + (i + 1), (u) => set((o) => ({ ...o, photos: at(o.photos, i, u) })))}<Text label={'Words on photo ' + (i + 1)} max={120} value={s.why[i]} set={(v) => set({ ...s, why: at(s.why, i, v) })} /></div>)}
+          <label>Each photo stays {s.heroSecs} seconds<input type="range" min={3} max={20} step={1} value={s.heroSecs} onChange={(e) => set({ ...s, heroSecs: Number(e.target.value) })} /></label>
           <Text label="Line under the name" max={60} value={s.teamLine} set={(v) => set({ ...s, teamLine: v })} />
           <Text label="Footer invitation" max={80} value={s.cta} set={(v) => set({ ...s, cta: v })} />
           <Text label="Footer sentence" max={160} value={s.footLine} set={(v) => set({ ...s, footLine: v })} />
+        </div>
+      </Panel>
+      <Panel title="Floating WhatsApp button" sub="The small green button. It leaves when nobody touches it and returns when a visitor reaches the end of a page.">
+        <div className="mt-form">
+          <Text label="WhatsApp number (07074383791 or 2347074383791)" max={20} value={s.waNumber} set={(v) => set({ ...s, waNumber: v })} />
+          <Text label="First message (optional)" max={200} value={s.waText} set={(v) => set({ ...s, waText: v })} />
+          <label>Leaves after {s.waHide === 0 ? 'never' : s.waHide + ' seconds'}<input type="range" min={0} max={60} step={5} value={s.waHide} onChange={(e) => set({ ...s, waHide: Number(e.target.value) })} /></label>
+          <p className="mt-fine">Turn the button off completely under Homepage sections. Social links are in Content.</p>
         </div>
       </Panel>
       <Panel title="Tips, questions and code of conduct" sub="One item on each line. Leave a box empty to keep the built in text.">
@@ -117,6 +126,35 @@ function Records() {
   );
 }
 
+interface Old { id: number; key: string; value: unknown; saved_at: string }
+const NAMES: Record<string, string> = { site: 'Website details', sections: 'Pages and sections', look: 'Design', cookies: 'Cookie question' };
+function History({ say }: { say: Say }) {
+  const [rows, setRows] = useState<Old[] | 'loading' | 'missing'>('loading');
+  const load = useCallback(async () => {
+    const { data, error } = await supabase.from('site_config_history').select('id,key,value,saved_at').order('saved_at', { ascending: false }).limit(30);
+    if (error) { setRows('missing'); return; }
+    setRows((data ?? []) as Old[]);
+  }, []);
+  useEffect(() => { void load(); }, [load]);
+  const back = async (r: Old): Promise<void> => {
+    const { error } = await supabase.from('site_config').upsert({ key: r.key, value: r.value });
+    if (error) { say({ kind: 'err', text: 'Not restored: ' + error.message }); return; }
+    try { localStorage.removeItem('yk.site.manage.v1'); localStorage.removeItem('yk.site.cfg.v1'); } catch { /* none */ }
+    say({ kind: 'ok', text: 'The older version is live again.' }); void load();
+  };
+  return (
+    <Panel title="Earlier versions" sub="Every time you save, the version before it is kept here. Restore one to put it back.">
+      {rows === 'loading' && <p className="mt-fine">Loading...</p>}
+      {rows === 'missing' && <p className="mt-fine">No history table yet. Run yaks-supabase-site.sql once in the Supabase SQL Editor, then open this screen again.</p>}
+      {Array.isArray(rows) && rows.length === 0 && <p className="mt-fine">Nothing saved yet. Older versions appear after your next save.</p>}
+      {Array.isArray(rows) && rows.map((r) => (
+        <div key={r.id} className="mt-user"><div><strong>{NAMES[r.key] ?? r.key}</strong></div><p className="mt-fine">{new Date(r.saved_at).toLocaleString('en-GB')}</p>
+          <div className="mt-bar"><Confirm label="Restore" again="Tap again to restore" onYes={() => void back(r)} /></div></div>
+      ))}
+    </Panel>
+  );
+}
+
 function CookieEditor({ start, say }: { start: Cookies; say: Say }) {
   const [c, set] = useState(start);
   const publish = async (next: Cookies): Promise<void> => { const x = cleanCookies(next); if (await save('cookies', x, say)) set(x); };
@@ -175,11 +213,12 @@ export default function SiteManage({ view, brand, email, photo }: { view: Manage
   return (
     <div className="mt-stack">
       <NoteBar note={note} />
-      {!m && !note && <p className="mt-fine">Loading...</p>}
+      {!m && !note && view !== 'history' && <p className="mt-fine">Loading...</p>}
       {m && view === 'pages' && <Pages start={m.sections ?? DEFAULT_SECTIONS} say={setNote} photo={(v, l, s) => photo(v, l, s, (t) => setNote({ kind: 'err', text: t }))} />}
       {view === 'legal' && <label>Page<select className="mt-in" value={kind} onChange={(e) => setKind(e.target.value as LegalKind)}>{LEGAL_KINDS.map((k) => <option key={k} value={k}>{LEGAL_TITLE[k]}</option>)}</select></label>}
       {m && view === 'legal' && <LegalEditor key={kind} kind={kind} saved={m.legal[kind]} brand={brand} email={email} say={setNote} />}
       {m && view === 'cookies' && <CookieEditor start={m.cookies} say={setNote} />}
+      {view === 'history' && <History say={setNote} />}
       {m && view === 'look' && <LookEditor start={m.look} say={setNote} />}
     </div>
   );

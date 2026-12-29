@@ -13,6 +13,7 @@ const SiteHome = lazy(() => import('./dashboard/site/SiteHome'));
 const LegalPage = lazy(() => import('./dashboard/site/LegalPage'));
 const LearnPage = lazy(() => import('./dashboard/site/Learn'));
 const ToolsPage = lazy(() => import('./dashboard/site/Tools'));
+const ClientLogin = lazy(() => import('./dashboard/client/ClientLogin'));
 const sitePages = () => import('./dashboard/site/Pages');
 const TradersPage = lazy(() => sitePages().then((m) => ({ default: m.TradersPage })));
 const MarketsPage = lazy(() => sitePages().then((m) => ({ default: m.MarketsPage })));
@@ -32,6 +33,7 @@ export const App: React.FC = () => {
       <BrowserRouter><AppConfig>
         <Suspense fallback={null}><Routes>
           <Route path="/login" element={OWNER ? <Navigate to="/maintainer/login" replace /> : <Login />} />
+          <Route path="/client" element={OWNER ? <Navigate to="/maintainer/login" replace /> : <ClientLogin />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/verify-2fa" element={<TwoFactorAuth />} />
           <Route path="/maintainer/login" element={<MaintainerLogin />} />

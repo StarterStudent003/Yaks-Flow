@@ -9,7 +9,7 @@ export const PARTS = [['today', 'Greeting and market sessions'], ['live', 'Live 
 export const PAGES = [['traders', 'Traders'], ['markets', 'Markets'], ['learn', 'Learn'], ['tools', 'Tools'], ['news', 'Live TV'], ['updates', 'Updates'], ['contact', 'Contact']] as const;
 export const FONTS = ['Playfair Display', 'Cinzel', 'Georgia', 'Manrope'] as const;
 
-export interface Sections { parts: Record<string, boolean>; pages: Record<string, boolean>; why: string[]; photos: string[]; teamLine: string; cta: string; footLine: string; tips: string; faq: string; rules: string }
+export interface Sections { parts: Record<string, boolean>; pages: Record<string, boolean>; why: string[]; photos: string[]; waNumber: string; waHide: number; waText: string; heroSecs: number; teamLine: string; cta: string; footLine: string; tips: string; faq: string; rules: string }
 export interface Look { accent: string; scale: number; font: string; motion: boolean; css: string }
 export interface Cookies { on: boolean; title: string; text: string; accept: string; reject: string; version: number; record: boolean }
 export interface Legal extends LegalDoc { updated: string }
@@ -18,7 +18,7 @@ export interface Managed { sections: Sections; look: Look; cookies: Cookies; leg
 export const DEFAULT_SECTIONS: Sections = {
   parts: {}, pages: {},
   why: ['Learning the market the right way.', 'Trading with discipline and managed risk.', 'Growing together as one team.'],
-  photos: ['', '', ''], teamLine: 'We are a team', cta: 'Ready to learn with us?', footLine: 'We are a team of forex traders.', tips: '', faq: '', rules: '',
+  photos: ['', '', ''], waNumber: '2347074383791', waHide: 15, waText: 'Hello, I found you on your website.', heroSecs: 6, teamLine: 'We are a team', cta: 'Ready to learn with us?', footLine: 'We are a team of forex traders.', tips: '', faq: '', rules: '',
 };
 export const DEFAULT_LOOK: Look = { accent: '#C9A24B', scale: 1, font: 'Playfair Display', motion: true, css: '' };
 export const DEFAULT_COOKIES: Cookies = {
@@ -37,10 +37,21 @@ export function cleanSections(raw: unknown): Sections {
   return {
     parts: flags(r.parts), pages: flags(r.pages),
     why: d.why.map((x, i) => str(why[i], 120, x)), photos: d.photos.map((_, i) => web(photos[i])),
+    waNumber: waDigits(r.waNumber) || d.waNumber, waHide: Number(r.waHide) >= 0 && Number(r.waHide) <= 120 ? Math.round(Number(r.waHide)) : d.waHide,
+    waText: typeof r.waText === 'string' ? r.waText.trim().slice(0, 200) : d.waText, heroSecs: Number(r.heroSecs) >= 3 && Number(r.heroSecs) <= 20 ? Math.round(Number(r.heroSecs)) : d.heroSecs,
     teamLine: str(r.teamLine, 60, d.teamLine), cta: str(r.cta, 80, d.cta), footLine: str(r.footLine, 160, d.footLine),
     tips: str(r.tips, 1500), faq: str(r.faq, 6000), rules: str(r.rules, 3000),
   };
 }
+/** Digits only. A Nigerian number written 07074383791 becomes 2347074383791. Returns '' when it cannot be a phone number. */
+export function waDigits(v: unknown): string {
+  let d = typeof v === 'string' ? v.replace(/\D/g, '') : '';
+  if (d.startsWith('00')) d = d.slice(2);
+  if (d.length === 11 && d.startsWith('0')) d = '234' + d.slice(1);
+  return d.length >= 10 && d.length <= 15 ? d : '';
+}
+/** The address the WhatsApp buttons open. */
+export function waLink(s: Sections): string { return 'https://wa.me/' + (s.waNumber || DEFAULT_SECTIONS.waNumber) + (s.waText ? '?text=' + encodeURIComponent(s.waText) : ''); }
 /** Removes anything that could load another stylesheet or close the style element. */
 export const safeCss = (s: string): string => s.replace(/@import[^;]*;?/gi, '').replace(/<\//g, '');
 export function cleanLook(raw: unknown): Look {

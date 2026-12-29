@@ -130,7 +130,7 @@ export function ContactPage() {
             <p className="st-lead">To become a client, message us on any channel below. An administrator will reply and, if approved, create your login. We will never ask for your bank password or card PIN.</p>
             <SocialRow links={cfg.socials} size={24} all />
             {cfg.email && <a className="st-mail" href={'mailto:' + cfg.email}><Mail size={18} aria-hidden="true" /> {cfg.email}</a>}
-            {!cfg.email && Object.keys(cfg.socials).length === 0 && <Link to="/login" className="st-btn is-solid">Client login</Link>}
+            {!cfg.email && Object.keys(cfg.socials).length === 0 && <Link to="/client" className="st-btn is-solid">Client login</Link>}
           </div>
         </div>
       </section>
@@ -139,7 +139,7 @@ export function ContactPage() {
           <LockKeyhole size={34} aria-hidden="true" />
           <h2 className="st-h2">Client area</h2>
           <p className="st-lead">Registered clients get a private dashboard. There is no public sign-up: our administrators create your account and give you your login details.</p>
-          <div className="st-ctas"><Link to="/login" className="st-btn is-solid">Client login</Link></div>
+          <div className="st-ctas"><Link to="/client" className="st-btn is-solid">Client login</Link></div>
         </div>
       </section>
     </SiteLayout>
