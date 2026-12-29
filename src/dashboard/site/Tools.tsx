@@ -3,6 +3,7 @@ import { RotateCcw } from 'lucide-react';
 import { useSiteConfig } from './data';
 import SiteLayout from './SiteLayout';
 import PageHead from './PageHead';
+import { Jump } from './PageExtras';
 import { CHECKLIST } from './learn/content';
 import { KIND_LABEL, SESSIONS, breakEvenWin, compound, expectancy, isOpen, localParts, marginNeeded, num, pipValue, positionSize, profit, recoveryNeeded, riskReward } from './learn/calc';
 import type { Kind } from './learn/calc';
@@ -142,6 +143,7 @@ export default function ToolsPage() {
   return (
     <SiteLayout cfg={cfg}>
       <PageHead eyebrow="Tools" title="Calculators for careful traders." lead="Work out your size, your risk and your margin before you place a trade, not after." />
+      <Jump items={[['Market hours', '.st-sess'], ['Lot size', '.st-calc', 0], ['Profit', '.st-calc', 1], ['Risk reward', '.st-calc', 2], ['Margin', '.st-calc', 3], ['Checklist', '.st-calc', 5], ['My plan', '.st-plan']]} />
       <Sessions />
       <section className="st-sec st-light">
         <div className="st-wrap">

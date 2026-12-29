@@ -77,7 +77,7 @@ export function useLive(symbols: string): Record<string, { p: number; up: boolea
     const buf: Record<string, number> = {};
     const open = (): void => {
       ws = new WebSocket('wss://ws-feed.exchange.coinbase.com');
-      ws.onopen = () => ws?.send(JSON.stringify({ type: 'subscribe', product_ids: symbols.split(',').map((x) => x + '-USD'), channels: ['ticker_batch'] }));
+      ws.onopen = () => ws?.send(JSON.stringify({ type: 'subscribe', product_ids: symbols.split(',').map((x) => x + '-USD'), channels: ['ticker'] }));
       ws.onmessage = (e) => { try { const m = JSON.parse(String(e.data)) as { type?: string; product_id?: string; price?: string }; const n = Number(m.price); if (m.type === 'ticker' && m.product_id && n > 0) buf[m.product_id.split('-')[0]] = n; } catch { /* skip */ } };
       ws.onclose = () => { if (!stop) again = window.setTimeout(open, 5000); };
     };
@@ -87,7 +87,7 @@ export function useLive(symbols: string): Record<string, { p: number; up: boolea
       if (got.length === 0) return;
       got.forEach(([k]) => delete buf[k]);
       setLive((o) => { const n = { ...o }; got.forEach(([k, p]) => { n[k] = { p, up: o[k] ? (p === o[k].p ? o[k].up : p > o[k].p) : true }; }); return n; });
-    }, 800);
+    }, 500);
     return () => { stop = true; window.clearTimeout(again); window.clearInterval(flush); ws?.close(); };
   }, [symbols]);
   return live;

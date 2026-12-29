@@ -7,7 +7,8 @@ type St = 'idle' | 'loading' | 'playing' | 'blocked';
 const SITE = PRESETS.filter((p) => ['Bloomberg TV', 'CNBC Television', 'Sky News', 'Al Jazeera English', 'DW News', 'France 24'].includes(p.name));
 
 export default function LiveNews() {
-  const [ref, setRef] = useState<string>(SITE.find((p) => p.name === 'Al Jazeera English')?.ref ?? SITE[0].ref);
+  const [ref, setRef] = useState<string>(() => { let last = ''; try { last = localStorage.getItem('yk.site.tv.v1') ?? ''; } catch { /* none */ } return SITE.find((p) => p.ref === last)?.ref ?? SITE.find((p) => p.name === 'Al Jazeera English')?.ref ?? SITE[0].ref; });
+  useEffect(() => { try { localStorage.setItem('yk.site.tv.v1', ref); } catch { /* full */ } }, [ref]);
   const [on, setOn] = useState<boolean>(false);
   const [st, setSt] = useState<St>('idle');
   const fr = useRef<HTMLIFrameElement | null>(null);

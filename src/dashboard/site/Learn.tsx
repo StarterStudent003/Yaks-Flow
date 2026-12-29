@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { useSiteConfig } from './data';
 import SiteLayout from './SiteLayout';
 import PageHead from './PageHead';
+import { ContinueLesson, Jump, LETTERS } from './PageExtras';
 import { FAQ, GLOSSARY, LESSONS, MARKETS } from './learn/content';
 
 const KEY = 'yk.site.read.v1';
@@ -18,18 +19,20 @@ export default function LearnPage() {
   const [read, toggle] = useRead();
   const [open, setOpen] = useState<string>(LESSONS[0]?.id ?? '');
   const [q, setQ] = useState('');
+  const [az, setAz] = useState('');
   useEffect(() => { document.title = 'Learn the markets · ' + cfg.brand; }, [cfg.brand]);
-  const terms = useMemo(() => { const s = q.trim().toLowerCase(); return s ? GLOSSARY.filter((g) => g.t.toLowerCase().includes(s) || g.d.toLowerCase().includes(s)) : GLOSSARY; }, [q]);
+  const terms = useMemo(() => { const s = q.trim().toLowerCase(); return GLOSSARY.filter((g) => (!az || g.t.charAt(0).toUpperCase() === az) && (!s || g.t.toLowerCase().includes(s) || g.d.toLowerCase().includes(s))); }, [q, az]);
   const done = LESSONS.filter((l) => read.includes(l.id)).length;
   return (
     <SiteLayout cfg={cfg}>
       <PageHead eyebrow="Learn" title="Understand the markets before you trade them." lead="A short course, a plain-language glossary and answers to the questions beginners ask most.">
         <div className="st-prog" role="progressbar" aria-valuemin={0} aria-valuemax={LESSONS.length} aria-valuenow={done} aria-label="Lessons read"><span>{done} of {LESSONS.length} lessons read</span><div className="st-pt"><i style={{ width: (done / LESSONS.length) * 100 + '%' }} /></div></div>
       </PageHead>
+      <Jump items={[['Lessons', '#course'], ['Markets', '#markets-explained'], ['Glossary', '#glossary'], ['Questions', '#faq']]} />
 
       <section className="st-sec st-light" id="course">
         <div className="st-wrap st-two top">
-          <div className="st-rv"><p className="st-eyebrow">The course</p><h2 className="st-h2">Eight lessons, in order.</h2><p className="st-lead">Each takes about five minutes. Tick a lesson when you have read it. Your progress is saved on this device only.</p><Link to="/tools" className="st-btn">Open the calculators</Link></div>
+          <div className="st-rv"><p className="st-eyebrow">The course</p><h2 className="st-h2">Eight lessons, in order.</h2><p className="st-lead">Each takes about five minutes. Tick a lesson when you have read it. Your progress is saved on this device only.</p><ContinueLesson read={read} open={setOpen} /> <Link to="/tools" className="st-btn st-sm">Open the calculators</Link></div>
           <ol className="st-lessons">
             {LESSONS.map((l, i) => { const isOpen = open === l.id; const isRead = read.includes(l.id); return (
               <li key={l.id} className={isOpen ? 'is-open' : ''}>
@@ -65,6 +68,7 @@ export default function LearnPage() {
         <div className="st-wrap">
           <div className="st-sh st-rv"><p className="st-eyebrow">Glossary</p><h2 className="st-h2">Trading words, in plain English.</h2></div>
           <label className="st-search"><Search size={18} aria-hidden="true" /><span className="st-vh">Search the glossary</span><input type="search" placeholder="Search, for example spread" value={q} onChange={(e) => setQ(e.target.value)} /></label>
+          <div className="st-filter st-az" role="group" aria-label="Filter by letter">{['', ...LETTERS].map((l) => <button type="button" key={l || 'all'} className={az === l ? 'is-on' : ''} aria-pressed={az === l} onClick={() => setAz(l)}>{l || 'All'}</button>)}</div>
           <dl className="st-gloss">
             {terms.map((g) => <div key={g.t}><dt>{g.t}</dt><dd>{g.d}</dd></div>)}
           </dl>

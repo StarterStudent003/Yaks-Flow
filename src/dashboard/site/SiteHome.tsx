@@ -3,11 +3,12 @@ import { Link, Navigate, useLocation } from 'react-router-dom';
 import { useSiteConfig } from './data';
 import type { SiteConfig } from './data';
 import { Ticker } from './Markets';
-import LiveForex from './Tv';
+import LiveBoard from './LiveBoard';
+import HomeExtras, { TodayStrip } from './HomeExtras';
 import TeamSlider from './TeamSlider';
 import SiteLayout from './SiteLayout';
 
-const PHOTOS = ['/hero/yaks1.png', '/hero/yaks2.png', '/hero/yaks3.png'];
+const PHOTOS = ['/hero/yaks1.webp', '/hero/yaks2.webp', '/hero/yaks3.webp'];
 
 /** The purpose written on each photo, in the same order as PHOTOS. */
 const PURPOSE = ['Learning the market the right way.', 'Trading with discipline and managed risk.', 'Growing together as one team.'];
@@ -64,7 +65,8 @@ export default function SiteHome() {
   return (
     <SiteLayout cfg={cfg}>
       <Hero cfg={cfg} />
-      <LiveForex />
+      <TodayStrip />
+      <LiveBoard />
       <section className="st-sec st-dark">
         <div className="st-wrap">
           <div className="st-sh st-rv"><p className="st-eyebrow">Our team</p><h2 className="st-h2">We are a team.</h2><p className="st-lead">{cfg.about}</p></div>
@@ -72,6 +74,7 @@ export default function SiteHome() {
           <p className="st-mid"><Link to="/traders" className="st-btn">Meet our traders</Link></p>
         </div>
       </section>
+      <HomeExtras traders={cfg.traders.length} brand={cfg.brand} />
       <section className="st-sec st-light">
         <div className="st-wrap">
           <div className="st-sh st-rv"><p className="st-eyebrow">Explore</p><h2 className="st-h2">Each topic has its own page.</h2></div>

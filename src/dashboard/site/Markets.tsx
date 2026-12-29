@@ -1,7 +1,8 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { RefreshCw } from 'lucide-react';
 import { FLAG, PAIRS, cross, fmtCap, fmtPrice, fmtRate, useCoins, useFx, useLive } from './market';
 import type { Coin } from './market';
+import { Digits } from './LiveBoard';
 
 const hm = (t: number): string => new Date(t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 
@@ -22,32 +23,44 @@ const Chg = ({ v }: { v: number | null }) => v === null ? <span className="st-ch
 
 export function CryptoTable() {
   const { data, state, at, retry } = useCoins();
-  const [mode, setMode] = useState<'cap' | 'price'>('cap');
+  const [mode, setMode] = useState<'cap' | 'price' | 'up' | 'down' | 'fav'>('cap');
+  const [q, setQ] = useState('');
+  const [fav, setFav] = useState<string[]>(() => { try { const a = JSON.parse(localStorage.getItem('yk.site.fav.v1') ?? '[]') as unknown; return Array.isArray(a) ? a.filter((x): x is string => typeof x === 'string') : []; } catch { return []; } });
+  useEffect(() => { try { localStorage.setItem('yk.site.fav.v1', JSON.stringify(fav)); } catch { /* full */ } }, [fav]);
   const rows = useMemo(() => {
     if (!data) return [];
-    return (mode === 'cap' ? [...data] : [...data].sort((a, b) => b.price - a.price)).slice(0, 10);
-  }, [data, mode]);
+    const s = q.trim().toLowerCase();
+    let list = data.filter((c) => !s || c.name.toLowerCase().indexOf(s) >= 0 || c.symbol.toLowerCase().indexOf(s) >= 0);
+    if (mode === 'price') list = [...list].sort((a, b) => b.price - a.price);
+    if (mode === 'up') list = [...list].sort((a, b) => (b.change ?? -1e9) - (a.change ?? -1e9));
+    if (mode === 'down') list = [...list].sort((a, b) => (a.change ?? 1e9) - (b.change ?? 1e9));
+    if (mode === 'fav') list = list.filter((c) => fav.indexOf(c.id) >= 0);
+    return list.slice(0, 10);
+  }, [data, mode, q, fav]);
   const live = useLive(rows.map((c) => c.symbol).filter((x) => x !== 'USDT' && x !== 'USDC').sort().join(','));
   return (
     <div className="st-panel">
       <div className="st-ph">
         <h3>Crypto</h3>
-        <div className="st-seg" role="tablist" aria-label="Sort coins">
-          <button type="button" role="tab" aria-selected={mode === 'cap'} className={mode === 'cap' ? 'is-on' : ''} onClick={() => setMode('cap')}>Biggest</button>
-          <button type="button" role="tab" aria-selected={mode === 'price'} className={mode === 'price' ? 'is-on' : ''} onClick={() => setMode('price')}>Highest price</button>
+      </div>
+      <div className="st-tools">
+        <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search a coin" aria-label="Search a coin" />
+        <div className="st-filter" role="group" aria-label="Filter coins">
+          {([['cap', 'Biggest'], ['price', 'Highest price'], ['up', 'Gainers'], ['down', 'Losers'], ['fav', 'Saved']] as const).map(([k, label]) => <button type="button" key={k} className={mode === k ? 'is-on' : ''} aria-pressed={mode === k} onClick={() => setMode(k)}>{label}</button>)}
         </div>
       </div>
       <div className="st-rows" aria-live="polite">
-        {rows.map((c, i) => (
+        {rows.map((c) => (
           <div key={c.id} className="st-row">
-            <span className="st-rk">{i + 1}</span>
+            <button type="button" className={'st-star' + (fav.indexOf(c.id) >= 0 ? ' is-on' : '')} aria-label={'Save ' + c.name} aria-pressed={fav.indexOf(c.id) >= 0} onClick={() => setFav((f) => (f.indexOf(c.id) >= 0 ? f.filter((x) => x !== c.id) : [...f, c.id]))}>★</button>
             <CoinLogo c={c} />
             <span className="st-nm"><b>{c.name}</b><small>{c.symbol}</small></span>
-            <span className="st-px"><span key={live[c.symbol]?.p} className={live[c.symbol] ? (live[c.symbol].up ? 'st-up' : 'st-down') : ''}>${fmtPrice(live[c.symbol]?.p ?? c.price)}</span><small>{fmtCap(c.cap)}</small></span>
+            <span className="st-px"><span className={live[c.symbol] ? (live[c.symbol].up ? 'st-up' : 'st-down') : ''}><Digits text={'$' + fmtPrice(live[c.symbol]?.p ?? c.price)} /></span><small>{fmtCap(c.cap)}</small></span>
             <Chg v={c.change} />
           </div>
         ))}
-        {rows.length === 0 && Array.from({ length: 6 }, (_, i) => <div key={i} className="st-row st-sk" aria-hidden="true" />)}
+        {rows.length === 0 && data && <p className="st-empty">{mode === 'fav' ? 'Tap a star to save a coin here.' : 'No coin matches that.'}</p>}
+        {!data && Array.from({ length: 6 }, (_, i) => <div key={i} className="st-row st-sk" aria-hidden="true" />)}
       </div>
       <div className="st-pf">
         {state === 'error' && data === null
@@ -66,6 +79,7 @@ export function FxPanel() {
   const list = data ? Object.keys(data.rates).filter((k) => FLAG[k]).sort() : [];
   const out = data ? cross(data.rates, from, to) : null;
   const n = Number(amt.replace(/,/g, ''));
+  const [copied, setCopied] = useState('');
   return (
     <div className="st-panel">
       <div className="st-ph"><h3>Currencies</h3><span className="st-pill">ECB daily rates</span></div>
@@ -84,6 +98,11 @@ export function FxPanel() {
           <label><span>From</span><select value={from} onChange={(e) => setFrom(e.target.value)} aria-label="From currency">{list.map((k) => <option key={k}>{k}</option>)}</select></label>
           <label><span>To</span><select value={to} onChange={(e) => setTo(e.target.value)} aria-label="To currency">{list.map((k) => <option key={k}>{k}</option>)}</select></label>
           <div className="st-res" aria-live="polite">{out !== null && Number.isFinite(n) ? <><small>{n.toLocaleString('en-US')} {from} =</small><b>{(n * out).toLocaleString('en-US', { maximumFractionDigits: 4 })} {to}</b></> : <small>Type an amount.</small>}</div>
+          <div className="st-quick">
+            {['100', '500', '1000', '10000'].map((v) => <button type="button" key={v} onClick={() => setAmt(v)}>{Number(v).toLocaleString('en-US')}</button>)}
+            <button type="button" onClick={() => { setFrom(to); setTo(from); }}>Swap</button>
+            <button type="button" onClick={() => { if (out !== null && Number.isFinite(n)) navigator.clipboard?.writeText(n + ' ' + from + ' = ' + (n * out).toFixed(4) + ' ' + to).then(() => setCopied('Copied'), () => setCopied('')); }}>{copied || 'Copy'}</button>
+          </div>
         </div>
       )}
       <div className="st-pf">

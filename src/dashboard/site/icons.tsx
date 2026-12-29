@@ -26,8 +26,10 @@ export function safeUrl(v: unknown): string {
   try { const u = new URL(t); return u.protocol === 'https:' || u.protocol === 'http:' ? u.toString() : ''; } catch { return ''; }
 }
 
+const SHOWN: SocialId[] = ['x', 'facebook', 'instagram', 'youtube', 'tiktok', 'whatsapp'];
+
 export function SocialRow({ links, size = 18, all = false }: { links: Partial<Record<SocialId, string>>; size?: number; all?: boolean }) {
-  const on = SOCIALS.filter((s) => all || safeUrl(links[s.id]) !== '');
+  const on = SOCIALS.filter((s) => SHOWN.indexOf(s.id) >= 0 && (all || safeUrl(links[s.id]) !== ''));
   if (on.length === 0) return null;
   return (
     <ul className="st-soc">

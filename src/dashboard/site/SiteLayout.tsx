@@ -3,7 +3,9 @@ import type { ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Menu, ShieldAlert, X } from 'lucide-react';
 import { LEGAL_KINDS, LEGAL_TITLE, legalDoc } from './legal';
-import { SocialRow } from './icons';
+import { SocialRow, safeUrl } from './icons';
+import PageExtras from './PageExtras';
+import { FaWhatsapp } from 'react-icons/fa6';
 import type { SiteConfig } from './data';
 import './site.css';
 
@@ -91,7 +93,7 @@ export default function SiteLayout({ cfg, children }: { cfg: SiteConfig; childre
   useEffect(() => {
     if (document.getElementById('st-font')) return;
     const l = document.createElement('link');
-    l.id = 'st-font'; l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Cinzel:wght@700&display=swap';
+    l.id = 'st-font'; l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Playfair+Display:wght@500;600&family=Manrope:wght@400;600;700;800&display=swap';
     document.head.appendChild(l);
   }, []);
   useReveal();
@@ -116,25 +118,27 @@ export default function SiteLayout({ cfg, children }: { cfg: SiteConfig; childre
         </ul>
       </div>
 
-      <main id="main">{children}</main>
+      <div className="st-bgfx" aria-hidden="true"><i /><i /><i /></div>
+      <main id="main">{children}<PageExtras path={loc.pathname} cfg={cfg} /></main>
 
-      <footer className="st-foot">
-        <div className="st-wrap st-fgrid">
-          <div className="st-fbrand">
-            <h2>{cfg.brand}</h2>
-            <p>{cfg.traders.map((t) => t.name).join(' · ')}</p>
-            <SocialRow links={cfg.socials} size={20} all />
+      <footer className="st-foot st-foot2">
+        <div className="st-wrap">
+          <div className="st-fcta st-rv"><h2>Ready to learn with us?</h2><Link to="/contact" className="st-btn is-solid">Contact the team</Link></div>
+          <div className="st-fmid">
+            <div className="st-fbrand"><h2>{cfg.brand}</h2><p>We are a team of forex traders.</p><SocialRow links={cfg.socials} size={20} all /></div>
+            <div className="st-fcols">
+              <div><h3>Explore</h3><ul>{NAV.map(([p, label]) => <li key={p}><Link to={p}>{label}</Link></li>)}</ul></div>
+              <div><h3>Legal</h3><ul>{LEGAL_KINDS.map((k) => <li key={k}><Link to={'/legal/' + k}>{LEGAL_TITLE[k]}</Link></li>)}</ul><h3>Clients</h3><ul><li><Link to="/login">Client login</Link></li><li><Link to="/forgot-password">Forgot password</Link></li></ul></div>
+            </div>
           </div>
-          <div><h3>Explore</h3><ul>{NAV.map(([p, label]) => <li key={p}><Link to={p}>{label}</Link></li>)}</ul></div>
-          <div><h3>Legal</h3><ul>{LEGAL_KINDS.map((k) => <li key={k}><Link to={'/legal/' + k}>{LEGAL_TITLE[k]}</Link></li>)}</ul></div>
-          <div><h3>Clients</h3><ul><li><Link to="/login">Client login</Link></li><li><Link to="/contact">Ask for access</Link></li><li><Link to="/learn">Learn the markets</Link></li><li><Link to="/forgot-password">Forgot password</Link></li></ul></div>
-        </div>
-        <div className="st-wrap st-fine2">
-          <p><ShieldAlert size={15} aria-hidden="true" /> <b>Risk warning:</b> trading forex, CFDs and crypto is high risk and you can lose all your money. Content here is education, not advice. <Link to="/legal/risk">Read the full warning</Link>.</p>
-          <p>© {new Date().getFullYear()} {cfg.brand}. All rights reserved.</p>
-          <p className="st-pow">Powered by <a href="https://yalerima.com.ng" target="_blank" rel="noopener noreferrer">Yalerima Technologies Limited</a> <span>yalerima.com.ng</span></p>
+          <div className="st-fine2">
+            <p><ShieldAlert size={15} aria-hidden="true" /> <b>Risk warning:</b> trading forex, CFDs and crypto is high risk and you can lose all your money. Content here is education, not advice. <Link to="/legal/risk">Read the full warning</Link>.</p>
+            <p>© {new Date().getFullYear()} {cfg.brand}. All rights reserved.</p>
+            <p className="st-pow">Powered by <a href="https://yalerima.com.ng" target="_blank" rel="noopener noreferrer">Yalerima Technologies Limited</a> <span>yalerima.com.ng</span></p>
+          </div>
         </div>
       </footer>
+      <a className="st-wa" href={safeUrl(cfg.socials.whatsapp) || 'https://www.whatsapp.com/'} target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp"><FaWhatsapp size={24} aria-hidden="true" /></a>
 
       <RiskWarning brand={cfg.brand} email={cfg.email} />
       <button type="button" className={'st-top' + (far ? ' is-on' : '')} aria-label="Back to top" tabIndex={far ? 0 : -1} onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>Top</button>

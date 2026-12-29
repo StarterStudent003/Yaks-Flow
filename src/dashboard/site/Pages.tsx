@@ -13,7 +13,7 @@ const when = (s: string): string => new Date(s).toLocaleDateString('en-GB', { da
 
 /** Team photos shipped with the website. A photo saved in the Website tab wins over these. */
 const TEAM = ['almizawee', 'kasad', 'yalerima', 'princeadam'];
-export const teamPhoto = (name: string): string => { const n = name.toLowerCase().replace(/[^a-z]/g, ''); const k = TEAM.find((x) => n.includes(x)); return k ? '/team/' + k + '.png' : ''; };
+export const teamPhoto = (name: string): string => { const n = name.toLowerCase().replace(/[^a-z]/g, ''); const k = TEAM.find((x) => n.includes(x)); return k ? '/team/' + k + (k === 'princeadam' ? '.png' : '.webp') : ''; };
 
 export function TraderCard({ t, i }: { t: Trader; i: number }) {
   const [bad, setBad] = useState(false);
@@ -26,12 +26,22 @@ export function TraderCard({ t, i }: { t: Trader; i: number }) {
   );
 }
 
-function Updates({ posts, state }: { posts: Post[]; state: 'loading' | 'ok' | 'error' }) {
+function Updates({ posts: all, state }: { posts: Post[]; state: 'loading' | 'ok' | 'error' }) {
+  const [q, setQ] = useState('');
+  const [kind, setKind] = useState('');
+  const kinds = Array.from(new Set(all.map((p) => p.kind)));
+  const s = q.trim().toLowerCase();
+  const posts = all.filter((p) => (!kind || p.kind === kind) && (!s || (p.title + ' ' + p.body).toLowerCase().indexOf(s) >= 0));
   return (
+    <>
+    <div className="st-tools">
+      <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search updates" aria-label="Search updates" />
+      {kinds.length > 1 && <div className="st-filter" role="group" aria-label="Filter updates">{['', ...kinds].map((k) => <button type="button" key={k || 'all'} className={kind === k ? 'is-on' : ''} aria-pressed={kind === k} onClick={() => setKind(k)}>{k || 'All'}</button>)}</div>}
+    </div>
     <div className="st-posts">
       {state === 'loading' && [0, 1, 2].map((i) => <div key={i} className="st-post st-sk" aria-hidden="true" />)}
       {state === 'error' && <p className="st-empty">Updates could not be loaded right now. Please check again soon.</p>}
-      {state === 'ok' && posts.length === 0 && <p className="st-empty">No updates yet. New posts from the traders will appear here.</p>}
+      {state === 'ok' && posts.length === 0 && <p className="st-empty">{all.length ? 'No update matches that.' : 'No updates yet. New posts from the traders will appear here.'}</p>}
       {posts.map((p, i) => (
         <article key={p.id} className="st-post st-rv" style={{ transitionDelay: (i % 3) * 0.07 + 's' }}>
           {p.image && <img src={p.image} alt="" loading="lazy" decoding="async" width={600} height={340} />}
@@ -41,6 +51,7 @@ function Updates({ posts, state }: { posts: Post[]; state: 'loading' | 'ok' | 'e
         </article>
       ))}
     </div>
+    </>
   );
 }
 
