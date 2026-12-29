@@ -4,6 +4,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Eye, EyeOff, KeyRound, Lock, Mail, ShieldCheck, User } from 'lucide-react';
 import BrandLogo from '../../components/BrandLogo';
 import { useAuth } from '../../contexts/AuthContext';
+import { NOT_YOUR_PORTAL, wrongPortal } from './portal';
 import { supabase } from '../../lib/supabase';
 import './client-login.css';
 
@@ -46,6 +47,7 @@ export default function ClientLogin() {
     try {
       const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password: pw });
       if (error) { setErr(/invalid login/i.test(error.message) ? 'Wrong email or password. If you only just asked for an account, an administrator must approve it first.' : error.message); return; }
+      if (await wrongPortal('client')) { setErr(NOT_YOUR_PORTAL.client); return; }
       const a = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
       if (!a.error && a.data.nextLevel === 'aal2' && a.data.currentLevel === 'aal1') {
         const f = await supabase.auth.mfa.listFactors();

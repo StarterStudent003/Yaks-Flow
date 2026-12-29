@@ -1,6 +1,6 @@
 import {
   LayoutDashboard, CalendarDays, ShieldCheck, Wallet, MessageSquare, BookOpen,
-  Globe, Gauge, BarChart3, ListChecks, Bell, Settings, Newspaper, AlarmClock, Layers, Mail, FileText, Users, Tv,
+  Globe, Gauge, BarChart3, ListChecks, Bell, Settings, Newspaper, AlarmClock, Layers, Mail, FileText, Users, Tv,  SquarePen,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
@@ -69,6 +69,7 @@ export const NAV: NavSection[] = [
 export const CLIENT_NAV: NavSection[] = [
   { slug: 'messages', label: 'Messages', short: 'Messages', icon: Mail, tone: 'aqua', purpose: 'Private chats with staff and other clients.', subs: ['Chats', 'New chat'] },
   { slug: 'shared-reports', label: 'Shared Reports', short: 'Shared', icon: FileText, tone: 'purple', purpose: 'Reports your advisers shared with you.', subs: ['Reports'] },
+  { slug: 'posts', label: 'Website Posts', short: 'Posts', icon: SquarePen, tone: 'aqua', purpose: 'Write posts for the public Updates page.', subs: ['Write', 'My posts'] },
   { slug: 'clients', label: 'Clients', short: 'Clients', icon: Users, tone: 'purple', purpose: 'Create and manage client accounts.', subs: ['Accounts', 'Reports'] },
 ];
 
@@ -77,6 +78,7 @@ export function navFor(role: string, staff: boolean): NavSection[] {
   const all = [...NAV.slice(0, NAV.length - 1), ...CLIENT_NAV, NAV[NAV.length - 1] as NavSection];
   return all.filter((n) => {
     if (n.slug === 'clients') return staff;
+    if (n.slug === 'posts') return staff || role === 'client';
     if (n.slug === 'shared-reports') return role === 'client';
     if (n.slug === 'forum') return role !== 'client';
     return true;

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { NOT_YOUR_PORTAL, wrongPortal } from '../dashboard/client/portal';
 import { Link, useNavigate } from 'react-router-dom';
 import BrandLogo from '../components/BrandLogo';
 import FormInput from '../components/FormInput';
@@ -106,6 +107,7 @@ export const Login: React.FC = () => {
         return;
       }
 
+      if (await wrongPortal('staff')) { setAuthError(NOT_YOUR_PORTAL.staff); setIsSubmitting(false); return; }
       if (rememberMe) {
         localStorage.setItem(REMEMBERED_EMAIL_KEY, normalizedEmail);
       } else {

@@ -1,0 +1,10 @@
+.mt-ring{display:flex;flex-direction:column;align-items:center;gap:8px;padding:22px 0;color:#E8D9A8;font-size:.85rem;font-weight:600}
+.yk-page .mt-ring{color:#7a5f10}
+.yk-page .mt-ring-bg{stroke:rgba(122,95,16,.2)}.yk-page .mt-ring-fg{stroke:#C9A23A}
+.mt-ring svg{display:block;transform:rotate(-90deg)}
+.mt-ring-bg{fill:none;stroke:rgba(232,200,120,.18);stroke-width:4}
+.mt-ring-fg{fill:none;stroke:#F0D78A;stroke-width:4;stroke-linecap:round;transition:stroke-dashoffset .4s ease}
+.mt-ring svg.is-spin{animation:mtRing 1s linear infinite}
+@keyframes mtRing{to{transform:rotate(270deg)}}
+@media(prefers-reduced-motion:reduce){.mt-ring svg.is-spin{animation-duration:2.4s}}
+/* yk-eof */

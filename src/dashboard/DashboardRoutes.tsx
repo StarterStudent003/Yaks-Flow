@@ -25,6 +25,7 @@ const MessagesPage = lazy(() => import('./clients/MessagesPage'));
 const SharedReportsPage = lazy(() => import('./clients/SharedReportsPage'));
 const ClientsPage = lazy(() => import('./clients/ClientsPage'));
 const LivePage = lazy(() => import('./live/LivePage'));
+const PostsPage = lazy(() => import('./posts/PostsPage'));
 
 export default function DashboardRoutes() {
   return (
@@ -49,6 +50,7 @@ export default function DashboardRoutes() {
         <Route path="messages" element={<Suspense fallback={<SectionSkeleton />}><MessagesPage /></Suspense>} />
         <Route path="shared-reports" element={<Suspense fallback={<SectionSkeleton />}><SharedReportsPage /></Suspense>} />
         <Route path="clients" element={<Suspense fallback={<SectionSkeleton />}><ClientsPage /></Suspense>} />
+        <Route path="posts" element={<Suspense fallback={<SectionSkeleton />}><PostsPage /></Suspense>} />
         <Route path="live-news" element={<Suspense fallback={<SectionSkeleton />}><LivePage /></Suspense>} />
         <Route path=":section" element={<SectionPage />} />
       </Route>

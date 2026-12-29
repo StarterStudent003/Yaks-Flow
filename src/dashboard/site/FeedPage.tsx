@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { BadgeCheck, Bookmark, Check, ChevronDown, Heart, MessageCircle, Pin, Repeat2, Search, Send, Share2, X } from 'lucide-react';
+import { BadgeCheck, Bookmark, Check, ChevronDown, Heart, MessageCircle, Pin, Repeat2, Search, Send, Share2, User, X } from 'lucide-react';
 import { useSiteConfig } from './data';
 import { SocialRow } from './icons';
 import SiteLayout from './SiteLayout';
@@ -15,6 +15,7 @@ const CACHE = 'yk.feed.v1';
 function readCache(): FeedPost[] { try { const a: unknown = JSON.parse(sessionStorage.getItem(CACHE) || '[]'); return Array.isArray(a) ? (a as FeedPost[]).slice(0, 8) : []; } catch { return []; } }
 
 function Avatar({ src }: { src: string }) {
+  if (!src) return <span className="fd-av is-user" aria-hidden="true"><User size={22} /></span>;
   return <span className="fd-av"><img src={src} alt="" width={44} height={44} decoding="async" /></span>;
 }
 
@@ -89,9 +90,9 @@ function Card({ p, brand, logo, liked, isSaved, onLike, onSave, onPatch, toast }
       {p.repost_from && <p className="fd-rp"><Repeat2 size={15} aria-hidden="true" /> {brand} reposted from <b>{p.source_url ? <a href={p.source_url} target="_blank" rel="noopener noreferrer nofollow">{p.repost_from}</a> : p.repost_from}</b></p>}
       {p.pinned && <p className="fd-rp"><Pin size={14} aria-hidden="true" /> Pinned</p>}
       <header className="fd-h">
-        <Avatar src={logo} />
+        <Avatar src={p.author_role === 'client' ? '' : logo} />
         <div className="fd-who">
-          <b>{p.author || brand}<BadgeCheck size={16} className="fd-ok" aria-label="Official account" /></b>
+          <b>{p.author || brand}{p.author_role === 'client' ? <span className="fd-cl">Client</span> : <BadgeCheck size={16} className="fd-ok" aria-label="Official account" />}</b>
           <span><time title={full(p.created_at)} dateTime={p.created_at}>{ago(p.created_at)}</time> · {day(p.created_at)}</span>
         </div>
         <span className={'fd-kind k-' + p.kind}>{p.kind}</span>
@@ -129,6 +130,7 @@ export default function FeedPage() {
   const logo = '/yaks-web.webp';
 
   useEffect(() => { document.title = 'Updates · ' + cfg.brand; }, [cfg.brand]);
+  useEffect(() => { document.documentElement.classList.add('fd-page'); return () => document.documentElement.classList.remove('fd-page'); }, []);
   useEffect(() => { const t = window.setTimeout(() => setDq(q), 350); return () => window.clearTimeout(t); }, [q]);
   const toast = useCallback((t: string) => { setNote(t); window.setTimeout(() => setNote(''), 2200); }, []);
 
@@ -231,12 +233,13 @@ export default function FeedPage() {
               <b>{cfg.brand}<BadgeCheck size={16} className="fd-ok" aria-label="Official account" /></b>
               <p>{cfg.tagline}</p>
               <SocialRow links={cfg.socials} size={18} all />
-              <Link to="/client" className="st-btn is-solid"><Share2 size={16} aria-hidden="true" /> Join us</Link>
+              <Link to="/client" className="st-btn fd-join"><Share2 size={16} aria-hidden="true" /> Join us</Link>
             </div>
             {top.length > 0 && <div className="fd-prof fd-top"><b>Most liked</b>{top.map((t) => <a key={t.id} href={'#' + t.id} onClick={() => document.getElementById(t.id)?.scrollIntoView({ behavior: 'smooth', block: 'center' })}><Heart size={14} aria-hidden="true" /> {count(t.like_count)} · {t.title}</a>)}</div>}
           </aside>
         </div>
       </section>
+      <p className="fd-copy">© {new Date().getFullYear()} {cfg.brand}. All rights reserved. · Powered by <a href="https://yalerima.com.ng" target="_blank" rel="noopener noreferrer">Yalerima Technologies Limited</a></p>
       <div className={'fd-toast' + (note ? ' is-on' : '')} role="status" aria-live="polite">{note}</div>
     </SiteLayout>
   );

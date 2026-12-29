@@ -14,6 +14,7 @@ import { AnnouncementsTab, AuditTab, OverviewTab, ToolsTab, UsersTab } from './T
 import './maintain.css';
 import './console-blue.css';
 import './shell.css';
+import './console-gold.css';
 
 const TABS = [
   ['overview', 'Overview'], ['team', 'Team access'], ['clients', 'Clients'], ['settings', 'Settings'], ['users', 'Users'], ['announce', 'Announcements'], ['website', 'Website'], ['audit', 'Audit log'], ['tools', 'Tools'],

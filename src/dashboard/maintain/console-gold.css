@@ -1,0 +1,12 @@
+/* Light gold touches for the maintenance dashboard. Colours only, nothing moves. */
+.mt-wrap .mt-top{border-bottom:1px solid rgba(240,215,138,.35)}
+.mt-wrap .mt-top strong{color:#F6E7B4}
+.mt-wrap .mt-panel{border-top:2px solid rgba(240,215,138,.55)}
+.mt-wrap .mt-panel h2,.mt-wrap .mt-panel h3{color:#F6E7B4}
+.mt-wrap .mt-tab.is-on,.mt-wrap .mt-chip.is-on{background:linear-gradient(180deg,#F7E4A0,#E3C25E 60%,#C9A23A);border-color:#A8841F;color:#1a1405;box-shadow:0 6px 14px rgba(201,162,58,.3)}
+.mt-wrap .mt-nt.is-on{background:linear-gradient(180deg,#F7E4A0,#E3C25E 60%,#C9A23A);color:#1a1405;box-shadow:0 6px 14px rgba(201,162,58,.3)}
+.mt-wrap .mt-pill{border-color:rgba(240,215,138,.5);color:#F1E2AE}
+.mt-wrap .mt-switch.is-on{background:#D9B955}
+.mt-wrap .mt-in:focus,.mt-wrap .mt-code:focus{border-color:#F0D78A;box-shadow:0 0 0 3px rgba(240,215,138,.22)}
+.mt-wrap .mt-fine a,.mt-wrap a{color:#F0D78A}
+/* yk-eof */

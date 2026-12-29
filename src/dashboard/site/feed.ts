@@ -3,13 +3,13 @@ import { safeUrl } from './icons';
 
 export interface FeedPost {
   id: string; title: string; body: string; kind: string; image: string; pinned: boolean; created_at: string;
-  author: string; repost_from: string; source_url: string; comments_open: boolean;
+  author: string; author_role: string; repost_from: string; source_url: string; comments_open: boolean;
   like_count: number; comment_count: number; share_count: number;
 }
 export interface FeedComment { id: string; name: string; body: string; is_staff: boolean; created_at: string }
 
 export const PAGE = 8;
-const COLS = 'id,title,body,kind,image,pinned,created_at,author,repost_from,source_url,comments_open,like_count,comment_count,share_count';
+const COLS = 'id,title,body,kind,image,pinned,created_at,author,author_role,repost_from,source_url,comments_open,like_count,comment_count,share_count';
 
 const get = (k: string): string => { try { return localStorage.getItem(k) ?? ''; } catch { return ''; } };
 const put = (k: string, v: string): void => { try { localStorage.setItem(k, v); } catch { /* storage blocked: the page still works */ } };
@@ -30,7 +30,7 @@ export const likedLocal = { read: (): Set<string> => readSet('yk.liked'), write:
 export const commenter = { read: (): string => get('yk.cname'), write: (v: string): void => put('yk.cname', v.slice(0, 40)) };
 
 function clean(r: FeedPost): FeedPost {
-  return { ...r, image: safeUrl(r.image), source_url: safeUrl(r.source_url), author: r.author ?? '', repost_from: r.repost_from ?? '', comments_open: r.comments_open !== false,
+  return { ...r, image: safeUrl(r.image), source_url: safeUrl(r.source_url), author: r.author ?? '', author_role: r.author_role === 'client' ? 'client' : r.author_role === 'admin' ? 'admin' : 'owner', repost_from: r.repost_from ?? '', comments_open: r.comments_open !== false,
     like_count: r.like_count ?? 0, comment_count: r.comment_count ?? 0, share_count: r.share_count ?? 0 };
 }
 

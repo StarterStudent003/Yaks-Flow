@@ -1,4 +1,5 @@
 /** Owner controls for the public website: pages and sections, legal pages, cookie question, and design. */
+import ProgressRing from './ProgressRing';
 import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { Confirm, NoteBar, Panel, Switch } from './ui';
@@ -113,7 +114,7 @@ function Records() {
   const clear = async (): Promise<void> => { await supabase.from('site_consents').delete().gte('version', 1); void load(); };
   return (
     <Panel title="Accepted and rejected" sub="One record for each browser that answered. No names or addresses are stored.">
-      {d === 'loading' && <p className="mt-fine">Loading...</p>}
+      {d === 'loading' && <ProgressRing label="Loading" />}
       {d === 'missing' && <p className="mt-fine">No records table yet. Run yaks-supabase-consent.sql once in the Supabase SQL Editor, then open this screen again.</p>}
       {typeof d === 'object' && (
         <>
@@ -144,7 +145,7 @@ function History({ say }: { say: Say }) {
   };
   return (
     <Panel title="Earlier versions" sub="Every time you save, the version before it is kept here. Restore one to put it back.">
-      {rows === 'loading' && <p className="mt-fine">Loading...</p>}
+      {rows === 'loading' && <ProgressRing label="Loading" />}
       {rows === 'missing' && <p className="mt-fine">No history table yet. Run yaks-supabase-site.sql once in the Supabase SQL Editor, then open this screen again.</p>}
       {Array.isArray(rows) && rows.length === 0 && <p className="mt-fine">Nothing saved yet. Older versions appear after your next save.</p>}
       {Array.isArray(rows) && rows.map((r) => (
@@ -213,7 +214,7 @@ export default function SiteManage({ view, brand, email, photo }: { view: Manage
   return (
     <div className="mt-stack">
       <NoteBar note={note} />
-      {!m && !note && view !== 'history' && <p className="mt-fine">Loading...</p>}
+      {!m && !note && view !== 'history' && <ProgressRing label="Loading" />}
       {m && view === 'pages' && <Pages start={m.sections ?? DEFAULT_SECTIONS} say={setNote} photo={(v, l, s) => photo(v, l, s, (t) => setNote({ kind: 'err', text: t }))} />}
       {view === 'legal' && <label>Page<select className="mt-in" value={kind} onChange={(e) => setKind(e.target.value as LegalKind)}>{LEGAL_KINDS.map((k) => <option key={k} value={k}>{LEGAL_TITLE[k]}</option>)}</select></label>}
       {m && view === 'legal' && <LegalEditor key={kind} kind={kind} saved={m.legal[kind]} brand={brand} email={email} say={setNote} />}
