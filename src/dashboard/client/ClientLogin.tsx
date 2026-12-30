@@ -8,6 +8,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { NOT_YOUR_PORTAL, wrongPortal } from './portal';
 import { supabase } from '../../lib/supabase';
 import './client-login.css';
+import './client-red-gold.css';
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 /** Same rule the database enforces. */

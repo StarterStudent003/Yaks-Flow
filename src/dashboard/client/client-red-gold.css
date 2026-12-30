@@ -1,0 +1,15 @@
+/* Client area: near black, natural gold and electric red. No silver. */
+.yk-dash.yk-client{--red:#FF1F3D;--red-dark:#A80C20;--yk-blue:#FF1F3D;--silver:#C9A25E}
+html body .yk-client .yk-cbtn,html body .yk-client .cl-btn,html body .yk-client .yk-btn,html body .yk-client .yk-cuser,html body .yk-client .yk-ctile.is-active,html body .cx .cx-btn[type="submit"],html body .cx .cx-tabs button.is-on{background:linear-gradient(180deg,#FF4A5F,#E5122D 55%,#A80C20)!important;color:#fff!important;border:1px solid #C9A25E!important;box-shadow:0 12px 26px -12px rgba(255,31,61,.85),inset 0 1px 0 rgba(255,255,255,.28)!important}
+html body .yk-client .yk-ctile.is-active svg,html body .yk-client .yk-cuser svg{color:#fff!important}
+html body .yk-client .yk-ctop{border-bottom:1px solid #C9A25E!important;box-shadow:0 1px 0 rgba(255,31,61,.7),0 10px 30px -14px rgba(0,0,0,.8)!important}
+html body .yk-client .yk-cdrawer{border-right:1px solid #C9A25E!important}
+html body .yk-client .yk-cmenu{border-color:#C9A25E!important;color:#E4CC98!important}
+html body .yk-client .yk-ctile svg,html body .yk-client .yk-ico{color:#E4CC98!important}
+html body .yk-client .cl-ghost{border-color:#C9A25E!important;color:#E4CC98!important}
+html body .cx .cx-card{border-color:#C9A25E!important;box-shadow:0 30px 70px -30px rgba(0,0,0,.9),0 0 0 1px rgba(255,31,61,.35) inset!important}
+html body .cx .cx-glow{background:radial-gradient(closest-side,rgba(255,31,61,.32),transparent)!important}
+html body .cx .cx-field:focus-within{border-color:#FF1F3D!important;box-shadow:0 0 0 3px rgba(255,31,61,.25)!important}
+html body .cx .cx-wm,html body .yk-cwm{filter:none!important}
+html body .cx .cx-logo .brand-logo-container{filter:drop-shadow(0 6px 14px rgba(201,162,75,.4))!important}
+/* yk-eof */

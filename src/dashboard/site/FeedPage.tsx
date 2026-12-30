@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUp, BadgeCheck, Bookmark, Check, ChevronDown, Heart, LayoutList, Link2, MessageCircle, Pin, Repeat2, Rows3, Search, Send, Share2, User, X } from 'lucide-react';
@@ -8,6 +8,7 @@ import SiteLayout from './SiteLayout';
 import { addComment, ago, commenter, day, count, countShare, full, likedLocal, loadComments, loadOne, loadPage, loadSaved, myLikes, saved, setLike } from './feed';
 import type { FeedComment, FeedPost } from './feed';
 import { keep as keepStore } from './consent';
+import { AdSlot } from '../ads/AdSlot';
 import './feed.css';
 
 const KINDS: [string, string][] = [['all', 'All'], ['update', 'Updates'], ['market', 'Market'], ['education', 'Learn'], ['notice', 'Notices'], ['saved', 'Saved']];
@@ -278,7 +279,7 @@ export default function FeedPage() {
             {state === 'loading' && [0, 1, 2].map((i) => <div key={i} className="fd-card fd-sk-card" aria-hidden="true"><div className="fd-sk fd-sk-head" /><div className="fd-sk fd-sk-line" /><div className="fd-sk fd-sk-line w70" /><div className="fd-sk fd-sk-img" /></div>)}
             {state === 'error' && <div className="fd-empty"><p>The updates could not be loaded.</p><button type="button" className="st-btn is-solid" onClick={() => setTick((t) => t + 1)}>Try again</button></div>}
             {state === 'ok' && posts.length === 0 && <div className="fd-empty"><p>{kind === 'saved' ? 'You have not saved any post yet. Tap the bookmark on a post to keep it here.' : dq ? 'No post matches your search.' : 'No posts yet. Please check back soon.'}</p></div>}
-            {state === 'ok' && shown.map((p) => <Card key={p.id} p={p} brand={cfg.brand} logo={logo} liked={liked.has(p.id)} isSaved={keep.has(p.id)} onLike={like} onSave={save} onPatch={patch} toast={toast} />)}
+            {state === 'ok' && shown.map((p, i) => <Fragment key={p.id}><Card p={p} brand={cfg.brand} logo={logo} liked={liked.has(p.id)} isSaved={keep.has(p.id)} onLike={like} onSave={save} onPatch={patch} toast={toast} />{(i + 1) % 4 === 0 && <AdSlot place="website" formats={['card']} className="fd-ad" />}</Fragment>)}
             {state === 'ok' && more && <div ref={sentinel} className="fd-more-row"><button type="button" className="st-btn" disabled={busyMore} onClick={() => void next()}><ChevronDown size={18} aria-hidden="true" /> {busyMore ? 'Loading...' : 'Load more'}</button></div>}
             {state === 'ok' && !more && posts.length > 3 && kind !== 'saved' && <p className="fd-end-note"><Check size={16} aria-hidden="true" /> You have seen everything.</p>}
           </div>

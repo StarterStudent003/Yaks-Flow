@@ -50,6 +50,62 @@ public class YaksNativePlugin extends Plugin implements SensorEventListener {
     private long minGapMs = 40;
     private int periodUs = 40000;
 
+    // ---- Floating TV (picture in picture) ----
+    private static volatile boolean pipArmed = false;
+
+    public static boolean isPipArmed() {
+        return pipArmed;
+    }
+
+    public void pipChanged(boolean active, boolean dismissed) {
+        JSObject o = new JSObject();
+        o.put("active", active);
+        o.put("dismissed", dismissed);
+        notifyListeners("pip", o);
+    }
+
+    @PluginMethod
+    public void setPip(final PluginCall call) {
+        final boolean on = Boolean.TRUE.equals(call.getBoolean("enabled", false));
+        pipArmed = on;
+        getActivity().runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                if (Build.VERSION.SDK_INT >= 31) {
+                    try {
+                        getActivity().setPictureInPictureParams(new android.app.PictureInPictureParams.Builder()
+                                .setAspectRatio(new android.util.Rational(16, 9))
+                                .setAutoEnterEnabled(on)
+                                .build());
+                    } catch (Exception ignored) {
+                    }
+                }
+                call.resolve();
+            }
+        });
+    }
+
+    @PluginMethod
+    public void enterPip(final PluginCall call) {
+        getActivity().runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                boolean ok = false;
+                if (Build.VERSION.SDK_INT >= 26) {
+                    try {
+                        ok = getActivity().enterPictureInPictureMode(new android.app.PictureInPictureParams.Builder()
+                                .setAspectRatio(new android.util.Rational(16, 9))
+                                .build());
+                    } catch (Exception ignored) {
+                    }
+                }
+                JSObject out = new JSObject();
+                out.put("entered", ok);
+                call.resolve(out);
+            }
+        });
+    }
+
     @PluginMethod
     public void setSecure(final PluginCall call) {
         final boolean on = Boolean.TRUE.equals(call.getBoolean("enabled", false));

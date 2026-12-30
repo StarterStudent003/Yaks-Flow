@@ -8,6 +8,7 @@ import { DEFAULT_CONFIG, cleanConfig } from '../site/data';
 import type { SiteConfig, Trader } from '../site/data';
 import SiteManage from './SiteManage';
 import FeedManage from './FeedManage';
+import AdsManage from './AdsManage';
 import type { ManageView } from './SiteManage';
 import './website.css';
 
@@ -71,10 +72,10 @@ function Links({ v, onChange }: { v: Partial<Record<SocialId, string>>; onChange
   );
 }
 
-const VIEWS = [['content', 'Content'], ['pages', 'Pages'], ['legal', 'Legal'], ['cookies', 'Cookies'], ['look', 'Design'], ['history', 'History'], ['feed', 'Feed']] as const;
+const VIEWS = [['content', 'Content'], ['pages', 'Pages'], ['legal', 'Legal'], ['cookies', 'Cookies'], ['look', 'Design'], ['history', 'History'], ['feed', 'Feed'], ['ads', 'Ads']] as const;
 
 export default function WebsiteTab() {
-  const [view, setView] = useState<'content' | 'feed' | ManageView>('content');
+  const [view, setView] = useState<'content' | 'feed' | 'ads' | ManageView>('content');
   const [cfg, setCfg] = useState<SiteConfig>(DEFAULT_CONFIG);
   const [note, setNote] = useState<Note>(null);
   const [busy, setBusy] = useState(false);
@@ -131,7 +132,8 @@ export default function WebsiteTab() {
       <div className="ws-views" role="tablist" aria-label="Website areas">{VIEWS.map(([k, label]) => <button key={k} type="button" role="tab" aria-selected={view === k} className={'mt-btn mt-small' + (view === k ? '' : ' is-ghost')} onClick={() => setView(k)}>{label}</button>)}</div>
       <div className="ws-sw"><span>The public website</span><a className="mt-btn is-ghost mt-small" href="https://yaks-trading-flow.web.app" target="_blank" rel="noopener noreferrer">Open the website</a></div>
       {view === 'feed' && <FeedManage brand={cfg.brand} />}
-      {view !== 'content' && view !== 'feed' && <SiteManage view={view} brand={cfg.brand} email={cfg.email} photo={(value, label, onChange, onErr) => <Photo value={value} label={label} onChange={onChange} onErr={onErr} />} />}
+      {view === 'ads' && <AdsManage />}
+      {view !== 'content' && view !== 'feed' && view !== 'ads' && <SiteManage view={view} brand={cfg.brand} email={cfg.email} photo={(value, label, onChange, onErr) => <Photo value={value} label={label} onChange={onChange} onErr={onErr} />} />}
       {view === 'content' && <>
       <NoteBar note={note} />
       <Panel title="Website updates" sub="Posts appear in the Updates section of the public website.">

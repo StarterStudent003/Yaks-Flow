@@ -14,6 +14,7 @@ import '../dashboard.css';
 import '../theme.css';
 import '../stable.css';
 import './client-shell.css';
+import './client-red-gold.css';
 
 const LOGO = '/yaks-logo-sm.png';
 

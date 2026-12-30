@@ -3,6 +3,7 @@ import { useLocation } from 'react-router-dom';
 import { Check, Keyboard, Link2, Search, Share2, Sparkles, Type, WifiOff, X } from 'lucide-react';
 import { keep } from './consent';
 import { startPrefetch } from './prefetch';
+import { AdPopup, AdSlot } from '../ads/AdSlot';
 import './features.css';
 
 const SearchDialog = lazy(() => import('./SearchDialog'));
@@ -110,7 +111,9 @@ export default function SiteFeatures() {
       <a href="#main" className="sf-skip">Skip to content</a>
       <div className="sf-bar" aria-hidden="true"><i style={{ width: bar + '%' }} /></div>
       {offline && <div className="sf-off" role="status"><WifiOff size={16} aria-hidden="true" /> You are offline. Some parts may not update until you reconnect.</div>}
+      <AdSlot place="website" formats={['hero', 'banner', 'card']} className="sf-ad" />
       <SessionStrip />
+      <AdPopup place="website" />
       <div className={'sf-dock' + (dockOpen ? ' is-open' : '')}>
         <div className="sf-acts" role="toolbar" aria-label="Page tools" aria-hidden={!dockOpen}>
           <button type="button" tabIndex={dockOpen ? 0 : -1} aria-label="Search the website" title="Search ( / )" onClick={() => setSearch(true)}><Search size={18} /></button>

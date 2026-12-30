@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ExternalLink, Maximize2, Minimize2, RotateCw, SkipForward, X } from 'lucide-react';
+import { ExternalLink, Maximize2, Minimize2, PictureInPicture2, RotateCw, SkipForward, X } from 'lucide-react';
 import { Browser } from '@capacitor/browser';
 import { Capacitor } from '@capacitor/core';
 import { PRESETS, asSource } from './presets';
 import { player, usePlayer } from './playerStore';
 import { playerUrl, watchUrl } from './source';
 import './live.css';
+import { usePip } from './pip';
 
 export async function openOutside(url: string): Promise<void> {
   try { await Browser.open({ url }); } catch { window.open(url, '_blank', 'noopener,noreferrer'); }
@@ -30,6 +31,7 @@ export default function LiveDock() {
   const frame = useRef<HTMLIFrameElement | null>(null);
   const s = st.current;
   const key = s ? s.ref + ':' + st.nonce : '';
+  const pip = usePip(s !== null, () => player.close());
 
   useEffect(() => {
     if (!s || s.kind === 'file') return;
@@ -75,6 +77,7 @@ export default function LiveDock() {
         <button type="button" onClick={() => player.reload()} aria-label="Reload video"><RotateCw size={16} /></button>
         <button type="button" onClick={() => void openOutside(watchUrl(s))} aria-label="Open in YouTube or browser"><ExternalLink size={16} /></button>
         <button type="button" onClick={() => player.mode(mini ? 'big' : 'mini')} aria-label={mini ? 'Make the player bigger' : 'Make the player small'}>{mini ? <Maximize2 size={16} /> : <Minimize2 size={16} />}</button>
+        {pip.supported && <button type="button" onClick={pip.enter} aria-label="Float over other apps" title="Float over other apps"><PictureInPicture2 size={16} /></button>}
         <button type="button" onClick={() => player.close()} aria-label="Close the live video"><X size={17} /></button>
       </div>
       <div className="lv-frame">

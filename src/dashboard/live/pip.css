@@ -1,0 +1,5 @@
+/* Floating TV: while the Android app is in its small window over other apps, show only the picture. */
+html.yk-pip .lv-dock,html.yk-pip .lv-dock.is-mini,html.yk-pip .lv-dock.is-big{position:fixed!important;inset:0!important;left:0!important;right:0!important;top:0!important;bottom:0!important;width:100vw!important;max-width:none!important;margin:0!important;border-radius:0!important;transform:none!important;z-index:2147483000!important;background:#000!important;box-shadow:none!important;animation:none!important;display:flex;flex-direction:column}
+html.yk-pip .lv-bar,html.yk-pip .lv-switch,html.yk-pip .lv-hint,html.yk-pip .lv-note{display:none!important}
+html.yk-pip .lv-frame{flex:1;aspect-ratio:auto!important;height:100%}
+/* yk-eof */

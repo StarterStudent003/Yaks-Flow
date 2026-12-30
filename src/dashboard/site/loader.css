@@ -1,9 +1,9 @@
-.sl{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:radial-gradient(80% 60% at 50% 42%,#17181c 0,#050506 72%);color:#E8EAEE;font-family:'Plus Jakarta Sans',system-ui,sans-serif}
-.sl-stage{filter:drop-shadow(0 6px 14px rgba(240,200,80,.25));position:relative;width:190px;height:148px;margin-bottom:10px}
+.sl{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:radial-gradient(80% 60% at 50% 42%,#150e10 0,#050304 72%);color:#F1E4C4;font-family:'Plus Jakarta Sans',system-ui,sans-serif}
+.sl-stage{filter:drop-shadow(0 6px 14px rgba(201,162,75,.3));position:relative;width:190px;height:148px;margin-bottom:10px}
 .sl-sh{position:absolute;inset:0;display:block;will-change:transform,opacity;animation:slBreak 2.8s cubic-bezier(.5,0,.2,1) infinite;animation-delay:var(--dl)}
 .sl-sh svg{display:block}
 @keyframes slBreak{0%,30%{transform:none;opacity:1}55%{transform:translate(var(--dx),var(--dy)) rotate(var(--rt)) scale(.7);opacity:0}58%{opacity:0}78%,100%{transform:none;opacity:1}}
-.sl-t{font-size:1.05rem;letter-spacing:.34em;font-weight:800;color:#F2F3F5}
-.sl-s{font-size:.76rem;letter-spacing:.24em;text-transform:uppercase;color:#8b909a}
+.sl-t{font-size:1.05rem;letter-spacing:.34em;font-weight:800;color:#F6EBD2}
+.sl-s{font-size:.76rem;letter-spacing:.24em;text-transform:uppercase;color:#FF3D57}
 @media(prefers-reduced-motion:reduce){.sl-sh{animation:none}}
 /* yk-eof */
