@@ -1,12 +1,9 @@
-.sl{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:radial-gradient(80% 60% at 50% 40%,#1b1409 0,#08070a 70%);color:#F0D78A;font-family:'Plus Jakarta Sans',system-ui,sans-serif}
-.sl-ring{position:relative;width:150px;height:150px;display:grid;place-items:center}
-.sl-ring>svg:first-child{position:absolute;inset:0;transform:rotate(-90deg)}
-.sl-bg{fill:none;stroke:rgba(240,215,138,.16);stroke-width:5}
-.sl-fg{fill:none;stroke:url(#slG);stroke-width:5;stroke-linecap:round;stroke-dasharray:339;stroke-dashoffset:250;transform-origin:60px 60px;animation:slSpin 1.15s linear infinite;filter:drop-shadow(0 0 6px rgba(240,215,138,.55))}
-@keyframes slSpin{to{transform:rotate(360deg)}}
-.sl-mark{position:relative;filter:drop-shadow(0 6px 14px rgba(240,200,80,.35));animation:slPulse 2.2s ease-in-out infinite}
-@keyframes slPulse{50%{transform:scale(1.05)}}
-.sl-t{margin-top:12px;font-size:1.05rem;letter-spacing:.32em;font-weight:800;color:#F6E7B4}
-.sl-s{font-size:.78rem;letter-spacing:.22em;text-transform:uppercase;color:#a89868}
-@media(prefers-reduced-motion:reduce){.sl-fg{animation-duration:3s}.sl-mark{animation:none}}
+.sl{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:radial-gradient(80% 60% at 50% 42%,#17181c 0,#050506 72%);color:#E8EAEE;font-family:'Plus Jakarta Sans',system-ui,sans-serif}
+.sl-stage{filter:drop-shadow(0 6px 14px rgba(240,200,80,.25));position:relative;width:190px;height:148px;margin-bottom:10px}
+.sl-sh{position:absolute;inset:0;display:block;will-change:transform,opacity;animation:slBreak 2.8s cubic-bezier(.5,0,.2,1) infinite;animation-delay:var(--dl)}
+.sl-sh svg{display:block}
+@keyframes slBreak{0%,30%{transform:none;opacity:1}55%{transform:translate(var(--dx),var(--dy)) rotate(var(--rt)) scale(.7);opacity:0}58%{opacity:0}78%,100%{transform:none;opacity:1}}
+.sl-t{font-size:1.05rem;letter-spacing:.34em;font-weight:800;color:#F2F3F5}
+.sl-s{font-size:.76rem;letter-spacing:.24em;text-transform:uppercase;color:#8b909a}
+@media(prefers-reduced-motion:reduce){.sl-sh{animation:none}}
 /* yk-eof */

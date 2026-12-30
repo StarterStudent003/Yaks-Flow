@@ -1,17 +1,30 @@
+import type { CSSProperties } from 'react';
 import GoldMark from './GoldMark';
 import './loader.css';
 
-/** Full-screen loading screen for the public website: a gold progress ring around three gold bars. */
+const COLS = 5, ROWS = 4;
+/** The gold symbol is cut into frames. They fly apart and fit back together while the site opens. */
+const SHARDS = Array.from({ length: COLS * ROWS }, (_, i) => {
+  const c = i % COLS, r = Math.floor(i / COLS);
+  const a = ((i * 137) % 360) * (Math.PI / 180), d = 70 + ((i * 53) % 60);
+  return {
+    key: i,
+    style: {
+      clipPath: `inset(${(r * 100) / ROWS}% ${100 - ((c + 1) * 100) / COLS}% ${100 - ((r + 1) * 100) / ROWS}% ${(c * 100) / COLS}%)`,
+      '--dx': Math.round(Math.cos(a) * d) + 'px',
+      '--dy': Math.round(Math.sin(a) * d) + 'px',
+      '--rt': (((i * 41) % 90) - 45) + 'deg',
+      '--dl': ((c + r) * 0.09).toFixed(2) + 's',
+    } as CSSProperties,
+  };
+});
+
+/** Full-screen loading screen for the public website. */
 export default function SiteLoader() {
   return (
     <div className="sl" role="status" aria-live="polite" aria-label="Loading">
-      <div className="sl-ring">
-        <svg viewBox="0 0 120 120" width="150" height="150" aria-hidden="true">
-          <defs><linearGradient id="slG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#FBE9A6" /><stop offset="1" stopColor="#B88512" /></linearGradient></defs>
-          <circle className="sl-bg" cx="60" cy="60" r="54" />
-          <circle className="sl-fg" cx="60" cy="60" r="54" />
-        </svg>
-        <GoldMark size={74} className="sl-mark" />
+      <div className="sl-stage" aria-hidden="true">
+        {SHARDS.map((s) => <span key={s.key} className="sl-sh" style={s.style}><GoldMark size={190} /></span>)}
       </div>
       <b className="sl-t">XAU/USD</b>
       <span className="sl-s">Loading</span>
