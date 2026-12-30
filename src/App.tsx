@@ -19,6 +19,7 @@ const TradersPage = lazy(() => sitePages().then((m) => ({ default: m.TradersPage
 const MarketsPage = lazy(() => sitePages().then((m) => ({ default: m.MarketsPage })));
 const NewsPage = lazy(() => sitePages().then((m) => ({ default: m.NewsPage })));
 const UpdatesPage = lazy(() => import('./dashboard/site/FeedPage'));
+const CoursePage = lazy(() => import('./dashboard/site/CoursePage'));
 const ContactPage = lazy(() => sitePages().then((m) => ({ default: m.ContactPage })));
 import { isNativeApp } from './dashboard/site/mode';
 import SiteLoader from './dashboard/site/SiteLoader';
@@ -46,6 +47,7 @@ export const App: React.FC = () => {
           </Route>
           <Route path="/" element={OWNER || isNativeApp() ? <Navigate to={HOME} replace /> : <SiteHome />} />
           <Route path="/legal/:kind" element={<LegalPage />} />
+          <Route path="/course" element={OWNER || isNativeApp() ? <Navigate to={HOME} replace /> : <CoursePage />} />
           <Route path="/learn" element={OWNER || isNativeApp() ? <Navigate to={HOME} replace /> : <LearnPage />} />
           <Route path="/tools" element={OWNER || isNativeApp() ? <Navigate to={HOME} replace /> : <ToolsPage />} />
           <Route path="/traders" element={OWNER || isNativeApp() ? <Navigate to={HOME} replace /> : <TradersPage />} />

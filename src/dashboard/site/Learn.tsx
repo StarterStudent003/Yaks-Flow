@@ -33,7 +33,7 @@ export default function LearnPage() {
 
       <section className="st-sec st-light" id="course">
         <div className="st-wrap st-two top">
-          <div className="st-rv"><p className="st-eyebrow">The course</p><h2 className="st-h2">Eight lessons, in order.</h2><p className="st-lead">Each takes about five minutes. Tick a lesson when you have read it. If you accept storage, your progress is saved on this device.</p><ContinueLesson read={read} open={setOpen} /> <Link to="/tools" className="st-btn st-sm">Open the calculators</Link></div>
+          <div className="st-rv"><p className="st-eyebrow">The course</p><h2 className="st-h2">Eight lessons, in order.</h2><p className="st-lead">Each takes about five minutes. Tick a lesson when you have read it. If you accept storage, your progress is saved on this device.</p><ContinueLesson read={read} open={setOpen} /> <Link to="/course" className="st-btn is-solid st-sm">Start the full course</Link> <Link to="/tools" className="st-btn st-sm">Open the calculators</Link></div>
           <ol className="st-lessons">
             {LESSONS.map((l, i) => { const isOpen = open === l.id; const isRead = read.includes(l.id); return (
               <li key={l.id} className={isOpen ? 'is-open' : ''}>

@@ -1,0 +1,42 @@
+.crs-grid{display:grid;grid-template-columns:minmax(260px,330px) 1fr;gap:clamp(20px,4vw,56px);align-items:start}
+.crs-side{position:sticky;top:84px;max-height:calc(100dvh - 100px);overflow:auto;padding-right:6px;overscroll-behavior:contain}
+.crs-mod{margin-top:18px}
+.crs-mod h3{display:flex;align-items:baseline;gap:10px;margin:0 0 6px;font-size:.95rem}
+.crs-mod h3 span{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--goldg);color:#1a1405;font-size:.78rem;font-weight:800}
+.crs-mod h3 small{margin-left:auto;color:var(--mut);font-weight:600;font-size:.74rem}
+.crs-mod ol,.crs-hits,.crs-bm ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.crs-side button{display:flex;align-items:center;gap:8px;width:100%;min-height:40px;padding:6px 10px;border:0;border-radius:10px;background:transparent;color:inherit;font:inherit;font-size:.88rem;text-align:left;cursor:pointer}
+.crs-side button:hover{background:var(--soft)}
+.crs-side button.is-on{background:#000;color:var(--gold-hi);font-weight:700}
+.crs-side button i{flex:0 0 15px;width:15px;height:15px;border-radius:50%;border:1.5px solid var(--ln)}
+.crs-bm h3{display:flex;align-items:center;gap:6px;margin:16px 0 6px;font-size:.9rem}
+.crs-note{color:var(--mut);font-size:.86rem}
+.crs-main .st-h2{margin:.2em 0}
+.crs-meta{color:var(--mut);font-size:.85rem;margin:0 0 14px}
+.crs-key{padding:12px 14px;border-left:3px solid var(--gold);background:var(--soft);border-radius:0 10px 10px 0}
+.crs-body p{font-size:1.04rem;line-height:1.75;margin:0 0 1em;max-width:68ch}
+.crs-tools,.crs-nav{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
+.crs-tools .st-btn,.crs-nav .st-btn{display:inline-flex;align-items:center;gap:6px}
+.crs-nav{justify-content:space-between}
+.crs-quiz{margin-top:30px;padding:20px;border:1px solid var(--ln);border-radius:16px;background:var(--soft)}
+.crs-quiz fieldset{border:0;padding:0;margin:0 0 16px}
+.crs-quiz legend{font-weight:700;margin-bottom:6px}
+.crs-quiz label{display:flex;gap:10px;align-items:flex-start;padding:9px 12px;margin:4px 0;border:1px solid var(--ln);border-radius:10px;cursor:pointer;line-height:1.4}
+.crs-quiz label.is-right{border-color:#1f9d55;background:rgba(31,157,85,.12)}
+.crs-quiz label.is-wrong{border-color:#c0392b;background:rgba(192,57,43,.1)}
+.crs-why{margin:6px 0 0;font-size:.88rem;color:var(--mut)}
+.crs-result{font-weight:700}
+.crs-risk{margin-top:28px;padding:12px 14px;border:1px dashed var(--ln);border-radius:10px;font-size:.82rem;color:var(--mut)}
+.crs-end{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;margin-top:56px;padding-top:36px;border-top:1px solid var(--ln)}
+.crs-end svg{color:var(--gold-lo)}
+.crs-name input{min-height:46px;padding:0 14px;border-radius:12px;border:1px solid var(--ln);font:inherit;min-width:min(320px,80vw);background:#fff;color:#000}
+.crs-cert-bg{position:fixed;inset:0;z-index:300;display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.8);overflow:auto}
+.crs-cert{width:min(720px,100%);padding:clamp(26px,5vw,56px);text-align:center;background:#fffdf6;color:#1a1405;border:10px double #C9A24B;border-radius:6px}
+.crs-cert h2{font-family:var(--serif);font-size:clamp(1.6rem,4vw,2.4rem);margin:.3em 0}
+.crs-c1{letter-spacing:.3em;text-transform:uppercase;font-weight:800;color:#8F6B22}
+.crs-cn{font-family:var(--serif);font-size:clamp(1.6rem,4vw,2.4rem);border-bottom:2px solid #C9A24B;display:inline-block;padding:0 20px;margin:.2em 0 .6em}
+.crs-cd{font-weight:700}.crs-cf{font-size:.76rem;color:#6b5a2a}
+@media(max-width:860px){.crs-grid{grid-template-columns:1fr}.crs-side{position:static;max-height:none}.crs-main{order:-1}}
+@media print{.st-head,.st-sheet,.st-foot,.st-risk,.st-top,.st-bgfx,.crs-side,.crs-no-print,.st-ph2,.st-wa,.stq{display:none!important}.crs-grid{display:block}.st,.crs{background:#fff!important;color:#000!important}.crs-cert-bg{position:static;background:#fff;padding:0}.crs-cert-bg .crs-no-print{display:none!important}body *{visibility:visible}}
+@media print{body.crs-cert-on .crs-grid,body.crs-cert-on .crs-end,body.crs-cert-on .st-ph2{display:none!important}}
+/* yk-eof */

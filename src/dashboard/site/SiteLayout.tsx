@@ -9,10 +9,11 @@ import CookieBanner from './CookieBanner';
 import { SocialRow } from './icons';
 import PageExtras from './PageExtras';
 import WaFloat from './WaFloat';
+import SiteFeatures from './SiteFeatures';
 import type { SiteConfig } from './data';
 import './site.css';
 
-export const NAV: [string, string][] = [['/', 'Home'], ['/traders', 'Traders'], ['/markets', 'Markets'], ['/learn', 'Learn'], ['/tools', 'Tools'], ['/news', 'Live TV'], ['/updates', 'Updates'], ['/contact', 'Contact']];
+export const NAV: [string, string][] = [['/', 'Home'], ['/traders', 'Traders'], ['/markets', 'Markets'], ['/learn', 'Learn'], ['/course', 'Course'], ['/tools', 'Tools'], ['/news', 'Live TV'], ['/updates', 'Updates'], ['/contact', 'Contact']];
 
 /** Fades things in as they scroll into view. Without motion preference or observer support everything is simply shown. */
 export function useReveal(): void {
@@ -134,6 +135,7 @@ export default function SiteLayout({ cfg, children }: { cfg: SiteConfig; childre
 
       <div className="st-bgfx" aria-hidden="true"><i /><i /><i /></div>
       <main id="main">{children}<PageExtras path={loc.pathname} cfg={cfg} sections={m.sections} /></main>
+      <SiteFeatures />
 
       <footer className="st-foot st-foot2">
         <div className="st-wrap">

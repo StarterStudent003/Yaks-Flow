@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { BadgeCheck, Bookmark, Check, ChevronDown, Heart, MessageCircle, Pin, Repeat2, Search, Send, Share2, User, X } from 'lucide-react';
+import { ArrowUp, BadgeCheck, Bookmark, Check, ChevronDown, Heart, LayoutList, Link2, MessageCircle, Pin, Repeat2, Rows3, Search, Send, Share2, User, X } from 'lucide-react';
 import { useSiteConfig } from './data';
 import { SocialRow } from './icons';
 import SiteLayout from './SiteLayout';
 import { addComment, ago, commenter, day, count, countShare, full, likedLocal, loadComments, loadOne, loadPage, loadSaved, myLikes, saved, setLike } from './feed';
 import type { FeedComment, FeedPost } from './feed';
+import { keep as keepStore } from './consent';
 import './feed.css';
 
 const KINDS: [string, string][] = [['all', 'All'], ['update', 'Updates'], ['market', 'Market'], ['education', 'Learn'], ['notice', 'Notices'], ['saved', 'Saved']];
@@ -75,9 +76,22 @@ function Card({ p, brand, logo, liked, isSaved, onLike, onSave, onPatch, toast }
   const [open, setOpen] = useState(false);
   const [more, setMore] = useState(false);
   const [bad, setBad] = useState(false);
+  const [menu, setMenu] = useState(false);
+  const [zoom, setZoom] = useState(false);
+  useEffect(() => {
+    if (!zoom) return;
+    const k = (e: KeyboardEvent): void => { if (e.key === 'Escape') setZoom(false); };
+    window.addEventListener('keydown', k);
+    return () => window.removeEventListener('keydown', k);
+  }, [zoom]);
   const long = p.body.length > 280 || p.body.split('\n').length > 5;
+  const link = location.origin + '/updates#' + p.id;
+  const sent = async (): Promise<void> => { const n = await countShare(p.id); if (n !== null) onPatch(p.id, { share_count: n }); };
+  const copyLink = async (): Promise<void> => { setMenu(false); try { await navigator.clipboard.writeText(link); toast('Link copied'); void sent(); } catch { toast('Could not copy'); } };
+  const out = (u: string): void => { setMenu(false); window.open(u, '_blank', 'noopener,noreferrer'); void sent(); };
   const share = async (): Promise<void> => {
-    const url = location.origin + '/updates#' + p.id;
+    setMenu(false);
+    const url = link;
     try {
       if (navigator.share) await navigator.share({ title: p.title, text: p.title, url });
       else { await navigator.clipboard.writeText(url); toast('Link copied'); }
@@ -100,13 +114,23 @@ function Card({ p, brand, logo, liked, isSaved, onLike, onSave, onPatch, toast }
       <h3 className="fd-t">{p.title}</h3>
       {p.body && <p className={'fd-b' + (long && !more ? ' is-clamp' : '')}>{p.body}</p>}
       {long && <button type="button" className="fd-more" onClick={() => setMore(!more)}>{more ? 'Show less' : 'Show more'}</button>}
-      {p.image && !bad && <div className="fd-img"><img src={p.image} alt="" loading="lazy" decoding="async" onError={() => setBad(true)} /></div>}
+      {p.image && !bad && <button type="button" className="fd-img fd-zoom" aria-label="View the picture larger" onClick={() => setZoom(true)}><img src={p.image} alt="" loading="lazy" decoding="async" onError={() => setBad(true)} /></button>}
+      {zoom && p.image && <div className="fd-lb" role="dialog" aria-modal="true" aria-label="Picture" onClick={() => setZoom(false)}><button type="button" className="fd-lb-x" aria-label="Close picture" onClick={() => setZoom(false)}><X size={22} /></button><img src={p.image} alt="" onClick={(e) => e.stopPropagation()} /></div>}
       <footer className="fd-act">
         <button type="button" className={'fd-btn' + (liked ? ' is-on is-like' : '')} aria-pressed={liked} aria-label={liked ? 'Unlike' : 'Like'} onClick={() => onLike(p)}><Heart size={20} fill={liked ? 'currentColor' : 'none'} aria-hidden="true" /><span>{count(p.like_count)}</span></button>
         <button type="button" className={'fd-btn' + (open ? ' is-on' : '')} aria-expanded={open} aria-label="Comments" onClick={() => setOpen(!open)}><MessageCircle size={20} aria-hidden="true" /><span>{count(p.comment_count)}</span></button>
-        <button type="button" className="fd-btn" aria-label="Repost or share" onClick={() => void share()}><Repeat2 size={21} aria-hidden="true" /><span>{count(p.share_count)}</span></button>
+        <button type="button" className="fd-btn" aria-label="Repost or share" aria-expanded={menu} onClick={() => setMenu((v) => !v)}><Repeat2 size={21} aria-hidden="true" /><span>{count(p.share_count)}</span></button>
         <button type="button" className={'fd-btn fd-end' + (isSaved ? ' is-on' : '')} aria-pressed={isSaved} aria-label={isSaved ? 'Remove from saved' : 'Save'} onClick={() => onSave(p.id)}><Bookmark size={20} fill={isSaved ? 'currentColor' : 'none'} aria-hidden="true" /></button>
       </footer>
+      {menu && (
+        <div className="fd-menu" role="menu" aria-label="Share this post">
+          <button type="button" role="menuitem" onClick={() => void share()}><Share2 size={16} aria-hidden="true" /> Share</button>
+          <button type="button" role="menuitem" onClick={() => out('https://wa.me/?text=' + encodeURIComponent(p.title + ' ' + link))}>WhatsApp</button>
+          <button type="button" role="menuitem" onClick={() => out('https://twitter.com/intent/tweet?text=' + encodeURIComponent(p.title) + '&url=' + encodeURIComponent(link))}>X</button>
+          <button type="button" role="menuitem" onClick={() => out('https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(link))}>Facebook</button>
+          <button type="button" role="menuitem" onClick={() => void copyLink()}><Link2 size={16} aria-hidden="true" /> Copy link</button>
+        </div>
+      )}
       {open && <Thread post={p} brand={brand} onCount={(n) => onPatch(p.id, { comment_count: n })} />}
     </article>
   );
@@ -125,6 +149,9 @@ export default function FeedPage() {
   const [keep, setKeep] = useState<Set<string>>(() => saved.read());
   const [note, setNote] = useState('');
   const [tick, setTick] = useState(0);
+  const [sort, setSort] = useState<'new' | 'liked' | 'talked'>('new');
+  const [compact, setCompact] = useState<boolean>(() => { try { return localStorage.getItem('yk.site.fdview') === 'compact'; } catch { return false; } });
+  const [fresh, setFresh] = useState(0);
   const sentinel = useRef<HTMLDivElement | null>(null);
   const run = useRef(0);
   const logo = '/yaks-web.webp';
@@ -208,22 +235,50 @@ export default function FeedPage() {
     if (kind === 'saved') setPosts((l) => l.filter((x) => x.id !== id));
   }, [kind, toast]);
 
+  const shown = useMemo(() => {
+    if (sort === 'new') return posts;
+    const key = (x: FeedPost): number => (sort === 'liked' ? x.like_count : x.comment_count);
+    return [...posts].sort((a, b) => Number(b.pinned) - Number(a.pinned) || key(b) - key(a));
+  }, [posts, sort]);
+  const flip = (): void => { const n = !compact; setCompact(n); keepStore('yk.site.fdview', n ? 'compact' : 'comfortable'); };
+
+  // every minute, quietly look for posts newer than the newest one on screen
+  useEffect(() => {
+    if (kind !== 'all' || dq || state !== 'ok') return;
+    const t = window.setInterval(() => {
+      if (document.hidden) return;
+      void loadPage(null, 'all', '').then((r) => {
+        if (!r) return;
+        const have = new Set(posts.map((x) => x.id));
+        setFresh(r.posts.filter((x) => !have.has(x.id) && !x.pinned).length);
+      });
+    }, 60000);
+    return () => window.clearInterval(t);
+  }, [kind, dq, state, posts]);
+  const showFresh = (): void => { setFresh(0); setTick((v) => v + 1); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+
   const top = useMemo(() => [...posts].sort((a, b) => b.like_count - a.like_count).filter((x) => x.like_count > 0).slice(0, 3), [posts]);
 
   return (
     <SiteLayout cfg={cfg}>
       <section className="st-sec st-pg st-dark fd">
         <div className="st-wrap fd-grid">
-          <div className="fd-main">
+          <div className={'fd-main' + (compact ? ' is-compact' : '')}>
             <div className="st-sh"><p className="st-eyebrow">Updates</p><h1 className="st-h2">Latest from {cfg.brand}.</h1></div>
             <div className="fd-bar">
               <label className="fd-search"><Search size={18} aria-hidden="true" /><input type="search" placeholder="Search posts" aria-label="Search posts" maxLength={40} value={q} onChange={(e) => setQ(e.target.value)} />{q && <button type="button" aria-label="Clear search" onClick={() => setQ('')}><X size={16} /></button>}</label>
               <div className="fd-chips" role="tablist" aria-label="Filter posts">{KINDS.map(([k, l]) => <button key={k} type="button" role="tab" aria-selected={kind === k} className={kind === k ? 'is-on' : ''} onClick={() => setKind(k)}>{l}{k === 'saved' && keep.size > 0 ? ' ' + keep.size : ''}</button>)}</div>
             </div>
+            <div className="fd-tools" role="group" aria-label="Order and view">
+              <span>Order</span>
+              {([['new', 'Newest'], ['liked', 'Most liked'], ['talked', 'Most discussed']] as const).map(([k, l]) => <button key={k} type="button" className={sort === k ? 'is-on' : ''} aria-pressed={sort === k} onClick={() => setSort(k)}>{l}</button>)}
+              <button type="button" className="fd-view" aria-pressed={compact} onClick={flip}>{compact ? <Rows3 size={16} aria-hidden="true" /> : <LayoutList size={16} aria-hidden="true" />} {compact ? 'Compact' : 'Comfortable'}</button>
+            </div>
+            {fresh > 0 && <button type="button" className="fd-fresh" onClick={showFresh}><ArrowUp size={16} aria-hidden="true" /> {fresh} new {fresh === 1 ? 'post' : 'posts'}</button>}
             {state === 'loading' && [0, 1, 2].map((i) => <div key={i} className="fd-card fd-sk-card" aria-hidden="true"><div className="fd-sk fd-sk-head" /><div className="fd-sk fd-sk-line" /><div className="fd-sk fd-sk-line w70" /><div className="fd-sk fd-sk-img" /></div>)}
             {state === 'error' && <div className="fd-empty"><p>The updates could not be loaded.</p><button type="button" className="st-btn is-solid" onClick={() => setTick((t) => t + 1)}>Try again</button></div>}
             {state === 'ok' && posts.length === 0 && <div className="fd-empty"><p>{kind === 'saved' ? 'You have not saved any post yet. Tap the bookmark on a post to keep it here.' : dq ? 'No post matches your search.' : 'No posts yet. Please check back soon.'}</p></div>}
-            {state === 'ok' && posts.map((p) => <Card key={p.id} p={p} brand={cfg.brand} logo={logo} liked={liked.has(p.id)} isSaved={keep.has(p.id)} onLike={like} onSave={save} onPatch={patch} toast={toast} />)}
+            {state === 'ok' && shown.map((p) => <Card key={p.id} p={p} brand={cfg.brand} logo={logo} liked={liked.has(p.id)} isSaved={keep.has(p.id)} onLike={like} onSave={save} onPatch={patch} toast={toast} />)}
             {state === 'ok' && more && <div ref={sentinel} className="fd-more-row"><button type="button" className="st-btn" disabled={busyMore} onClick={() => void next()}><ChevronDown size={18} aria-hidden="true" /> {busyMore ? 'Loading...' : 'Load more'}</button></div>}
             {state === 'ok' && !more && posts.length > 3 && kind !== 'saved' && <p className="fd-end-note"><Check size={16} aria-hidden="true" /> You have seen everything.</p>}
           </div>
