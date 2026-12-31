@@ -6,6 +6,7 @@ import { validateSetup } from './calc';
 import { updateSettings } from './store';
 import { Field } from './ui';
 import SetupEditor from './SetupEditor';
+import QuickEntry from './QuickEntry';
 
 interface Props {
   date: string;
@@ -44,6 +45,7 @@ export default function SetupsTab({ date, day, settings, selectedId, onPick, onN
         )}
       </div>
 
+      <QuickEntry date={date} settings={settings} onCreated={onPick} />
       <div className="ds-split">
         <div className="yk-panel yk-t-aqua ds-list">
           <div className="yk-panel-head">

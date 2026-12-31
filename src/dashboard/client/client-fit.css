@@ -1,0 +1,39 @@
+/* Client area: readable on every screen and every part of the app. */
+/* 1. Top bar fits phones as narrow as 280 px and folded screens */
+.yk-ctop{min-width:0}
+.yk-ctt{flex:1 1 0;min-width:0}
+@media(max-width:400px){
+  .yk-ctop{gap:6px;padding:8px 10px}
+  .yk-cmenu,.yk-cuser,.yk-ctop .yk-iconbtn{width:38px;height:38px;flex:0 0 38px}
+  .yk-cbtn{min-height:38px;padding:0 10px;font-size:.78rem}
+}
+@media(max-width:340px){
+  .yk-ctt{display:none}
+  .yk-ctop{gap:4px;padding:6px 6px}
+  .yk-cmenu,.yk-cuser,.yk-ctop .yk-iconbtn{width:34px;height:34px;flex:0 0 34px}
+  .yk-cbtn{min-height:34px;padding:0 8px;font-size:.72rem;margin-left:auto}
+}
+/* 2. Fields, buttons, tabs and pills inside pages follow the dark client colours */
+html body .yk-client :is(.ds-in,.yk-in,.cl-in,select,input:not([type=checkbox]):not([type=radio]):not([type=range]),textarea){background-color:rgba(0,0,0,.4)!important;color:#F1E4C4!important;border-color:rgba(201,162,75,.4)!important}
+html body .yk-client :is(.ds-btn,.ds-wd,.hb-tab,.pf-tabs button,.ds-tabs button,.ds-seg button,.ds-chipbtn,.wk-test){background:rgba(201,162,75,.12)!important;color:#F1E4C4!important;border:1px solid rgba(201,162,75,.42)!important}
+html body .yk-client :is(.ds-wd.is-sel,.hb-tab.is-on,.pf-tabs button.is-on,.ds-tabs button.is-on,.ds-seg button.is-on,.ds-chipbtn.is-on,.ds-btn.is-on){background:linear-gradient(180deg,#FF4A5F,#E5122D 55%,#A80C20)!important;color:#fff!important;border-color:#C9A25E!important}
+html body .yk-client .ds-wd .ds-wd-n,html body .yk-client .ds-wd .ds-wd-c,html body .yk-client .ds-wd strong{color:inherit!important}
+html body .yk-client :is(.ds-status,.ds-status.s-in-progress,.ds-status.s-completed,.ds-status.s-confirmed,.sx-lvl,.sx-lvl.ok,.sx-lvl.warn,.sx-lvl.bad,.sx-lvl.off){background:rgba(201,162,75,.18)!important;color:#F1E4C4!important;border:1px solid rgba(201,162,75,.45)}
+html body .yk-client .sx-lvl.bad{background:rgba(255,31,61,.2)!important;color:#FFD3D9!important}
+html body .yk-client .ds-status.s-confirmed{background:linear-gradient(180deg,#FF4A5F,#A80C20)!important;color:#fff!important}
+html body .yk-client :is(.cl-empty,.wk-test,.ds-muted,.ds-hint){color:#D9BC85!important}
+html body .yk-client .wk-test{border-color:rgba(201,162,75,.5)!important}
+html body .yk-client .qe-card{background:rgba(0,0,0,.3);border-color:rgba(201,162,75,.35)}
+html body .yk-client .qe-miss{color:#FF6B7F}
+/* 3. Wide tables and charts scroll inside their own box, the page never moves sideways */
+.yk-cmain{overflow-x:clip;max-width:100vw}
+.yk-cmain :is(table,pre){max-width:100%}
+.yk-cmain :is(.yk-table,.pf-table,.rp-table){display:block;overflow-x:auto}
+/* 4. Landscape phones and tablets: roomy but not stretched */
+@media(min-width:900px){.yk-cmain{max-width:1180px;margin-inline:auto}}
+@media(max-height:480px) and (orientation:landscape){.yk-ctop{position:static}.yk-cdrawer{width:min(60vw,360px)}}
+html body .yk-client .ds-tv{background:#0a0708!important}
+html body .yk-client :is([class^=wk-],[class*=" wk-"]) b{color:#F1E4C4}
+html body .yk-client .ds-dir.d-buy{color:#7FE3A0!important}
+html body .yk-client .ds-dir.d-sell{color:#FF6B7F!important}
+/* yk-eof */

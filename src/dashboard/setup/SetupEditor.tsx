@@ -7,6 +7,7 @@ import { deleteSetup, duplicateSetup, restoreVersion, saveVersion, setSetupStatu
 import { Field, Seg } from './ui';
 import Thumbs from './Thumbs';
 import PairPicker from './PairPicker';
+import RrHelper from './RrHelper';
 
 interface Props { date: string; setup: Setup; settings: Settings; bias: Bias; onPick: (id: string | null) => void; }
 
@@ -84,6 +85,7 @@ export default function SetupEditor({ date, setup: s, settings, bias, onPick }: 
         </div>
       </fieldset>
 
+      <RrHelper s={s} settings={settings} locked={locked} set={set} />
       <div className="ds-metrics" aria-live="polite">
         <div><span>Risk</span><strong>{m.riskPips !== null ? m.riskPips + ' pips' : '—'}</strong></div>
         <div><span>Reward</span><strong>{m.rewardPips !== null ? m.rewardPips + ' pips' : '—'}</strong></div>

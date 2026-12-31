@@ -63,7 +63,7 @@ export default function ValidateTab() {
     saveReport({
       recordId: rec.id, setupId: rec.setupId, date: rec.date, pair: rec.setup.pair, direction: rec.setup.direction, timeframe: rec.setup.timeframe,
       score: ev.score, verdict: ev.verdict, checks: ev.checks, rr: ev.rr, riskPips: ev.riskPips, riskAmount: ev.riskAmount, lots: ev.lots,
-      propLabel: prop ? toLimits(prop, todayKey()).label : '', manual, propId, note,
+      propLabel: prop ? toLimits(prop, todayKey()).label : '', manual, propId, note: note.startsWith('Auto-checked') ? '' : note,
     });
     setSaved(true);
   };
@@ -120,6 +120,8 @@ export default function ValidateTab() {
           <h3>Screenshots</h3>
           {rec.setup.attachments.length === 0 ? <p className="yk-fhint">No screenshot attached to this setup.</p>
             : <Thumbs items={rec.setup.attachments} onChange={() => { /* read only */ }} locked />}
+          {existing && existing.note.startsWith('Auto-checked') && <p className="yk-fhint">Checked for you automatically. Tick the items, then press Update report to finish.</p>}
+          <button type="button" className="yk-btn" onClick={() => { setManual(Object.fromEntries(MANUAL_ITEMS.map((m) => [m.id, true]))); setSaved(false); }}>Tick all three (I checked them)</button>
           {MANUAL_ITEMS.map((m) => (
             <Switch key={m.id} label={m.label} checked={!!manual[m.id]} onChange={(v) => { setManual({ ...manual, [m.id]: v }); setSaved(false); }} />
           ))}

@@ -1,5 +1,7 @@
 import { useSearchParams } from 'react-router-dom';
 import { Building2, FileText, Landmark, ListChecks, ScanSearch, ShieldCheck } from 'lucide-react';
+import { useEffect } from 'react';
+import { autoValidateNew } from './autoValidate';
 import ValidateTab from './ValidateTab';
 import ReportsTab from './ReportsTab';
 import BrokersTab from './BrokersTab';
@@ -22,6 +24,7 @@ export default function PerfectaPage() {
   const [sp, setSp] = useSearchParams();
   const q = sp.get('tab');
   const tab: TabId = TABS.some((t) => t.id === q) ? (q as TabId) : 'validate';
+  useEffect(() => { autoValidateNew(); }, []);
   return (
     <div className="yk-page pf-page">
       <div className="yk-hero yk-stack">

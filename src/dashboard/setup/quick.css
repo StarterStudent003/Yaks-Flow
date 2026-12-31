@@ -1,0 +1,15 @@
+.qe{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+.qe-hint{margin:0;font-size:.88rem;line-height:1.45}
+.qe-box{width:100%;min-height:84px;font-size:1rem}
+.qe-row{display:flex;flex-wrap:wrap;gap:8px}
+.qe-msg{margin:0;font-size:.9rem}
+.qe-card{display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:14px;border:1px solid rgba(128,128,128,.28);background:rgba(128,128,128,.07)}
+.qe-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.qe-nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:8px}
+.qe-nums span{display:flex;flex-direction:column;min-width:0}.qe-nums small{opacity:.7;font-size:.74rem}.qe-nums b{overflow-wrap:anywhere}
+.qe-miss{margin:0;color:#E5122D;font-weight:700;font-size:.88rem}
+.qe-auto{margin:0;padding-left:18px;font-size:.8rem;opacity:.8}
+.qe-go{align-self:stretch;min-height:48px}
+.rr-row{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 10px}
+.rr-row .ds-btn{min-height:40px}
+/* yk-eof */

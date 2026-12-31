@@ -56,13 +56,13 @@ export function setRule(id: string, patch: Partial<RuleState>): void {
 export function resetRules(): void { store.set((s) => ({ ...s, rules: defaultRules() })); notify({ kind: 'saved', title: 'Rules reset', body: 'Back to the starting rules.' }); }
 
 /* reports */
-export function saveReport(r: Omit<Report, 'id' | 'createdAt'>): string {
+export function saveReport(r: Omit<Report, 'id' | 'createdAt'>, quiet = false): string {
   const old = store.get().reports.find((x) => x.recordId === r.recordId);
   const id = old?.id ?? uid();
   const full: Report = { ...r, id, createdAt: new Date().toISOString() };
   store.set((s) => ({ ...s, reports: [full, ...s.reports.filter((x) => x.recordId !== r.recordId)] }));
   mirrorReviewed();
-  notify({ kind: 'saved', title: 'Report saved', body: 'Setup review kept in Reports.', to: '/dashboard/analysis-perfecta?tab=reports' });
+  if (!quiet) notify({ kind: 'saved', title: 'Report saved', body: 'Setup review kept in Reports.', to: '/dashboard/analysis-perfecta?tab=reports' });
   return id;
 }
 export function deleteReport(id: string): void {
